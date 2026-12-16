@@ -45,8 +45,24 @@ func tap(action: String) -> void:
 func dummy(p, offset: float, kind := "soldier") -> Node:
 	var e: Node2D = Soldier.new() if kind == "soldier" else Jumper.new()
 	e.position = p.global_position + Vector2(offset, -4)
+	e.passive = true
 	Game.level.enemies_root.add_child(e)
 	return e
+
+
+func idle(p) -> void:
+	for i in 60:
+		if p.state == "normal":
+			return
+		await wait(0.05)
+
+
+func place(p, e, dist := 26.0) -> void:
+	if is_instance_valid(e):
+		e.global_position = p.global_position + Vector2(dist * p.facing, -2)
+		e.velocity = Vector2.ZERO
+		e.set_state("idle")
+	await wait(0.1)
 
 
 func clear_enemies() -> void:
@@ -76,7 +92,9 @@ func run() -> void:
 	await wait(0.3)
 	var y0: float = p.global_position.y
 	Input.action_press("pular")
-	await wait(0.28)
+	await wait(0.05)
+	print("  diag pulo: estado=%s vel=%s chao=%s anim=%s" % [p.state, p.velocity, p.is_on_floor(), p.sprite.animation])
+	await wait(0.23)
 	check(p.global_position.y < y0 - 30.0, "pular (subiu %.0f px)" % (y0 - p.global_position.y))
 	Input.action_release("pular")
 	await wait(0.9)
@@ -111,8 +129,10 @@ func run() -> void:
 		check(e.hp < hp0, "%s: ataque básico acerta (%.0f de dano)" % [w, hp0 - e.hp])
 		p.hp = p.max_hp
 		# ação secundária
-		hp0 = e.hp
+		await idle(p)
 		p.set_facing(1)
+		await place(p, e)
+		hp0 = e.hp
 		if w == "escudo":
 			Input.action_press("secundario")
 			await wait(0.3)
@@ -130,9 +150,8 @@ func run() -> void:
 		for k in 2:
 			p.hp = p.max_hp
 			p.cooldowns[w] = [0.0, 0.0]
-			if is_instance_valid(e):
-				e.global_position = p.global_position + Vector2(30 * p.facing, -2)
-				e.velocity = Vector2.ZERO
+			await idle(p)
+			await place(p, e, 30.0)
 			hp0 = e.hp
 			await tap("habilidade%d" % (k + 1))
 			await wait(0.1)

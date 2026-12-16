@@ -18,6 +18,7 @@ var stun_mult := 1.0
 var super_armor := false
 var metal := false
 var hurt_sfx := "enemy_hurt"
+var passive := false  # usado pelo teste automático (alvo parado)
 var hit_list: Array = []
 var warn: AnimatedSprite2D
 var _contact_cd := 0.0
@@ -127,7 +128,10 @@ func _physics_process(delta: float) -> void:
 			if state_t >= stun_t:
 				set_state("chase")
 		_:
-			think(delta)
+			if passive:
+				velocity.x = move_toward(velocity.x, 0, 600 * delta)
+			else:
+				think(delta)
 	move_and_slide()
 	_contact(delta)
 
