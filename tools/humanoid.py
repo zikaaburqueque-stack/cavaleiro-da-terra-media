@@ -356,6 +356,23 @@ class Humanoid:
             if pull > 0.3:
                 line(img, mid, add(hand, d, 5 * s), pal['steel_l'])
 
+    def draw_sheathed(self, img, j, p):
+        """Arma guardada nas costas: cabo acima do ombro, lâmina na diagonal para trás."""
+        s = self.s
+        sh = j['shb']
+        grip = add(sh, (-2.0 * s, -3.0 * s))
+        d = vec(-38.0, 1)  # direção da bainha: para baixo e para trás
+        n = (-d[1], d[0])
+        end = add(grip, d, 22 * s)
+        limb(img, add(grip, d, 1.5 * s), end, 2.6 * s, 2.0 * s, self.pal['leather_d'])
+        line(img, add(add(grip, d, 3 * s), n, 1.0 * s), add(add(end, d, -2 * s), n, 1.0 * s), self.pal['leather'])
+        ellipse(img, end[0], end[1], 1.5 * s, 1.5 * s, self.pal['steel_m'])
+        # cabo e guarda à mostra acima do ombro
+        pom = add(grip, d, -6 * s)
+        limb(img, grip, pom, 1.8 * s, 1.8 * s, self.pal['leather_d'])
+        ellipse(img, pom[0], pom[1], 1.3 * s, 1.3 * s, self.pal['gold'])
+        limb(img, add(grip, n, -4 * s), add(grip, n, 4 * s), 1.4 * s, 1.4 * s, self.pal['gold'])
+
     def _blade(self, img, hand, ang, length, width, grip, guard, curve=0.0, dark=False, rust=False):
         pal, s = self.pal, self.s
         d = vec(ang, 1)
@@ -437,6 +454,9 @@ class Humanoid:
         img = new(self.fw, self.fh)
         j = self.joints(p)
         self.draw_cape(img, j, p)
+        sheath = p.get('sheath', 0) > 0.5
+        if sheath:
+            self.draw_sheathed(img, j, p)
         self.draw_scarf(img, j, p)
         self.draw_leg(img, j, 'b')
         self.draw_arm(img, j, 'b')
@@ -444,10 +464,10 @@ class Humanoid:
         self.draw_leg(img, j, 'f')
         self.draw_head(img, j, p)
         self.draw_scarf(img, j, p, knot_only=True)
-        if weapon_behind or p.get('wb', 0) > 0.5:
+        if not sheath and (weapon_behind or p.get('wb', 0) > 0.5):
             self.draw_weapon(img, j, p)
         self.draw_arm(img, j, 'f')
-        if not (weapon_behind or p.get('wb', 0) > 0.5):
+        if not sheath and not (weapon_behind or p.get('wb', 0) > 0.5):
             self.draw_weapon(img, j, p)
         self.draw_shield(img, j, p)
         self.draw_glow(img, j, p)

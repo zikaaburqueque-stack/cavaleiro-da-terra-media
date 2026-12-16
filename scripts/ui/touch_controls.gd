@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Aparecem só em tela de toque (ou se ligados nas configurações) e somem quando há um menu aberto.
 
 const T := "res://assets/ui/touch/"
+const UI := preload("res://scripts/ui/ui_kit.gd")
 const STICK_CENTER := Vector2(62, 206)
 const STICK_RADIUS := 34.0
 
@@ -11,7 +12,11 @@ var stick_knob: Sprite2D
 var _stick_index := -1
 var _stick_vec := Vector2.ZERO
 var buttons: Array = []
+var key_tags: Array = []  # [ação, Label]: letra do teclado no canto de cada botão
+var _tag_t := 0.0
 var root_node: Node2D
+var right_node: Node2D  # botões presos no canto direito (acompanham telas mais largas)
+var center_node: Node2D
 
 
 func _ready() -> void:
@@ -19,6 +24,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	root_node = Node2D.new()
 	add_child(root_node)
+	right_node = Node2D.new()
+	root_node.add_child(right_node)
+	center_node = Node2D.new()
+	root_node.add_child(center_node)
 	stick_base = _sprite(T + "stick_base.png", STICK_CENTER, 1.0)
 	stick_knob = _sprite(T + "stick_knob.png", STICK_CENTER, 1.0)
 	# botões principais (direita)
@@ -61,7 +70,7 @@ func _button(action: String, icon_path: String, pos: Vector2, radius: float) -> 
 	b.shape_centered = true
 	b.action = action
 	b.passby_press = false
-	root_node.add_child(b)
+	_holder(pos).add_child(b)
 	var ic := Sprite2D.new()
 	ic.texture = load(icon_path)
 	ic.position = Vector2(tex.get_width(), tex.get_height()) / 2.0
@@ -70,6 +79,43 @@ func _button(action: String, icon_path: String, pos: Vector2, radius: float) -> 
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	b.add_child(ic)
 	buttons.append(b)
+	if action != "pausar":
+		_key_tag(action, pos + Vector2(radius * 0.62, -radius * 0.95))
+
+
+## Etiqueta com a tecla da ação (a mesma que aparece nos avisos, como "[E] Descansar").
+func _key_tag(action: String, pos: Vector2) -> void:
+	var l := Label.new()
+	l.theme = UI.theme()
+	l.add_theme_font_override("font", UI.bold())
+	l.add_theme_font_size_override("font_size", 7)
+	l.add_theme_color_override("font_color", UI.GOLD)
+	l.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.08))
+	l.add_theme_constant_override("outline_size", 3)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(36, 10)
+	l.position = pos - Vector2(18, 5)
+	_holder(pos).add_child(l)
+	key_tags.append([action, l])
+	_refresh_tags()
+
+
+func _refresh_tags() -> void:
+	for t in key_tags:
+		t[1].text = Game.primary_key_name(t[0])
+
+
+## Botões à direita da metade da tela ficam no nó que acompanha a borda direita.
+func _holder(pos: Vector2) -> Node2D:
+	if absf(pos.x - 240.0) < 1.0:
+		return center_node
+	return right_node if pos.x > 240.0 else root_node
+
+
+func _layout() -> void:
+	var extra := get_viewport().get_visible_rect().size.x - 480.0
+	right_node.position.x = extra
+	center_node.position.x = extra * 0.5
 
 
 func is_wanted() -> bool:
@@ -84,8 +130,13 @@ func refresh_visibility() -> void:
 		_release_stick()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	refresh_visibility()
+	_layout()
+	_tag_t -= delta
+	if _tag_t <= 0.0 and root_node.visible:
+		_tag_t = 0.5
+		_refresh_tags()
 	stick_knob.position = STICK_CENTER + _stick_vec * STICK_RADIUS
 
 

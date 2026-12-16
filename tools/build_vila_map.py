@@ -92,18 +92,18 @@ section([
     " i  G        ^^^^^^^^^^^^^^^^^^^^^^   $  ",
 ])
 
-# F — Terraço (escada, arqueiro e soldado no alto)
+# F — Terraço (degraus de madeira para pular, arqueiro e soldado no alto)
 section([
     "", "", "",
     "            $          ",
     "         t      $    t ",
-    "        H###############",
-    "        H###############",
-    "        H###############",
-    "        H###############",
-    "        H###############",
-    "        H###############",
-    "   S    H###############    J   ",
+    "         ###############",
+    "         ###############",
+    "     === ###############",
+    "         ###############",
+    "  ===    ###############",
+    "         ###############",
+    " S       ###############    J   ",
 ])
 # (inimigos do terraço ficam na linha logo acima do topo)
 
@@ -147,15 +147,15 @@ def place_terrace_enemies(rows):
     # encontra o terraço (bloco H###) e põe um soldado e um arqueiro em cima dele
     r_top = None
     for r in range(ROWS):
-        i = rows[r].find('H###############')
+        i = rows[r].find(' ###############')
         if i >= 0:
             r_top = r
             col = i
             break
     if r_top is not None:
         line = list(rows[r_top - 1])
-        line[col + 5] = 'S'
-        line[col + 12] = 'A'
+        line[col + 6] = 'S'
+        line[col + 13] = 'A'
         rows[r_top - 1] = ''.join(line)
     return rows
 

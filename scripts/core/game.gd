@@ -12,6 +12,7 @@ const SETTINGS_PATH := "user://configuracoes.json"
 const WEAPON_ORDER := ["espadao"]
 const MAX_WEAPON_LEVEL := 4
 ## Moedas ilimitadas (pedido do Léo): a forja não cobra e cair não tira moedas.
+const MAX_VIEW_W := 600  # largura máxima (as arenas dos chefes têm pelo menos 608)
 const INFINITE_COINS := true
 
 # Camadas de colisão
@@ -65,6 +66,8 @@ func _ready() -> void:
 	_setup_input()
 	load_progress()
 	_apply_video()
+	get_tree().root.size_changed.connect(fit_screen)
+	fit_screen()
 
 
 # ------------------------------------------------------------------ progresso
@@ -226,7 +229,7 @@ func default_settings() -> Dictionary:
 	return {
 		"music_volume": 0.7,
 		"sfx_volume": 0.8,
-		"fullscreen": false,
+		"fullscreen": OS.has_feature("web_android") or OS.has_feature("web_ios"),
 		"window_scale": 3,
 		"text_size": 1,
 		"screen_shake": true,
@@ -256,8 +259,59 @@ func save_settings() -> void:
 	settings_changed.emit()
 
 
+## Ajusta a largura da tela do jogo ao formato do aparelho: em telas mais largas (celular
+## deitado) o jogo mostra mais cenário dos lados em vez de faixas pretas. Altura fixa em 270.
+func fit_screen() -> void:
+	if autotest:
+		return
+	var win := get_tree().root
+	var sz := DisplayServer.window_get_size()
+	if sz.y <= 0:
+		return
+	var ratio := float(sz.x) / float(sz.y)
+	var w := clampi(int(round(270.0 * ratio)), 480, MAX_VIEW_W)
+	if win.content_scale_size != Vector2i(w, 270):
+		win.content_scale_size = Vector2i(w, 270)
+
+
+## No navegador, a tela cheia só pode ser pedida durante um toque/clique do jogador,
+## então deixamos um ouvinte em JavaScript que pede tela cheia no próximo toque.
+func _sync_web_fullscreen() -> void:
+	if not OS.has_feature("web") or autotest:
+		return
+	var on := "true" if bool(settings.fullscreen) else "false"
+	JavaScriptBridge.eval("""
+	(function(){
+	  window.__cavFS = %s;
+	  if (!window.__cavFSInst) {
+	    window.__cavFSInst = true;
+	    var go = function(){
+	      if (!window.__cavFS) return;
+	      var d = document, el = d.documentElement;
+	      if (d.fullscreenElement || d.webkitFullscreenElement) return;
+	      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+	      if (!req) return;
+	      try {
+	        var p = req.call(el, {navigationUI: 'hide'});
+	        var lock = function(){ try { screen.orientation.lock('landscape').catch(function(){}); } catch(e){} };
+	        if (p && p.then) { p.then(lock).catch(function(){}); } else { lock(); }
+	      } catch(e) {}
+	    };
+	    document.addEventListener('touchend', go, true);
+	    document.addEventListener('click', go, true);
+	  }
+	  if (!window.__cavFS && (document.fullscreenElement || document.webkitFullscreenElement)) {
+	    try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch(e) {}
+	  }
+	})();
+	""" % on, true)
+
+
 func _apply_video() -> void:
-	if autotest or OS.has_feature("web"):
+	if autotest:
+		return
+	if OS.has_feature("web"):
+		_sync_web_fullscreen()
 		return
 	if settings.fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -269,13 +323,7 @@ func _apply_video() -> void:
 
 func set_fullscreen(on: bool) -> void:
 	settings.fullscreen = on
-	if OS.has_feature("web"):
-		if on:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-		else:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	else:
-		_apply_video()
+	_apply_video()
 	save_settings()
 
 
@@ -364,10 +412,27 @@ func _first_key(list: Array) -> InputEvent:
 	return null
 
 
+func _key_label(k: String) -> String:
+	match k:
+		"Space":
+			return "Espaço"
+		"Escape":
+			return "Esc"
+		"Up":
+			return "Cima"
+		"Down":
+			return "Baixo"
+		"Left":
+			return "Esquerda"
+		"Right":
+			return "Direita"
+	return k
+
+
 func primary_key_name(action: String) -> String:
 	for e in InputMap.action_get_events(action):
 		if e is InputEventKey:
-			return OS.get_keycode_string(e.physical_keycode)
+			return _key_label(OS.get_keycode_string(e.physical_keycode))
 		if e is InputEventMouseButton:
 			return "Mouse " + ("esquerdo" if e.button_index == MOUSE_BUTTON_LEFT else "direito")
 	return "?"

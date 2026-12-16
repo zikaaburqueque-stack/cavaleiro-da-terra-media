@@ -74,7 +74,7 @@ func interact(player) -> void:
 		Game.level.fx("effects/flare", global_position + Vector2(0, -2), false, true)
 	player.refill()
 	if Game.level:
-		Game.level.respawn_enemies()
+		Game.level.respawn_enemies(global_position)
 	Game.save_progress()
 	if Game.main:
 		Game.main.open_rest_menu(first)

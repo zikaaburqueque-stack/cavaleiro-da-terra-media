@@ -229,6 +229,11 @@ func run() -> void:
 		if b.action == "atacar":
 			btn = b
 	check(btn != null, "botão de atacar na tela")
+	var tag_ok := false
+	for t in main.touch.key_tags:
+		if t[0] == "interagir" and t[1].text == Game.primary_key_name("interagir"):
+			tag_ok = true
+	check(tag_ok, "botão de interagir mostra a tecla do aviso (%s)" % Game.primary_key_name("interagir"))
 	Game.settings.touch_controls = 2
 	await wait(0.1)
 	check(not main.touch.root_node.visible, "controles de toque somem quando desligados")
@@ -290,7 +295,9 @@ func run() -> void:
 	check(Game.INFINITE_COINS, "compras não gastam moedas (ilimitadas)")
 	var hit_before := 100.0 * (1.0 - Game.armor_defense())
 	check(hit_before < 100.0, "armadura reduz o dano recebido")
+	main.show_sign(null, "teste de placa")
 	main.show_journal(func(): main.open_rest_menu(false))
+	check(not main.sign_box.visible, "placa some quando um menu abre")
 	await wait(0.1)
 	Game.progress.relics = ["brasa", "olho", "presa"]
 	main.show_relics(func(): main.open_rest_menu(false), true)
@@ -302,6 +309,13 @@ func run() -> void:
 	await wait(0.2)
 	Game.load_progress()
 	check(Game.progress.checkpoint == cp.id, "carregar progresso salvo")
+	lvl.respawn_enemies(cp.global_position)
+	await wait(0.1)
+	var near_cp := 0
+	for e in lvl.enemies_root.get_children():
+		if not e.is_queued_for_deletion() and e.global_position.distance_to(cp.global_position) < lvl.SAFE_RADIUS - 20.0:
+			near_cp += 1
+	check(near_cp == 0, "nenhum inimigo renasce perto do estandarte")
 
 	# ---- morte e retorno
 	p.invuln = 0.0

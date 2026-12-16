@@ -27,6 +27,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if kind != "sign" or Game.player == null or Game.main == null:
 		return
+	if _shown and not Game.main.sign_box.visible:
+		_shown = false  # um menu escondeu a placa; ela volta quando o jogo continuar
 	var near: bool = global_position.distance_to(Game.player.global_position) < 44.0
 	if near and not _shown:
 		_shown = true

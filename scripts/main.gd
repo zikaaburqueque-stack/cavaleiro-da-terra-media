@@ -99,6 +99,7 @@ func _clear_menu() -> void:
 
 func _open(box: Control, back_cb := Callable()) -> void:
 	_clear_menu()
+	hide_sign(null)
 	menu_box = box
 	root.add_child(box)
 	if back_cb.is_valid():
@@ -218,6 +219,9 @@ func _make_title_bg() -> Node2D:
 		s.texture = Game.tex("res://assets/backgrounds/vila_%s.png" % k)
 		s.centered = false
 		s.position = Vector2(-16, -10)
+		s.region_enabled = true
+		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		s.region_rect = Rect2(0, 0, 1024, s.texture.get_height())
 		n.add_child(s)
 	var knight := AnimatedSprite2D.new()
 	knight.sprite_frames = Game.sheet_frames("characters/knight_espadao")
@@ -229,7 +233,7 @@ func _make_title_bg() -> Node2D:
 	var ground := ColorRect.new()
 	ground.color = Color(0.11, 0.08, 0.12)
 	ground.position = Vector2(0, 236)
-	ground.size = Vector2(480, 40)
+	ground.size = Vector2(1024, 40)
 	n.add_child(ground)
 	var cam := Camera2D.new()
 	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
@@ -337,7 +341,7 @@ func on_player_died() -> void:
 	v.add_child(UI.label("Melhorias, chaves e segredos encontrados foram mantidos.", 7, UI.DIM))
 	v.add_child(UI.button("Levantar no último estandarte", func():
 		close_menu()
-		level.respawn_enemies()
+		level.respawn_enemies(level.respawn_point())
 		level.respawn_player()
 		Sfx.play_music(level.region)
 		hud.boss = null))
@@ -664,7 +668,7 @@ func show_settings(back := Callable()) -> void:
 	v.add_child(_slider("Música", "music_volume"))
 	v.add_child(_slider("Efeitos", "sfx_volume"))
 	var fs := CheckButton.new()
-	fs.text = "Tela cheia"
+	fs.text = "Tela cheia (no próximo toque)" if OS.has_feature("web") else "Tela cheia"
 	fs.button_pressed = bool(Game.settings.fullscreen)
 	fs.toggled.connect(func(on): Game.set_fullscreen(on))
 	v.add_child(fs)

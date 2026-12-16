@@ -37,6 +37,7 @@ var _par_layers: Array = []
 var checkpoints := {}
 var spawn_point := Vector2.ZERO
 var enemy_spawns: Array = []
+const SAFE_RADIUS := 260.0
 var arena_rect := Rect2()
 var arena_gates: Array = []
 var boss: Node = null
@@ -89,7 +90,7 @@ func build(region_name: String) -> void:
 	_build_weather()
 	_spawn_player()
 	_build_camera()
-	respawn_enemies()
+	respawn_enemies(respawn_point() if Game.progress.checkpoint != "" else Vector2.INF)
 
 
 # ------------------------------------------------------------------ consultas de tile
@@ -413,7 +414,7 @@ func _build_weather() -> void:
 	var p := CPUParticles2D.new()
 	p.position = Vector2(240, -10)
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	p.emission_rect_extents = Vector2(300, 4)
+	p.emission_rect_extents = Vector2(380, 4)
 	p.amount = 40
 	p.lifetime = 6.0
 	p.preprocess = 6.0
@@ -461,10 +462,21 @@ func _build_weather() -> void:
 	layer.add_child(p)
 
 
-func respawn_enemies() -> void:
+func respawn_point() -> Vector2:
+	var cp_id: String = Game.progress.checkpoint
+	if cp_id != "" and checkpoints.has(cp_id):
+		return checkpoints[cp_id].global_position
+	return spawn_point
+
+
+## Recria os inimigos. Os que nasceriam perto de `safe` (estandarte) ficam de fora,
+## para nada aparecer em cima do jogador quando ele descansa ou levanta.
+func respawn_enemies(safe: Vector2 = Vector2.INF) -> void:
 	for e in enemies_root.get_children():
 		e.queue_free()
 	for s in enemy_spawns:
+		if safe != Vector2.INF and Vector2(s.pos).distance_to(safe) < SAFE_RADIUS:
+			continue
 		var e: Node2D
 		match s.tipo:
 			"S":

@@ -98,7 +98,7 @@ def locomotion(w):
     for i in range(4):
         sw = math.sin(i / 4 * 2 * math.pi)
         cl.append(U(B, lean=0, af=(170 + sw * 10, 10), ab=(170 - sw * 10, 10), lf=(20 + sw * 25, 40 + sw * 20),
-                    lb=(20 - sw * 25, 40 - sw * 20), wb=1, cape=5, glow=0, shield=0))
+                    lb=(20 - sw * 25, 40 - sw * 20), wb=1, sheath=1, cape=5, glow=0, shield=0))
     A['climb'] = cl
     return B, A
 
