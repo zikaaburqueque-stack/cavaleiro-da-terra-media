@@ -358,6 +358,7 @@ func spawn_coin_burst(pos: Vector2, n: int) -> void:
 		p.position = pos
 		p.velocity = Vector2(randf_range(-90, 90), randf_range(-260, -160))
 		p.physical = true
+		p._dropped = true
 		entities.add_child(p)
 
 

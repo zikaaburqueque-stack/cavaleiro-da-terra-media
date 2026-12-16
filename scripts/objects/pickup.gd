@@ -9,6 +9,8 @@ var _t := 0.0
 var _base_y := 0.0
 var spr: AnimatedSprite2D
 var _magnet := false
+var _dropped := false  # moeda que caiu de um inimigo ou baú
+var _speed := 120.0
 
 
 func setup(k: String, pick_id: String) -> void:
@@ -59,16 +61,19 @@ func _physics_process(delta: float) -> void:
 			if lvl and lvl.is_solid_at(nxt + Vector2(sign(velocity.x) * 4, 0)):
 				velocity.x = -velocity.x * 0.5
 			position = nxt
-	else:
+	elif not _magnet:
 		position.y = _base_y + sin(_t * 3.0) * 1.5
 	if p == null or p.dead:
 		return
 	var center: Vector2 = p.global_position + Vector2(0, -14)
 	var d := global_position.distance_to(center)
-	if (kind == "coin" or kind == "relic") and (d < 40.0 or _magnet) and _t > 0.4:
+	# moedas voam até o herói: as que caem dos inimigos sempre, as do mapa quando ele chega perto
+	var pull := 90.0 if not _dropped else 420.0
+	if (kind == "coin" or kind == "relic") and (d < pull or _magnet) and _t > 0.5:
 		_magnet = true
 		physical = false
-		global_position = global_position.move_toward(center, 260 * delta)
+		_speed = minf(_speed + 900.0 * delta, 520.0)
+		global_position = global_position.move_toward(center, _speed * delta)
 	if d < 12.0 and _t > 0.2:
 		_collect()
 
