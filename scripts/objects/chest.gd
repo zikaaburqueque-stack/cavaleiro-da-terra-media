@@ -40,5 +40,7 @@ func interact(_player) -> void:
 	Sfx.play("chest_open")
 	if Game.level:
 		Game.level.spawn_coin_burst(global_position + Vector2(0, -12), int(coins / 5.0))
+		if randf() < 0.6:
+			Game.level.spawn_relic(global_position + Vector2(0, -16))
 		Game.level.fx("effects/flare", global_position, false, true)
 	Game.save_progress()

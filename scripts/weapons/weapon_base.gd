@@ -195,6 +195,9 @@ func spawn_attack_fx() -> void:
 
 func make_info(dano: float, kb: Vector2, atordoa: float, tipo := "corte") -> Dictionary:
 	var info := Combat.make(p, dano * p.damage_mult(), kb, atordoa, tipo)
+	if Game.has_relic("olho") and randf() < 0.15:
+		info.critico = true
+		info.dano *= 1.8
 	return info
 
 
@@ -215,6 +218,10 @@ func strike_rect(rect: Rect2, info: Dictionary) -> Array:
 func on_hit(target: Node, result: String, info: Dictionary) -> void:
 	if result == "acerto" or result == "morto" or result == "quebrou":
 		p.stats.golpes += 1
+		if Game.has_relic("brasa") and result == "acerto" and target.has_method("ignite") and randf() < 0.2:
+			target.ignite(info.dano * 0.6)
+		if info.get("critico", false) and Game.main:
+			Game.main.popup_text("Crítico!", target.get_hurt_rect().get_center() + Vector2(0, -22), Color(1, 0.8, 0.3))
 		var heavy: bool = info.dano >= 25.0 or info.get("critico", false)
 		if level():
 			level().hit_stop(0.075 if heavy else 0.035)

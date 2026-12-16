@@ -8,6 +8,7 @@ const Level = preload("res://scripts/world/level.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
 const RegionText = preload("res://scripts/data/region_text.gd")
 const ShopData = preload("res://scripts/data/shop_data.gd")
+const RelicData = preload("res://scripts/data/relic_data.gd")
 const Autotest = preload("res://scripts/core/autotest.gd")
 
 var ui_layer: CanvasLayer
@@ -349,6 +350,7 @@ func show_pause() -> void:
 	v.add_child(UI.button("Continuar", close_menu))
 	v.add_child(UI.button("Diário", func(): show_journal(show_pause)))
 	v.add_child(UI.button("Espadão", func(): show_forge(show_pause, false)))
+	v.add_child(UI.button("Relíquias", func(): show_relics(show_pause, false)))
 	v.add_child(UI.button("Configurações", func(): show_settings(show_pause)))
 	v.add_child(UI.button("Controles", func(): show_controls(show_pause)))
 	v.add_child(UI.button("Salvar e voltar ao menu", func():
@@ -367,6 +369,7 @@ func open_rest_menu(first: bool) -> void:
 	if first:
 		msg = "O estandarte volta a queimar. " + msg
 	v.add_child(UI.wrap_label(msg + "\nOs corrompidos da região voltaram a se erguer.", 210, 7, UI.DIM))
+	v.add_child(UI.button("Relíquias (%d)" % Game.progress.relics.size(), func(): show_relics(func(): open_rest_menu(false), true)))
 	v.add_child(UI.button("Loja do Mercador", func(): show_shop(func(): open_rest_menu(false), "armaduras")))
 	v.add_child(UI.button("Forja (melhorar o Espadão)", func(): show_forge(func(): open_rest_menu(false), true)))
 	v.add_child(UI.button("Diário", func(): show_journal(func(): open_rest_menu(false))))
@@ -463,7 +466,7 @@ func show_shop(back: Callable, tab: String) -> void:
 				var prev := TextureRect.new()
 				var at := AtlasTexture.new()
 				at.atlas = Game.tex("res://assets/characters/knight_espadao%s.png" % String(a.sheet))
-				at.region = Rect2(8, 16, 44, 44)
+				at.region = Rect2(12, 18, 56, 56)
 				prev.texture = at
 				prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -550,6 +553,71 @@ func _after_purchase() -> void:
 	Sfx.play("level_up", -4.0)
 	if Game.player:
 		Game.player.apply_shop()
+
+
+func show_relics(back: Callable, can_change: bool) -> void:
+	get_tree().paused = true
+	var parts := _centered_panel(360)
+	var v: VBoxContainer = parts[1]
+	v.add_child(_title_label("Relíquias", 12))
+	v.add_child(UI.label("Equipadas: %d de %d. Relíquias caem de baús (às vezes) e de todo chefe." % [Game.progress.relics_on.size(), RelicData.MAX_EQUIPPED], 6, UI.DIM))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(340, 150)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	scroll.add_child(list)
+	v.add_child(scroll)
+	for id in RelicData.RELICS.keys():
+		var rd: Dictionary = RelicData.RELICS[id]
+		var owned: bool = id in Game.progress.relics
+		var on: bool = id in Game.progress.relics_on
+		var rid: String = id
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var ic := UI.icon("res://assets/ui/relic_%s.png" % id)
+		ic.modulate = Color(1, 1, 1, 1.0 if owned else 0.25)
+		row.add_child(ic)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_child(UI.label(String(rd.nome) if owned else "???", 8, UI.GOLD if owned else UI.DIM, true))
+		col.add_child(UI.wrap_label(String(rd.desc) if owned else "Ainda não encontrada.", 200, 6, UI.PARCH if owned else UI.DIM))
+		row.add_child(col)
+		if owned:
+			var b := UI.button("Tirar" if on else "Equipar", func():
+				if rid in Game.progress.relics_on:
+					Game.progress.relics_on.erase(rid)
+				elif Game.progress.relics_on.size() < RelicData.MAX_EQUIPPED:
+					Game.progress.relics_on.append(rid)
+				else:
+					Sfx.play("ui_back")
+					return
+				Game.save_progress()
+				show_relics(back, can_change), 7)
+			b.custom_minimum_size = Vector2(70, 0)
+			b.disabled = not can_change or (not on and Game.progress.relics_on.size() >= RelicData.MAX_EQUIPPED)
+			row.add_child(b)
+		list.add_child(row)
+	if not can_change:
+		v.add_child(UI.label("Troque as relíquias descansando num estandarte.", 6, UI.DIM))
+	v.add_child(UI.button("Voltar", func(): back.call()))
+	_menu_stack.clear()
+	_menu_stack.append(back)
+	_open(parts[0])
+
+
+## Aviso grande de algo novo (relíquia, pulo duplo...).
+func show_unlock(titulo: String, texto: String) -> void:
+	if Game.autotest:
+		toast(titulo)
+		return
+	get_tree().paused = true
+	var parts := _centered_panel(280)
+	var v: VBoxContainer = parts[1]
+	v.add_child(_title_label(titulo, 12))
+	v.add_child(UI.wrap_label(UI.fill_text(texto), 260, 8))
+	v.add_child(UI.button("Continuar", close_menu))
+	_menu_stack.clear()
+	_open(parts[0])
 
 
 func show_journal(back: Callable) -> void:

@@ -45,6 +45,17 @@ def tween(keys, n):
     return frames
 
 
+def highlight(img, p0, p1, w, col):
+    """Linha de luz no lado do membro voltado para cima/esquerda (luz vem de cima)."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    ln = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / ln, dx / ln
+    if ny > 0 or (abs(ny) < 0.2 and nx > 0):
+        nx, ny = -nx, -ny
+    o = w * 0.28
+    line(img, (p0[0] + nx * o, p0[1] + ny * o), (p1[0] + nx * o, p1[1] + ny * o), col)
+
+
 class Humanoid:
     def __init__(self, pal, s=1.0, fw=64, fh=64, helmet='knight', cape=True, plume=True,
                  weapon='none', shield_kind=None, bulk=1.0, eyes=None, hood=False, cape_len=1.0):
@@ -98,10 +109,17 @@ class Humanoid:
         b = self.bulk
         limb(img, j['hip' + side], j['knee' + side], 4.2 * s * b, 3.6 * s * b, c_m)
         limb(img, j['knee' + side], j['foot' + side], 3.6 * s * b, 3.2 * s * b, c_l)
-        # bota
-        f = j['foot' + side]
+        if not dark:
+            highlight(img, j['hip' + side], j['knee' + side], 4.2 * s * b, pal['armor_l'])
+        # bota alta de couro
+        k0, f = j['knee' + side], j['foot' + side]
+        mid = ((k0[0] + f[0] * 1.4) / 2.4, (k0[1] + f[1] * 1.4) / 2.4)
+        limb(img, mid, f, 3.4 * s * b, 3.4 * s * b, boot)
         poly(img, [(f[0] - 1.5 * s, f[1] - 2 * s), (f[0] + 2.8 * s, f[1] - 1 * s),
                    (f[0] + 3.0 * s, f[1] + 0.9 * s), (f[0] - 1.6 * s, f[1] + 0.9 * s)], boot)
+        if not dark:
+            highlight(img, mid, f, 3.4 * s * b, pal['leather'] if 'leather_l' not in pal else pal['leather_l'])
+            px(img, f[0] + 2 * s, f[1] - 1 * s, hexc('#c89a6a'))
         # joelheira
         k = j['knee' + side]
         ellipse(img, k[0] + 0.5 * s, k[1], 1.6 * s * b, 1.6 * s * b, pal['armor_l'] if not dark else pal['armor_m'])
@@ -114,6 +132,13 @@ class Humanoid:
         b = self.bulk
         limb(img, j['sh' + side], j['elbow' + side], 3.4 * s * b, 3.0 * s * b, c_m)
         limb(img, j['elbow' + side], j['hand' + side], 3.0 * s * b, 3.0 * s * b, c_l)
+        # braçadeira
+        e0, h0 = j['elbow' + side], j['hand' + side]
+        br = ((e0[0] + h0[0] * 2) / 3, (e0[1] + h0[1] * 2) / 3)
+        ellipse(img, br[0], br[1], 1.7 * s * b, 1.7 * s * b, pal['leather_d'] if dark else pal['leather'])
+        if not dark:
+            highlight(img, j['sh' + side], e0, 3.4 * s * b, pal['armor_l'])
+            px(img, br[0], br[1] - 1, pal['gold'])
         # ombreira
         sp = j['sh' + side]
         ellipse(img, sp[0], sp[1] + 0.5 * s, 2.6 * s * b, 2.2 * s * b, pal['armor_l'] if not dark else pal['armor_m'])
@@ -137,6 +162,10 @@ class Humanoid:
         b0 = add(hip, up, 1.5 * s)
         limb(img, add(b0, rt, -w_hip), add(b0, rt, w_hip), 1.6 * s, 1.6 * s, pal['leather'])
         px(img, *add(b0, rt, 0.8 * s), pal['gold'])
+        # bolsa no cinto e sombra das costas
+        pch = add(add(b0, rt, -w_hip * 0.6), up, -1.2 * s)
+        rect(img, pch[0] - 1.2 * s, pch[1] - 0.6 * s, pch[0] + 1.0 * s, pch[1] + 1.6 * s, pal['leather_d'])
+        line(img, add(add(hip, rt, -w_hip + 0.5), up, 2 * s), add(add(chest, rt, -w_chest + 0.6), up, 0), pal['armor_d'])
         # tabardo / saiote
         sk = [add(hip, rt, -w_hip - 0.5), add(hip, rt, w_hip + 0.5),
               add(add(hip, rt, w_hip + 1), up, -4 * s), add(add(hip, rt, -w_hip - 1), up, -4 * s)]

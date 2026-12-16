@@ -51,6 +51,7 @@ var input_enabled := true
 var _ghost_t := 0.0
 var _dust_t := 0.0
 var _squash_tw: Tween
+var air_jumps := 0
 var stats := {"golpes": 0, "esquivas": 0, "aparos": 0}
 
 
@@ -92,7 +93,10 @@ func equip(w: String, silent := false) -> void:
 
 
 func damage_mult() -> float:
-	return WeaponsData.LEVEL_MULT[Game.weapon_level(weapon_id)] * (1.0 + 0.1 * Game.shop_level("forca"))
+	var m: float = WeaponsData.LEVEL_MULT[Game.weapon_level(weapon_id)] * (1.0 + 0.1 * Game.shop_level("forca"))
+	if Game.has_relic("faminta") and hp < max_hp * 0.4:
+		m *= 1.3
+	return m
 
 
 ## Aplica compras da loja (vida máxima, armadura) imediatamente.
@@ -110,7 +114,8 @@ func ability_ready(i: int) -> bool:
 
 
 func start_cooldown(i: int) -> void:
-	cooldowns[weapon_id][i] = float(WeaponsData.WEAPONS[weapon_id].habilidades[i].recarga) * (1.0 - 0.15 * Game.shop_level("foco"))
+	cooldowns[weapon_id][i] = float(WeaponsData.WEAPONS[weapon_id].habilidades[i].recarga) * (1.0 - 0.15 * Game.shop_level("foco")) \
+			* (0.75 if Game.has_relic("eco") else 1.0)
 
 
 # ------------------------------------------------------------------ ciclo
@@ -191,10 +196,24 @@ func _state_normal(delta: float) -> void:
 	var on_floor := is_on_floor()
 	if on_floor:
 		coyote_t = COYOTE
+		air_jumps = 1 if Game.progress.double_jump else 0
 	if pressed("pular"):
 		jump_buffer_t = JUMP_BUFFER
+		# pulo duplo (liberado ao vencer a Fera das Raízes)
+		if not on_floor and coyote_t <= 0.0 and air_jumps > 0 and not held("baixo"):
+			air_jumps -= 1
+			jump_buffer_t = 0.0
+			velocity.y = JUMP_VELOCITY * 0.92
+			squash(0.8, 1.22)
+			play("jump", true)
+			Sfx.play("dodge", -4.0)
+			if level():
+				var f = level().fx("effects/flare", global_position + Vector2(0, 4), false, true)
+				if f:
+					f.scale = Vector2(0.6, 0.4)
+				level().fx("effects/dust", global_position + Vector2(0, -4))
 	# movimento horizontal com aceleração/desaceleração
-	var target := ax * RUN_SPEED
+	var target := ax * RUN_SPEED * (1.1 if Game.has_relic("pena") else 1.0)
 	var acc := ACCEL if on_floor else AIR_ACCEL
 	if absf(ax) < 0.1:
 		acc = DECEL if on_floor else AIR_ACCEL * 0.6
@@ -421,7 +440,7 @@ func _start_dodge() -> void:
 
 func _state_dodge(delta: float) -> void:
 	var k := 1.0 - clampf(state_t / DODGE_TIME, 0.0, 1.0) * 0.55
-	velocity.x = dodge_dir * DODGE_SPEED * k
+	velocity.x = dodge_dir * DODGE_SPEED * k * (1.2 if Game.has_relic("pena") else 1.0)
 	apply_gravity(delta)
 	if state_t >= DODGE_TIME:
 		set_state("normal")
@@ -489,6 +508,8 @@ func _state_item(delta: float) -> void:
 		hp_changed.emit()
 		Sfx.play("potion")
 		flash(0.7, Color(1, 0.5, 0.5))
+		if Game.has_relic("sino"):
+			_bell_wave()
 	if anim_done():
 		set_state("normal")
 
@@ -498,6 +519,28 @@ func _state_interact(delta: float) -> void:
 	velocity.x = 0
 	if state_t > 0.3:
 		set_state("normal")
+
+
+## Sino Partido: toque que empurra e fere inimigos próximos.
+func _bell_wave() -> void:
+	Sfx.play("shield_parry")
+	if level():
+		level().fx("effects/flare", global_position, false, true)
+		level().add_shake(3.0)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.global_position.distance_to(global_position) < 80.0:
+			var d := 1 if e.global_position.x >= global_position.x else -1
+			var info := Combat.make(self, 30.0, Vector2(260 * d, -200), 0.8, "impacto")
+			info.kb = Vector2(260 * d, -200)
+			info.dir = d
+			e.receive_hit(info)
+
+
+func on_enemy_killed(_e) -> void:
+	if Game.has_relic("presa"):
+		hp = minf(max_hp, hp + 6.0)
+		hp_changed.emit()
+		flash(0.3, Color(0.6, 1, 0.6))
 
 
 func refill() -> void:
@@ -525,10 +568,12 @@ func receive_hit(info: Dictionary) -> String:
 
 func take_damage(amount: float, kb: Vector2) -> void:
 	amount *= 1.0 - Game.armor_defense()
+	if Game.has_relic("escama"):
+		amount *= 0.88
 	hp -= amount
 	hp_changed.emit()
 	weapon.on_cancel()
-	invuln = HURT_IFRAMES
+	invuln = HURT_IFRAMES + (0.5 if Game.has_relic("escama") else 0.0)
 	flash(1.0, Color(1, 0.35, 0.35))
 	Sfx.play("hurt")
 	if level():

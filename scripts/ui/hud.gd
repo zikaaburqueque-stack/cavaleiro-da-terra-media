@@ -62,6 +62,12 @@ func _draw() -> void:
 	for i in Game.potions_max():
 		draw_texture(_tex.potion if i < p.potions else _tex.potion_empty, Vector2(8 + i * 11, y + 2))
 	_text(Vector2(12 + Game.potions_max() * 11, y + 11), Game.primary_key_name("pocao"), 6, UI.DIM)
+	# ---- relíquias equipadas
+	for i in Game.progress.relics_on.size():
+		var rid: String = Game.progress.relics_on[i]
+		if not _tex.has("r_" + rid):
+			_tex["r_" + rid] = load("res://assets/ui/relic_%s.png" % rid)
+		draw_texture(_tex["r_" + rid], Vector2(vs.x - 50 - (i + 1) * 20, 6))
 	# ---- moedas e chave
 	draw_texture(_tex.coin, Vector2(vs.x - 50, 8))
 	_text(Vector2(vs.x - 38, 16), "∞" if Game.INFINITE_COINS else str(int(Game.progress.coins)), 9 if Game.INFINITE_COINS else 8, UI.GOLD)

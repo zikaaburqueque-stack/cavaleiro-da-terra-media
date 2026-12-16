@@ -331,6 +331,19 @@ func _add_pickup(kind: String, id: String, pos: Vector2) -> void:
 	entities.add_child(p)
 
 
+## Faz cair uma relíquia sorteada entre as que o jogador ainda não tem.
+func spawn_relic(pos: Vector2) -> void:
+	var id := Game.random_new_relic()
+	if id == "":
+		return
+	var p := Pickup.new()
+	p.setup("relic", id)
+	p.position = pos
+	p.velocity = Vector2(0, -200)
+	p.physical = true
+	entities.add_child(p)
+
+
 func spawn_coin_burst(pos: Vector2, n: int) -> void:
 	for i in n:
 		var p := Pickup.new()
@@ -592,6 +605,11 @@ func _start_boss() -> void:
 
 func on_boss_defeated(boss_name := "O guardião") -> void:
 	Game.mark("bosses", boss_flag())
+	if region == "floresta" and not Game.progress.double_jump:
+		Game.progress.double_jump = true
+		get_tree().create_timer(2.5).timeout.connect(func():
+			if Game.main:
+				Game.main.show_unlock("Pulo Duplo", "A seiva da Fera corre em suas botas. Aperte [%s] no ar para pular de novo." % Game.primary_key_name("pular")))
 	Game.save_progress()
 	arena_active = false
 	_set_cam_limits(_cam_limits_default)

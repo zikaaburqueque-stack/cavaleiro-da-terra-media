@@ -624,6 +624,47 @@ def icon_ability(kind):
     return outline(img, hexc('#0c0810'))
 
 
+def icon_relic(kind):
+    img = new(18, 18)
+    if kind == 'brasa':
+        ellipse(img, 9, 10, 5, 5, C['fire3'])
+        ellipse(img, 9, 10, 3, 3, C['fire2'])
+        poly(img, [(6, 8), (9, 1), (12, 8)], C['fire2'])
+        px(img, 9, 10, C['fire1'])
+    elif kind == 'pena':
+        poly(img, [(4, 16), (13, 2), (15, 4), (6, 16)], hexc('#d8d8e8'))
+        line(img, (4, 16), (14, 3), hexc('#8a8aa0'))
+        for k in range(4):
+            px(img, 8 + k * 1.5, 12 - k * 2.5, hexc('#6a6488'))
+    elif kind == 'presa':
+        poly(img, [(6, 2), (12, 2), (9, 16)], hexc('#efe6cc'))
+        line(img, (7, 3), (9, 14), hexc('#b8ac8a'))
+        rect(img, 5, 1, 13, 3, hexc('#7a5636'))
+    elif kind == 'olho':
+        ellipse(img, 9, 9, 7, 4.5, hexc('#e8e0d0'))
+        ellipse(img, 9, 9, 3.5, 3.5, hexc('#c0408a'))
+        ellipse(img, 9, 9, 1.5, 1.5, hexc('#200818'))
+    elif kind == 'eco':
+        ellipse(img, 9, 9, 7, 7, C['rune_d'])
+        ellipse(img, 9, 9, 5, 5, hexc('#1a2030'))
+        line(img, (9, 4), (9, 14), C['rune'])
+        line(img, (5, 9), (13, 9), C['rune'])
+    elif kind == 'escama':
+        for k, (x, y) in enumerate([(5, 6), (11, 6), (8, 11), (3, 12), (14, 12)]):
+            ellipse(img, x, y, 3.5, 3, C['stone_m'] if k % 2 else C['stone_l'])
+    elif kind == 'sino':
+        poly(img, [(5, 14), (6, 6), (9, 3), (12, 6), (13, 14)], C['gold'])
+        line(img, (5, 14), (13, 14), C['gold_d'], 2)
+        line(img, (12, 6), (13, 13), C['gold_l'])
+        px(img, 9, 16, C['gold_d'])
+        line(img, (9, 6), (9, 15), C['gold_d'])
+    elif kind == 'faminta':
+        poly(img, [(3, 15), (13, 3), (15, 4), (5, 16)], C['iron_l'])
+        line(img, (3, 15), (14, 4), C['red'])
+        ellipse(img, 4, 14, 2, 2, C['red_d'])
+    return outline(img, hexc('#0c0810'))
+
+
 def ui_misc():
     out = {}
     h = new(9, 8)
@@ -713,6 +754,8 @@ def main():
     save_strip('ui', 'weapon_espadao', [icon_weapon('espadao')], fps=1)
     for k in ('sismico', 'devastador', 'giratoria', 'furia'):
         save_strip('ui', 'ability_' + k, [icon_ability(k)], fps=1)
+    for k in ('brasa', 'pena', 'presa', 'olho', 'eco', 'escama', 'sino', 'faminta'):
+        save_strip('ui', 'relic_' + k, [icon_relic(k)], fps=1)
     for k, im in ui_misc().items():
         save_strip('ui', k, [im], fps=1)
     # ícone do jogo

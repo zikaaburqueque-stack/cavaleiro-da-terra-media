@@ -175,6 +175,35 @@ func run() -> void:
 	await clear_enemies()
 	p.hp = p.max_hp
 
+	# ---- pulo duplo
+	Game.progress.double_jump = true
+	await idle(p)
+	Input.action_press("pular")
+	await wait(0.1)
+	Input.action_release("pular")
+	await wait(0.25)
+	var vy_before: float = p.velocity.y
+	await tap("pular")
+	await wait(0.02)
+	check(p.velocity.y < -200.0 and vy_before > -200.0, "pulo duplo no ar")
+	await wait(1.2)
+	Game.progress.double_jump = false
+
+	# ---- relíquias
+	var rel := Game.random_new_relic()
+	check(rel != "", "sorteio de relíquia nova (%s)" % rel)
+	Game.level.spawn_relic(p.global_position + Vector2(0, -20))
+	await wait(1.2)
+	check(Game.progress.relics.size() >= 1, "pegar relíquia (%s)" % str(Game.progress.relics))
+	Game.progress.relics = ["eco", "faminta"]
+	Game.progress.relics_on = ["eco"]
+	p.cooldowns["espadao"] = [0.0, 0.0, 0.0, 0.0]
+	p.start_cooldown(0)
+	check(absf(p.cooldowns["espadao"][0] - 6.0 * 0.75) < 0.05, "Runa do Eco reduz a recarga")
+	p.cooldowns["espadao"] = [0.0, 0.0, 0.0, 0.0]
+	Game.progress.relics_on = []
+	await wait(0.2)
+
 	# ---- moedas ilimitadas
 	var c0 := int(Game.progress.coins)
 	Game.add_coins(-50)
@@ -233,6 +262,12 @@ func run() -> void:
 	check(hit_before < 100.0, "armadura reduz o dano recebido")
 	main.show_journal(func(): main.open_rest_menu(false))
 	await wait(0.1)
+	Game.progress.relics = ["brasa", "olho", "presa"]
+	main.show_relics(func(): main.open_rest_menu(false), true)
+	await wait(0.1)
+	await _buy(main, "Equipar")
+	check(Game.progress.relics_on.size() == 1, "equipar relíquia no estandarte")
+	Game.progress.relics_on = []
 	main.close_menu()
 	await wait(0.2)
 	Game.load_progress()

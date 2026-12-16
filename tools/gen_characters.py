@@ -62,8 +62,10 @@ def locomotion(w):
     h = HOLD[w]
     B = P(**h)
     A = {}
-    A['idle'] = [U(B, hip=(31, 42 + 0.5 * (1 - math.cos(i / 6 * 2 * math.pi)) * 0.9), cape=14 + 4 * math.sin(i / 6 * 2 * math.pi),
-                   af=(h['af'][0] + math.sin(i / 6 * 2 * math.pi) * 2, h['af'][1])) for i in range(6)]
+    A['idle'] = [U(B, hip=(31, 42 + 0.6 * (1 - math.cos(i / 8 * 2 * math.pi))), cape=14 + 5 * math.sin(i / 8 * 2 * math.pi),
+                   lean=4 + 1.2 * math.sin(i / 8 * 2 * math.pi), head=0.4 * math.sin(i / 8 * 2 * math.pi),
+                   af=(h['af'][0] + math.sin(i / 8 * 2 * math.pi) * 3, h['af'][1]), ab=(h['ab'][0] + math.sin(i / 8 * 2 * math.pi) * 3, h['ab'][1]))
+                 for i in range(8)]
     th = [35, 20, 0, -25, -35, -15, 10, 30]
     kn = [10, 5, 25, 55, 45, 60, 40, 15]
     bob = [42, 43, 42.5, 41.3, 42, 43, 42.5, 41.3]
@@ -71,7 +73,7 @@ def locomotion(w):
     for i in range(8):
         j = (i + 4) % 8
         sw = math.sin(i / 8 * 2 * math.pi)
-        run.append(U(B, hip=(32, bob[i]), lean=12, lf=(th[i], kn[i]), lb=(th[j], kn[j]), cape=40 + 6 * sw,
+        run.append(U(B, hip=(32, bob[i]), lean=12 + 2.5 * math.sin(i / 8 * 4 * math.pi), lf=(th[i], kn[i]), lb=(th[j], kn[j]), cape=40 + 8 * sw,
                      af=(h['af'][0] - sw * 8, h['af'][1]), ab=(h['ab'][0] + sw * 25, h['ab'][1])))
     A['run'] = run
     A['run_start'] = [U(B, lean=6, lf=(15, 20), lb=(-10, 10), cape=22), U(B, lean=10, lf=(30, 30), lb=(-20, 30), cape=30, hip=(32, 42.5)),
@@ -82,7 +84,7 @@ def locomotion(w):
     A['fall'] = [U(B, lean=2, lf=(20, 30), lb=(-20, 20), cape=115, hip=(31, 41)), U(B, lean=0, lf=(15, 25), lb=(-25, 15), cape=125, hip=(31, 41))]
     A['land'] = [U(B, hip=(31, 47), lf=(55, 100), lb=(-5, 85), lean=14, cape=40), U(B, hip=(31, 45), lf=(35, 65), lb=(-5, 50), lean=8, cape=28),
                  U(B, hip=(31, 43), lean=5, cape=18)]
-    ball = U(B, hip=(31, 47), lf=(80, 150), lb=(70, 140), lean=40, af=(60, 80), ab=(70, 80), cape=60)
+    ball = U(B, hip=(31, 47), lf=(80, 150), lb=(70, 140), lean=40, af=(60, 80), ab=(70, 80), cape=60, wpn=-160, wb=1)
     A['_dodge_ball'] = ball
     A['hurt'] = [U(B, lean=-18, hip=(29, 42), af=(-30, 20), ab=(-50, 10), cape=60, head=-1), U(B, lean=-12, hip=(29, 42), af=(-15, 25), ab=(-35, 20), cape=45),
                  U(B, lean=-2, cape=25)]
@@ -222,7 +224,10 @@ def attacks(w, B):
     return A
 
 
-SUB = 2  # quadros intermediários: cada quadro-chave vira 2 quadros (animação mais fluida)
+SUB = 3  # quadros intermediários: cada quadro-chave vira 3 quadros (animação mais fluida)
+KS = 1.15  # escala do herói (um pouco maior e mais detalhado)
+KFW = 80  # tamanho do quadro do herói
+KOFF = (8, 12)  # deslocamento das poses para o quadro maior
 
 # Cada armadura muda manto, cachecol e placas com cores bem diferentes.
 ARMORS = {
@@ -238,25 +243,45 @@ ARMORS = {
 }
 
 
+def _ease(t):
+    """Mistura de linear com suavizado: começa e termina mais devagar, sem perder o impacto."""
+    return 0.45 * t + 0.55 * t * t * (3 - 2 * t)
+
+
 def smooth(poses, loop):
-    """Insere um quadro intermediário (com easing) entre cada par de poses.
-    Se a lâmina gira muito rápido entre duas poses, o intermediário recebe um borrão de movimento."""
+    """Insere quadros intermediários (com easing) entre cada par de poses.
+    A capa atrasa um pouco em relação ao corpo (movimento secundário) e golpes rápidos ganham borrão."""
     out = []
     n = len(poses)
     for i in range(n):
         a = poses[i]
-        out.append(a)
+        out.append(dict(a))
         if i == n - 1 and not loop:
-            out.append(dict(a))  # segura o último quadro (mantém a proporção 2 quadros por chave)
+            out += [dict(a) for _ in range(SUB - 1)]  # segura o último quadro (SUB quadros por chave)
             break
         b = poses[(i + 1) % n]
-        mid = lerp_pose(a, b, 0.5)
-        mid['smear'] = None
-        da = b['wpn'] - a['wpn']
-        if abs(da) >= 40 and a.get('wb', 0) < 0.5 and b.get('wb', 0) < 0.5:
-            mid['smear'] = (a['wpn'], b['wpn'])
-        out.append(mid)
+        for k in range(1, SUB):
+            t = _ease(k / SUB)
+            mid = lerp_pose(a, b, t)
+            mid['cape'] = a['cape'] + (b['cape'] - a['cape']) * (t * 0.6)  # capa atrasada
+            mid['smear'] = None
+            da = b['wpn'] - a['wpn']
+            if abs(da) >= 40 and a.get('wb', 0) < 0.5 and b.get('wb', 0) < 0.5:
+                mid['smear'] = (a['wpn'], a['wpn'] + da * t)
+            out.append(mid)
     return out
+
+
+def _kpose(p):
+    """Converte a pose (feita para o quadro de 64 px) para o herói maior no quadro de 80 px."""
+    q = dict(p)
+    hx, hy = p['hip']
+    q['hip'] = (31 + (hx - 31) * KS + KOFF[0], 42 + (hy - 42) * KS + KOFF[1])
+    return q
+
+
+def _kxy(x, y):
+    return (31 + (x - 31) * KS + KOFF[0], 42 + (y - 42) * KS + KOFF[1])
 
 
 def knight_sheets():
@@ -272,35 +297,38 @@ def knight_sheets():
                   'orbe': dict(atk1=18, atk2=18, air=18), 'escudo': dict(atk1=16, atk2=16)}
     loops = {'idle', 'run', 'fall', 'climb', 'charge', 'block'}
     for (w, (wk, sk)), (suffix, armor) in [(x, y) for x in weapon_map.items() for y in ARMORS.items()]:
-        H = Humanoid(dict(KNIGHT, **armor), weapon=wk, shield_kind=sk, helmet='hero', plume=False, cape_len=1.25)
+        H = Humanoid(dict(KNIGHT, **armor), s=KS, fw=KFW, fh=KFW, weapon=wk, shield_kind=sk, helmet='hero', plume=False, cape_len=1.25)
         B, A = locomotion(w)
         A.update(attacks(w, B))
         ball = A.pop('_dodge_ball')
         rows, meta = [], {}
         for name, poses in A.items():
             sm = smooth(poses, name in loops)
-            rows.append([H.render(dict(p, t=i * 0.9)) for i, p in enumerate(sm)])
+            rows.append([H.render(dict(_kpose(p), t=i * 0.6)) for i, p in enumerate(sm)])
             meta[name] = dict(row=len(rows) - 1, frames=len(sm), fps=fps_by.get(w, {}).get(name, fps.get(name, 12)) * SUB, loop=name in loops)
         # rolamento: bola girando suavemente + levantar
-        bimg = H.render(ball)
-        dodge = [H.render(U(B, hip=(31, 45), lf=(50, 80), lb=(-10, 60), lean=20)), H.render(U(B, hip=(31, 46), lf=(65, 115), lb=(20, 100), lean=30))]
-        for k in range(1, 9):
-            dodge.append(shift(rotate(bimg, -k * 40, 31, 46), k * 0.8, 0))
-        dodge.append(H.render(U(B, hip=(33, 46), lf=(60, 100), lb=(-10, 80), lean=24)))
-        dodge.append(H.render(U(B, hip=(33, 45), lf=(50, 75), lb=(-10, 55), lean=17)))
-        dodge.append(H.render(U(B, hip=(33, 44), lf=(40, 50), lb=(-10, 30), lean=10)))
-        dodge.append(H.render(U(B, hip=(32, 43), lf=(25, 25), lb=(-8, 15), lean=6)))
+        R = lambda p: H.render(_kpose(p))
+        bimg = R(ball)
+        cx, cy = _kxy(31, 46)
+        dodge = [R(U(B, hip=(31, 45), lf=(50, 80), lb=(-10, 60), lean=20)), R(U(B, hip=(31, 46), lf=(65, 115), lb=(20, 100), lean=30))]
+        for k in range(1, 13):
+            dodge.append(shift(rotate(bimg, -k * 27, cx, cy), k * 0.6, 0))
+        for p in [U(B, hip=(33, 46), lf=(60, 100), lb=(-10, 80), lean=24), U(B, hip=(33, 45), lf=(50, 75), lb=(-10, 55), lean=17),
+                  U(B, hip=(33, 44), lf=(40, 50), lb=(-10, 30), lean=10), U(B, hip=(32, 43), lf=(25, 25), lb=(-8, 15), lean=6)]:
+            dodge.append(R(p))
         rows.append(dodge)
-        meta['dodge'] = dict(row=len(rows) - 1, frames=len(dodge), fps=fps['dodge'] * SUB, loop=False)
+        meta['dodge'] = dict(row=len(rows) - 1, frames=len(dodge), fps=fps['dodge'] * 3, loop=False)
         # morte: cair deitado
         dimgs = rows[meta['death']['row']]
-        lie = H.render(U(B, lean=0, hip=(31, 42), lf=(0, 0), lb=(5, 0), af=(10, 0), ab=(-10, 0), cape=0))
-        lie = shift(rotate(lie, -90, 31, 52), 0, 4)
-        dimgs += [lie] * 6 + [recolor_alpha(lie, 0.9)] * 2
+        lie = R(U(B, lean=0, hip=(31, 42), lf=(0, 0), lb=(5, 0), af=(10, 0), ab=(-10, 0), cape=0))
+        lx, ly = _kxy(31, 52)
+        lie = shift(rotate(lie, -90, lx, ly), 0, 5)
+        dimgs += [lie] * 8 + [recolor_alpha(lie, 0.9)] * 4
         meta['death']['frames'] = len(dimgs)
-        img = sheet(rows, 64, 64)
+        img = sheet(rows, KFW, KFW)
         img.save(os.path.join(out_dir, f'knight_{w}{suffix}.png'))
-        json.dump(dict(frame_w=64, frame_h=64, origin=[31, 57], sub=SUB, anims=meta), open(os.path.join(out_dir, f'knight_{w}{suffix}.json'), 'w'), indent=1)
+        ox, oy = _kxy(31, 57)
+        json.dump(dict(frame_w=KFW, frame_h=KFW, origin=[round(ox), round(oy)], sub=SUB, anims=meta), open(os.path.join(out_dir, f'knight_{w}{suffix}.json'), 'w'), indent=1)
         print('knight', w + suffix, img.size, len(meta), 'anims')
 
 

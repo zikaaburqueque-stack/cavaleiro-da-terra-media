@@ -33,6 +33,11 @@ Vila em Ruínas → Floresta dos Antigos → Minas Profundas → Fortaleza Caíd
 Inimigos: Soldado Corrompido, Arqueiro, Saltador Cinzento, **Bruto de Pedra**, **Corvo de Névoa** (voador), **Guardião Blindado** (bloqueia de frente), **Verme das Profundezas** (sai da terra).
 Cada região tem música, cores, cenário de fundo e clima próprios.
 
+**Pulo duplo:** liberado ao derrotar a Fera das Raízes Antigas (aperte pular de novo no ar).
+
+**Relíquias aleatórias:** caem de baús (60% de chance) e de todo chefe; a relíquia é sorteada entre as que você ainda não tem. Use até 2 ao mesmo tempo (troque no estandarte → Relíquias):
+Coração de Brasa (incendeia), Pena do Corvo (mais rápido), Presa da Fera (cura ao derrotar), Olho da Sentinela (críticos), Runa do Eco (habilidades recarregam mais rápido), Escama de Pedra (menos dano), Sino Partido (poção solta um toque que fere), Lâmina Faminta (mais dano com pouca vida).
+
 ## Etapa 1 (histórico)
 
 | Item | Situação |
@@ -42,7 +47,7 @@ Cada região tem música, cores, cenário de fundo e clima próprios.
 | Moedas ilimitadas | ✅ |
 | **Animação fluida**: o dobro de quadros com movimento suavizado, borrão nos golpes rápidos, rastro na esquiva/investidas/mergulho, amassar e esticar no pulo e na aterrissagem, poeira ao correr | ✅ |
 | **Loja do Mercador** (nos estandartes): 4 mantos/armaduras com cores bem diferentes (prévia na loja) que reduzem o dano, frasco extra, elixir, Vigor, Força, Agilidade e Foco | ✅ |
-| **Herói redesenhado**: encapuzado, com manto e cachecol longo que tremula | ✅ |
+| **Herói redesenhado**: encapuzado, maior, com manto e cachecol longo que tremula; 3 quadros por pose com movimento suavizado e capa que atrasa como pano | ✅ |
 | Inimigos: Soldado Corrompido, Arqueiro Corrompido, Saltador Cinzento (com aviso visual antes de atacar) | ✅ |
 | Chefe extra da Vila: **Sentinela do Portão** (2 fases, varredura, golpe com ondas, investida, chuva de destroços) | ✅ |
 | Região feita à mão: Vila em Ruínas (estrada, casas, porão com segredo, portão trancado, espinhos, terraço, praça/arena) | ✅ |

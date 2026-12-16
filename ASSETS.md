@@ -71,113 +71,113 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | summon | 6 | 9 | não |
 | death | 8 | 7 | não |
 
-### `assets/characters/knight_espadao.png` — quadro 64×64 px, pivô [31, 57]
+### `assets/characters/knight_espadao.png` — quadro 80×80 px, pivô [39, 71]
 
 | Animação | Quadros | fps | Repete |
 |---|---|---|---|
-| idle | 12 | 14 | sim |
-| run | 16 | 26 | sim |
-| run_start | 6 | 28 | não |
-| run_stop | 6 | 24 | não |
-| jump | 4 | 20 | não |
-| fall | 4 | 20 | sim |
-| land | 6 | 32 | não |
-| hurt | 6 | 24 | não |
-| death | 16 | 18 | não |
-| interact | 8 | 24 | não |
-| use_item | 10 | 18 | não |
-| climb | 8 | 18 | sim |
-| atk1 | 14 | 28 | não |
-| atk2 | 16 | 26 | não |
-| air | 12 | 28 | não |
-| charge | 8 | 20 | sim |
-| charge_rel | 14 | 32 | não |
-| ab1 | 18 | 28 | não |
-| ab2 | 20 | 30 | não |
-| ab3 | 20 | 32 | não |
-| ab4 | 24 | 28 | não |
-| dodge | 14 | 44 | não |
+| idle | 24 | 21 | sim |
+| run | 24 | 39 | sim |
+| run_start | 9 | 42 | não |
+| run_stop | 9 | 36 | não |
+| jump | 6 | 30 | não |
+| fall | 6 | 30 | sim |
+| land | 9 | 48 | não |
+| hurt | 9 | 36 | não |
+| death | 24 | 27 | não |
+| interact | 12 | 36 | não |
+| use_item | 15 | 27 | não |
+| climb | 12 | 27 | sim |
+| atk1 | 21 | 42 | não |
+| atk2 | 24 | 39 | não |
+| air | 18 | 42 | não |
+| charge | 12 | 30 | sim |
+| charge_rel | 21 | 48 | não |
+| ab1 | 27 | 42 | não |
+| ab2 | 30 | 45 | não |
+| ab3 | 30 | 48 | não |
+| ab4 | 36 | 42 | não |
+| dodge | 18 | 66 | não |
 
-### `assets/characters/knight_espadao_bronze.png` — quadro 64×64 px, pivô [31, 57]
-
-| Animação | Quadros | fps | Repete |
-|---|---|---|---|
-| idle | 12 | 14 | sim |
-| run | 16 | 26 | sim |
-| run_start | 6 | 28 | não |
-| run_stop | 6 | 24 | não |
-| jump | 4 | 20 | não |
-| fall | 4 | 20 | sim |
-| land | 6 | 32 | não |
-| hurt | 6 | 24 | não |
-| death | 16 | 18 | não |
-| interact | 8 | 24 | não |
-| use_item | 10 | 18 | não |
-| climb | 8 | 18 | sim |
-| atk1 | 14 | 28 | não |
-| atk2 | 16 | 26 | não |
-| air | 12 | 28 | não |
-| charge | 8 | 20 | sim |
-| charge_rel | 14 | 32 | não |
-| ab1 | 18 | 28 | não |
-| ab2 | 20 | 30 | não |
-| ab3 | 20 | 32 | não |
-| ab4 | 24 | 28 | não |
-| dodge | 14 | 44 | não |
-
-### `assets/characters/knight_espadao_negra.png` — quadro 64×64 px, pivô [31, 57]
+### `assets/characters/knight_espadao_bronze.png` — quadro 80×80 px, pivô [39, 71]
 
 | Animação | Quadros | fps | Repete |
 |---|---|---|---|
-| idle | 12 | 14 | sim |
-| run | 16 | 26 | sim |
-| run_start | 6 | 28 | não |
-| run_stop | 6 | 24 | não |
-| jump | 4 | 20 | não |
-| fall | 4 | 20 | sim |
-| land | 6 | 32 | não |
-| hurt | 6 | 24 | não |
-| death | 16 | 18 | não |
-| interact | 8 | 24 | não |
-| use_item | 10 | 18 | não |
-| climb | 8 | 18 | sim |
-| atk1 | 14 | 28 | não |
-| atk2 | 16 | 26 | não |
-| air | 12 | 28 | não |
-| charge | 8 | 20 | sim |
-| charge_rel | 14 | 32 | não |
-| ab1 | 18 | 28 | não |
-| ab2 | 20 | 30 | não |
-| ab3 | 20 | 32 | não |
-| ab4 | 24 | 28 | não |
-| dodge | 14 | 44 | não |
+| idle | 24 | 21 | sim |
+| run | 24 | 39 | sim |
+| run_start | 9 | 42 | não |
+| run_stop | 9 | 36 | não |
+| jump | 6 | 30 | não |
+| fall | 6 | 30 | sim |
+| land | 9 | 48 | não |
+| hurt | 9 | 36 | não |
+| death | 24 | 27 | não |
+| interact | 12 | 36 | não |
+| use_item | 15 | 27 | não |
+| climb | 12 | 27 | sim |
+| atk1 | 21 | 42 | não |
+| atk2 | 24 | 39 | não |
+| air | 18 | 42 | não |
+| charge | 12 | 30 | sim |
+| charge_rel | 21 | 48 | não |
+| ab1 | 27 | 42 | não |
+| ab2 | 30 | 45 | não |
+| ab3 | 30 | 48 | não |
+| ab4 | 36 | 42 | não |
+| dodge | 18 | 66 | não |
 
-### `assets/characters/knight_espadao_real.png` — quadro 64×64 px, pivô [31, 57]
+### `assets/characters/knight_espadao_negra.png` — quadro 80×80 px, pivô [39, 71]
 
 | Animação | Quadros | fps | Repete |
 |---|---|---|---|
-| idle | 12 | 14 | sim |
-| run | 16 | 26 | sim |
-| run_start | 6 | 28 | não |
-| run_stop | 6 | 24 | não |
-| jump | 4 | 20 | não |
-| fall | 4 | 20 | sim |
-| land | 6 | 32 | não |
-| hurt | 6 | 24 | não |
-| death | 16 | 18 | não |
-| interact | 8 | 24 | não |
-| use_item | 10 | 18 | não |
-| climb | 8 | 18 | sim |
-| atk1 | 14 | 28 | não |
-| atk2 | 16 | 26 | não |
-| air | 12 | 28 | não |
-| charge | 8 | 20 | sim |
-| charge_rel | 14 | 32 | não |
-| ab1 | 18 | 28 | não |
-| ab2 | 20 | 30 | não |
-| ab3 | 20 | 32 | não |
-| ab4 | 24 | 28 | não |
-| dodge | 14 | 44 | não |
+| idle | 24 | 21 | sim |
+| run | 24 | 39 | sim |
+| run_start | 9 | 42 | não |
+| run_stop | 9 | 36 | não |
+| jump | 6 | 30 | não |
+| fall | 6 | 30 | sim |
+| land | 9 | 48 | não |
+| hurt | 9 | 36 | não |
+| death | 24 | 27 | não |
+| interact | 12 | 36 | não |
+| use_item | 15 | 27 | não |
+| climb | 12 | 27 | sim |
+| atk1 | 21 | 42 | não |
+| atk2 | 24 | 39 | não |
+| air | 18 | 42 | não |
+| charge | 12 | 30 | sim |
+| charge_rel | 21 | 48 | não |
+| ab1 | 27 | 42 | não |
+| ab2 | 30 | 45 | não |
+| ab3 | 30 | 48 | não |
+| ab4 | 36 | 42 | não |
+| dodge | 18 | 66 | não |
+
+### `assets/characters/knight_espadao_real.png` — quadro 80×80 px, pivô [39, 71]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 24 | 21 | sim |
+| run | 24 | 39 | sim |
+| run_start | 9 | 42 | não |
+| run_stop | 9 | 36 | não |
+| jump | 6 | 30 | não |
+| fall | 6 | 30 | sim |
+| land | 9 | 48 | não |
+| hurt | 9 | 36 | não |
+| death | 24 | 27 | não |
+| interact | 12 | 36 | não |
+| use_item | 15 | 27 | não |
+| climb | 12 | 27 | sim |
+| atk1 | 21 | 42 | não |
+| atk2 | 24 | 39 | não |
+| air | 18 | 42 | não |
+| charge | 12 | 30 | sim |
+| charge_rel | 21 | 48 | não |
+| ab1 | 27 | 42 | não |
+| ab2 | 30 | 45 | não |
+| ab3 | 30 | 48 | não |
+| ab4 | 36 | 42 | não |
+| dodge | 18 | 66 | não |
 
 ### `assets/enemies/arqueiro.png` — quadro 64×64 px, pivô [31, 57]
 
@@ -302,6 +302,14 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | `assets/ui/ability_devastador.png` | 20×20 | 1 | 1 | sim |
 | `assets/ui/ability_giratoria.png` | 20×20 | 1 | 1 | sim |
 | `assets/ui/ability_furia.png` | 20×20 | 1 | 1 | sim |
+| `assets/ui/relic_brasa.png` | 18×18 | 1 | 1 | sim |
+| `assets/ui/relic_pena.png` | 18×18 | 1 | 1 | sim |
+| `assets/ui/relic_presa.png` | 18×18 | 1 | 1 | sim |
+| `assets/ui/relic_olho.png` | 18×18 | 1 | 1 | sim |
+| `assets/ui/relic_eco.png` | 18×18 | 1 | 1 | sim |
+| `assets/ui/relic_escama.png` | 18×18 | 1 | 1 | sim |
+| `assets/ui/relic_sino.png` | 18×18 | 1 | 1 | sim |
+| `assets/ui/relic_faminta.png` | 18×18 | 1 | 1 | sim |
 | `assets/ui/heart_full.png` | 9×8 | 1 | 1 | sim |
 | `assets/ui/heart_empty.png` | 9×8 | 1 | 1 | sim |
 | `assets/ui/coin.png` | 10×10 | 1 | 1 | sim |

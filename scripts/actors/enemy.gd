@@ -19,7 +19,10 @@ var super_armor := false
 var metal := false
 var hurt_sfx := "enemy_hurt"
 var passive := false
-var flying := false  # usado pelo teste automático (alvo parado)
+var flying := false
+var burn_t := 0.0
+var burn_total := 0.0
+var _burn_tick := 0.0  # usado pelo teste automático (alvo parado)
 var hit_list: Array = []
 var warn: AnimatedSprite2D
 var _contact_cd := 0.0
@@ -108,6 +111,8 @@ func _physics_process(delta: float) -> void:
 	_process_flash(delta)
 	state_t += delta
 	_contact_cd = maxf(0.0, _contact_cd - delta)
+	if burn_t > 0.0 and not dead:
+		_update_burn(delta)
 	if dead:
 		_death_t += delta
 		apply_gravity(delta)
@@ -192,6 +197,30 @@ func receive_hit(info: Dictionary) -> String:
 	return "acerto"
 
 
+## Coração de Brasa: queima por 2 segundos.
+func ignite(total: float) -> void:
+	burn_t = 2.0
+	burn_total = total
+	_burn_tick = 0.0
+	Sfx.play("orb_cast", -10.0)
+
+
+func _update_burn(delta: float) -> void:
+	burn_t -= delta
+	_burn_tick -= delta
+	if _burn_tick <= 0.0:
+		_burn_tick = 0.4
+		var d := burn_total / 5.0
+		hp -= d
+		flash(0.6, Color(1.0, 0.55, 0.2))
+		if level():
+			level().fx("effects/spark_hit", get_hurt_rect().get_center() + Vector2(randf_range(-5, 5), randf_range(-8, 4)), false, true)
+		if Game.main:
+			Game.main.popup_text(str(int(round(d))), get_hurt_rect().get_center() + Vector2(0, -10), Color(1, 0.6, 0.2))
+		if hp <= 0.0 and not dead:
+			die(Combat.make(self, 0.0, Vector2.ZERO, 0.0))
+
+
 func on_hurt(_info: Dictionary) -> void:
 	pass
 
@@ -208,6 +237,8 @@ func parried() -> void:
 
 func die(info: Dictionary) -> void:
 	dead = true
+	if Game.player and Game.player.has_method("on_enemy_killed"):
+		Game.player.on_enemy_killed(self)
 	remove_from_group("enemies")
 	warn.visible = false
 	set_state("dead")

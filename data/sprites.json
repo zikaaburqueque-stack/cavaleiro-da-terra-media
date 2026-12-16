@@ -279,6 +279,62 @@
   "fps": 1,
   "loop": true
  },
+ "ui/relic_brasa": {
+  "w": 18,
+  "h": 18,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/relic_pena": {
+  "w": 18,
+  "h": 18,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/relic_presa": {
+  "w": 18,
+  "h": 18,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/relic_olho": {
+  "w": 18,
+  "h": 18,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/relic_eco": {
+  "w": 18,
+  "h": 18,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/relic_escama": {
+  "w": 18,
+  "h": 18,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/relic_sino": {
+  "w": 18,
+  "h": 18,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/relic_faminta": {
+  "w": 18,
+  "h": 18,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
  "ui/heart_full": {
   "w": 9,
   "h": 8,

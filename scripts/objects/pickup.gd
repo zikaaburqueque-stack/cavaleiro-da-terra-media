@@ -23,6 +23,8 @@ func _ready() -> void:
 		key = "props/key"
 	elif kind == "heart":
 		key = "props/heart_piece"
+	if kind == "relic":
+		key = "ui/relic_" + id
 	spr.sprite_frames = Game.strip_frames(key)
 	spr.play("default")
 	spr.frame = randi() % 4
@@ -63,7 +65,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var center: Vector2 = p.global_position + Vector2(0, -14)
 	var d := global_position.distance_to(center)
-	if kind == "coin" and (d < 40.0 or _magnet) and _t > 0.4:
+	if (kind == "coin" or kind == "relic") and (d < 40.0 or _magnet) and _t > 0.4:
 		_magnet = true
 		physical = false
 		global_position = global_position.move_toward(center, 260 * delta)
@@ -81,6 +83,14 @@ func _collect() -> void:
 			Sfx.play("key")
 			if Game.main:
 				Game.main.toast("Você encontrou a Chave do Guarda.")
+		"relic":
+			Game.gain_relic(id)
+			Sfx.play("heart")
+			if Game.main:
+				var rd: Dictionary = Game.RelicData.RELICS[id]
+				Game.main.show_unlock("Relíquia: " + String(rd.nome), String(rd.desc) + "\nTroque as relíquias equipadas descansando num estandarte.")
+			queue_free()
+			return
 		"heart":
 			Game.progress.max_hp = int(Game.progress.max_hp) + 20
 			if Game.player:
@@ -90,7 +100,7 @@ func _collect() -> void:
 			Sfx.play("heart")
 			if Game.main:
 				Game.main.toast("Fragmento de Vida! Sua vida máxima aumentou para sempre.")
-	if id != "":
+	if id != "" and kind != "relic":
 		Game.mark("collected", id)
 		Game.save_progress()
 	if Game.level and kind != "coin":

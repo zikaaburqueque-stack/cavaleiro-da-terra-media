@@ -5,6 +5,7 @@ extends Node
 const Meta = preload("res://scripts/data/meta.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
 const ShopData = preload("res://scripts/data/shop_data.gd")
+const RelicData = preload("res://scripts/data/relic_data.gd")
 
 const SAVE_PATH := "user://salvamento.json"
 const SETTINGS_PATH := "user://configuracoes.json"
@@ -85,6 +86,9 @@ func default_progress() -> Dictionary:
 		"bosses": [],
 		"stage_complete": false,
 		"armor": "ferro",
+		"relics": [],
+		"relics_on": [],
+		"double_jump": false,
 		"armors": ["ferro"],
 		"shop": {"frasco": 0, "elixir": 0, "vigor": 0, "forca": 0, "agilidade": 0, "foco": 0},
 		"deaths": 0,
@@ -159,6 +163,30 @@ func is_marked(list_name: String, id: String) -> bool:
 
 func weapon_level(w: String) -> int:
 	return int(progress.weapon_levels.get(w, 1))
+
+
+func has_relic(id: String) -> bool:
+	return id in progress.relics_on
+
+
+## Sorteia uma relíquia que o jogador ainda não tem ("" se já tem todas).
+func random_new_relic() -> String:
+	var pool: Array = []
+	for k in RelicData.RELICS.keys():
+		if not k in progress.relics:
+			pool.append(k)
+	if pool.is_empty():
+		return ""
+	return pool[randi() % pool.size()]
+
+
+func gain_relic(id: String) -> void:
+	if id == "" or id in progress.relics:
+		return
+	progress.relics.append(id)
+	if progress.relics_on.size() < RelicData.MAX_EQUIPPED:
+		progress.relics_on.append(id)
+	save_progress()
 
 
 func shop_level(id: String) -> int:

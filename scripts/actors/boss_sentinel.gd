@@ -328,6 +328,7 @@ func die(info: Dictionary) -> void:
 				if is_instance_valid(lvl):
 					lvl.fx("effects/explosion_corrupt", global_position + off, false, true))
 		lvl.spawn_coin_burst(global_position + Vector2(0, -30), 30)
+		lvl.spawn_relic(global_position + Vector2(0, -40))
 		lvl.on_boss_defeated("A Sentinela do Portão")
 
 
