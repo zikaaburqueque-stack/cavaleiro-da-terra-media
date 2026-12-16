@@ -7,6 +7,7 @@ const Hud = preload("res://scripts/ui/hud.gd")
 const Level = preload("res://scripts/world/level.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
 const RegionText = preload("res://scripts/data/region_text.gd")
+const RegionData = preload("res://scripts/data/region_data.gd")
 const ShopData = preload("res://scripts/data/shop_data.gd")
 const RelicData = preload("res://scripts/data/relic_data.gd")
 const Autotest = preload("res://scripts/core/autotest.gd")
@@ -161,8 +162,30 @@ func _title_label(text: String, size := 14) -> Label:
 
 
 # ------------------------------------------------------------------ tela inicial
+## Arena de Desafio: ondas de inimigos sem fim, usando a espada e as melhorias do jogo salvo.
+func start_arena() -> void:
+	if not (Game.has_save() and Game.load_progress()):
+		Game.progress = Game.default_progress()
+	Game.challenge = true
+	start_game("arena")
+
+
+func show_arena_result(wave: int) -> void:
+	get_tree().paused = true
+	var parts := _centered_panel(240)
+	var v: VBoxContainer = parts[1]
+	v.add_child(_title_label("Fim do desafio", 14))
+	v.add_child(UI.label("Você aguentou %d onda%s." % [wave, "" if wave == 1 else "s"], 9, UI.PARCH))
+	v.add_child(UI.label("Recorde: %d" % int(Game.settings.get("arena_best", 0)), 9, UI.GOLD, true))
+	v.add_child(UI.button("Tentar de novo", start_arena))
+	v.add_child(UI.button("Voltar ao menu", show_title))
+	_menu_stack.clear()
+	_open(parts[0])
+
+
 func show_title() -> void:
 	in_game = false
+	Game.challenge = false
 	get_tree().paused = false
 	hud.visible = false
 	hide_sign(null)
@@ -199,6 +222,19 @@ func show_title() -> void:
 	if Game.has_save() and Game.load_progress():
 		v.add_child(UI.button("Continuar — " + String(RegionText.REGION_NAMES.get(String(Game.progress.region), "")), start_game))
 	v.add_child(UI.button("Novo jogo", _confirm_new_game))
+	var modes := HBoxContainer.new()
+	modes.add_theme_constant_override("separation", 4)
+	var ab := UI.button("Arena de Desafio", start_arena, 7)
+	ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	modes.add_child(ab)
+	if bool(Game.settings.get("zerou", false)):
+		var nb := UI.button("Modo Pesadelo", func():
+			Game.load_progress()
+			Game.start_nightmare()
+			start_game(), 7)
+		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		modes.add_child(nb)
+	v.add_child(modes)
 	v.add_child(UI.button("Configurações", func(): show_settings(show_title)))
 	v.add_child(UI.button("Controles", func(): show_controls(show_title)))
 	v.add_child(UI.button("Créditos", show_credits))
@@ -269,7 +305,9 @@ func show_credits() -> void:
 
 
 # ------------------------------------------------------------------ jogo
-func start_game() -> void:
+func start_game(region_override := "") -> void:
+	if region_override == "":
+		Game.challenge = false
 	_clear_menu()
 	_menu_stack.clear()
 	if _title_bg:
@@ -279,13 +317,15 @@ func start_game() -> void:
 	level = Level.new()
 	Game.level = level
 	add_child(level)
-	level.build(String(Game.progress.region))
+	level.build(String(Game.progress.region) if region_override == "" else region_override)
 	in_game = true
 	hud.visible = true
 	hud.boss = null
 	get_tree().paused = false
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
-	Sfx.play_music(String(Game.progress.region))
+	Sfx.play_music(String(RegionData.REGIONS.get(level.region, {}).get("musica", level.region)))
+	if Game.nightmare():
+		toast("Modo Pesadelo: os inimigos estão bem mais fortes.", 3.0)
 	var rname: String = RegionText.REGION_NAMES.get(level.region, level.region)
 	toast(rname + "\n" + String(RegionText.REGION_SUBTITLES.get(level.region, "")), 3.5)
 
@@ -320,6 +360,11 @@ func show_ending() -> void:
 	var mins := int(float(Game.progress.playtime) / 60.0)
 	v.add_child(UI.label("Tempo de jornada: %d min   Quedas: %d   Espadão Nv %d" % [mins, int(Game.progress.deaths), Game.weapon_level("espadao")], 7, UI.DIM))
 	v.add_child(UI.label("Fim — obrigado por jogar, Léo!", 9, UI.GOLD, true))
+	Game.settings.zerou = true
+	Game.save_settings()
+	v.add_child(UI.button("Modo Pesadelo (recomeçar mais difícil)", func():
+		Game.start_nightmare()
+		start_game()))
 	v.add_child(UI.button("Continuar explorando", close_menu))
 	v.add_child(UI.button("Voltar ao menu", show_title))
 	_menu_stack.clear()
@@ -327,6 +372,9 @@ func show_ending() -> void:
 
 
 func on_player_died() -> void:
+	if Game.challenge and level and level.challenge:
+		show_arena_result(int(level.challenge.wave))
+		return
 	var lost := 0
 	if not Game.INFINITE_COINS:
 		lost = int(int(Game.progress.coins) * 0.25)

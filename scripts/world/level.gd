@@ -38,7 +38,9 @@ var checkpoints := {}
 var spawn_point := Vector2.ZERO
 var enemy_spawns: Array = []
 const SAFE_RADIUS := 260.0
+const ELITE_CHANCE := 0.1
 var arena_rect := Rect2()
+var challenge: Node = null  # controlador das ondas na Arena de Desafio
 var arena_gates: Array = []
 var boss: Node = null
 var boss_spawn := Vector2.ZERO
@@ -90,6 +92,9 @@ func build(region_name: String) -> void:
 	_build_weather()
 	_spawn_player()
 	_build_camera()
+	if region == "arena":
+		challenge = preload("res://scripts/world/challenge.gd").new()
+		add_child(challenge)
 	respawn_enemies(respawn_point() if Game.progress.checkpoint != "" else Vector2.INF)
 
 
@@ -462,6 +467,23 @@ func _build_weather() -> void:
 	layer.add_child(p)
 
 
+func make_enemy(tipo: String) -> Node2D:
+	match tipo:
+		"S":
+			return Soldier.new()
+		"A":
+			return Archer.new()
+		"W":
+			return Bruto.new()
+		"V":
+			return Flyer.new()
+		"K":
+			return ShieldGuard.new()
+		"M":
+			return Worm.new()
+	return Jumper.new()
+
+
 func respawn_point() -> Vector2:
 	var cp_id: String = Game.progress.checkpoint
 	if cp_id != "" and checkpoints.has(cp_id):
@@ -477,24 +499,14 @@ func respawn_enemies(safe: Vector2 = Vector2.INF) -> void:
 	for s in enemy_spawns:
 		if safe != Vector2.INF and Vector2(s.pos).distance_to(safe) < SAFE_RADIUS:
 			continue
-		var e: Node2D
-		match s.tipo:
-			"S":
-				e = Soldier.new()
-			"A":
-				e = Archer.new()
-			"W":
-				e = Bruto.new()
-			"V":
-				e = Flyer.new()
-			"K":
-				e = ShieldGuard.new()
-			"M":
-				e = Worm.new()
-			_:
-				e = Jumper.new()
+		var e: Node2D = make_enemy(String(s.tipo))
 		e.position = s.pos
 		enemies_root.add_child(e)
+		# alguns inimigos aparecem como elite (nunca no teste automático)
+		if not Game.autotest and randf() < ELITE_CHANCE * (2.0 if Game.nightmare() else 1.0):
+			e.make_elite()
+		if Game.nightmare():
+			e.apply_nightmare()
 	if boss != null and is_instance_valid(boss):
 		boss.queue_free()
 	boss = null

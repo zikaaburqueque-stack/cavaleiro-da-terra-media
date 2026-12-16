@@ -20,6 +20,8 @@ var metal := false
 var hurt_sfx := "enemy_hurt"
 var passive := false
 var is_boss := false
+var is_elite := false
+var dmg_mult := 1.0
 var flying := false
 var burn_t := 0.0
 var burn_total := 0.0
@@ -131,6 +133,9 @@ func _physics_process(delta: float) -> void:
 	_process_flash(delta)
 	state_t += delta
 	_contact_cd = maxf(0.0, _contact_cd - delta)
+	if is_elite and sprite and not dead:
+		var g := 0.5 + 0.5 * sin(state_t * 6.0 + position.x)
+		sprite.self_modulate = Color(1.0 + 0.3 * g, 0.95 + 0.2 * g, 0.7)
 	if burn_t > 0.0 and not dead:
 		_update_burn(delta)
 	if dead:
@@ -180,8 +185,26 @@ func _contact(_delta: float) -> void:
 
 
 ## Aplica um golpe do inimigo usando uma caixa [cx, cy, w, h].
+## Inimigo de elite: maior, mais forte, com brilho dourado; derrubado, deixa relíquia ou coração.
+func make_elite() -> void:
+	is_elite = true
+	max_hp *= 2.5
+	hp = max_hp
+	dmg_mult = 1.4
+	coin_drop = coin_drop * 3 + 3
+	if sprite:
+		sprite.scale *= 1.2
+
+
+## Modo Pesadelo: mais vida e mais dano.
+func apply_nightmare() -> void:
+	max_hp *= 1.8
+	hp = max_hp
+	dmg_mult *= 1.5
+
+
 func strike(box: Array, dano: float, kb: Vector2, parryable := true) -> Array:
-	var info := Combat.make(self, dano, kb, 0.3, "corte")
+	var info := Combat.make(self, dano * dmg_mult, kb, 0.3, "corte")
 	info.imparavel = not parryable
 	return Combat.strike(self, box_rect(box), info, hit_list, "player")
 
@@ -271,6 +294,16 @@ func die(info: Dictionary) -> void:
 		lvl.fx("effects/corruption_burst", get_hurt_rect().get_center(), false, false)
 		lvl.spawn_coin_burst(global_position + Vector2(0, -12), coin_drop)
 		lvl.add_shake(2.0)
+		if is_elite:
+			if randf() < 0.5 and Game.random_new_relic() != "":
+				lvl.spawn_relic(global_position + Vector2(0, -20))
+			elif Game.player and not Game.player.dead:
+				# sem relíquia nova: recupera parte da vida
+				Game.player.hp = minf(Game.player.max_hp, Game.player.hp + Game.player.max_hp * 0.3)
+				Game.player.hp_changed.emit()
+				lvl.fx("effects/spark_magic", Game.player.global_position + Vector2(0, -20), false, true)
+			if Game.main:
+				Game.main.popup_text("Elite derrotado!", global_position + Vector2(0, -50), Color(1, 0.85, 0.4), 9)
 	on_death()
 
 

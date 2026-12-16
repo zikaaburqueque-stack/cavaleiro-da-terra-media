@@ -547,6 +547,40 @@ func run() -> void:
 	await wait(0.3)
 	check(main.menu_box != null and not main.in_game, "voltar ao menu inicial")
 
+	# ---- arena de desafio
+	main.start_arena()
+	await wait(4.0)
+	var ch = main.level.challenge if main.level else null
+	check(Game.challenge and ch != null and int(ch.wave) >= 1, "arena de desafio começa a primeira onda")
+	check(ch != null and ch.alive() > 0, "arena: inimigos da onda entram")
+	if ch:
+		for en2 in main.level.enemies_root.get_children():
+			if not en2.dead:
+				en2.receive_hit(Combat.make(Game.player, 99999.0, Vector2(10, -10), 0.0))
+		await wait(4.0)
+		check(int(ch.wave) >= 2 and int(Game.settings.arena_best) >= 1, "arena: vencer a onda chama a próxima e guarda o recorde")
+	main.on_player_died()
+	await wait(0.1)
+	check(main.menu_box != null, "arena: tela de fim do desafio")
+	main.show_title()
+	await wait(0.3)
+	check(not Game.challenge, "sair da arena volta ao jogo normal")
+
+	# ---- modo pesadelo
+	Game.progress.weapon_levels["espadao"] = 4
+	Game.start_nightmare()
+	check(Game.nightmare() and Game.weapon_level("espadao") == 4 and Game.progress.region == "vila", "modo Pesadelo recomeça mantendo a espada")
+	main.start_game()
+	await wait(0.5)
+	var nm_ok := false
+	for en3 in main.level.enemies_root.get_children():
+		if en3.dmg_mult >= 1.5:
+			nm_ok = true
+	check(nm_ok, "modo Pesadelo deixa os inimigos mais fortes")
+	main.show_title()
+	await wait(0.3)
+	Game.progress.pesadelo = false
+
 	# ---- salvamento corrompido não trava
 	var f := FileAccess.open(Game.save_path, FileAccess.WRITE)
 	f.store_string("{isto não é json")

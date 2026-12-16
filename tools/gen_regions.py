@@ -370,9 +370,16 @@ if __name__ == '__main__':
     GL.render_region('fortaleza', PALS['fortaleza'], seed=13, wall_style='brick')
     GL.render_region('terras', PALS['terras'], seed=14, wall_style='brick')
     GL.render_region('santuario', PALS['santuario'], seed=15, wall_style='marble')
+    GL.render_region('arena', PALS['fortaleza'], seed=16, wall_style='brick')
     bg_floresta()
     bg_minas()
     bg_fortaleza()
     bg_terras()
     bg_santuario()
+    # a arena usa o céu e as montanhas da Fortaleza
+    import shutil
+    for f in os.listdir(os.path.join(ROOT, 'assets', 'backgrounds')):
+        if f.startswith('fortaleza_'):
+            shutil.copy(os.path.join(ROOT, 'assets', 'backgrounds', f),
+                        os.path.join(ROOT, 'assets', 'backgrounds', f.replace('fortaleza_', 'arena_')))
     print('regions ok')

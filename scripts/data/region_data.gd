@@ -10,6 +10,7 @@ const REGIONS := {
 	"fortaleza": {"musica": "fortaleza", "proxima": "terras", "clima": "chuva", "luz": Color(0.85, 0.88, 1.0),
 			"chefe": {"script": "res://scripts/actors/boss_guardian.gd", "flag": "fortaleza_guardiao", "musica": "chefe_guardiao"}},
 	"terras": {"musica": "terras", "proxima": "santuario", "clima": "cinzas", "luz": Color(1.0, 0.92, 0.85), "chefe": {}},
+	"arena": {"musica": "chefe", "proxima": "", "clima": "", "luz": Color(1.0, 0.95, 0.92), "chefe": {}},
 	"santuario": {"musica": "santuario", "proxima": "", "clima": "brilhos", "luz": Color(0.95, 0.9, 1.0),
 			"chefe": {"script": "res://scripts/actors/boss_knight.gd", "flag": "santuario_cavaleiro", "musica": "chefe_final"}},
 }

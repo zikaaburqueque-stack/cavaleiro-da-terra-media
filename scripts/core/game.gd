@@ -27,6 +27,7 @@ signal progress_changed
 signal settings_changed
 
 var autotest := false
+var challenge := false  # Arena de Desafio: nada é salvo, só o recorde de ondas
 var save_path := SAVE_PATH
 var progress: Dictionary = {}
 var settings: Dictionary = {}
@@ -148,7 +149,27 @@ func load_progress() -> bool:
 	return true
 
 
+func nightmare() -> bool:
+	return bool(progress.get("pesadelo", false)) and not challenge
+
+
+## Modo Pesadelo (Novo Jogo+): recomeça a jornada mantendo espada, mantos, relíquias e
+## melhorias; os inimigos ficam bem mais fortes.
+func start_nightmare() -> void:
+	var keep := {}
+	for k in ["weapon_levels", "armors", "armor", "relics", "relics_on", "shop", "max_hp", "potions_max", "double_jump", "deaths", "playtime"]:
+		keep[k] = progress[k]
+	progress = default_progress()
+	for k in keep.keys():
+		progress[k] = keep[k]
+	progress.pesadelo = true
+	challenge = false
+	save_progress()
+
+
 func save_progress() -> void:
+	if challenge:
+		return
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
 		push_warning("Não foi possível salvar o progresso.")
@@ -250,6 +271,8 @@ func default_settings() -> Dictionary:
 		"damage_numbers": true,
 		"flashes": true,
 		"touch_controls": 0,
+		"arena_best": 0,
+		"zerou": false,
 		"bindings": {},
 	}
 

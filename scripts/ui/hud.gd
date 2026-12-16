@@ -64,6 +64,9 @@ func _draw() -> void:
 	else:
 		_bar(Rect2(20, 17, hp_w, 3), p.fury / 100.0, 0.0, Color(0.95, 0.45, 0.15))
 	var y := 23.0
+	if Game.challenge and Game.level and Game.level.challenge:
+		var txt := "Onda %d   •   Recorde %d" % [int(Game.level.challenge.wave), int(Game.settings.get("arena_best", 0))]
+		_text(Vector2(vs.x / 2.0 - 40.0, 40), txt, 8, UI.GOLD)
 	# ---- poções
 	for i in Game.potions_max():
 		draw_texture(_tex.potion if i < p.potions else _tex.potion_empty, Vector2(8 + i * 11, y + 2))

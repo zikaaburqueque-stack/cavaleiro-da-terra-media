@@ -131,6 +131,14 @@ minas = [
         "######   o                     o          ####       o      ",
         "######^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^####   C       i  ",
     ]),
+    # M2b — sala secreta atrás de uma parede falsa
+    S([
+        ROCK, "", "", "", "", "", "", "",
+        "                ###########         ",
+        "     o    ###   z    $    #    t    ",
+        "          ###   z         #         ",
+        "   u      ###   z    C    #     o   ",
+    ]),
     # M3 — elevador até o baú alto; túnel com a chave e a pedra de memória
     S([
         ROCK, "",
@@ -268,6 +276,13 @@ terras = [
         "  i                                                  ",
         " a     u      a           u        a        u     L  ",
     ]),
+    # T3b — sala secreta nas ruínas (parede falsa)
+    S(E8 + [
+        "                ###########         ",
+        "     t    ###   z    $    #    t    ",
+        "          ###   z         #         ",
+        "   a      ###   z    C    #     u   ",
+    ]),
     # T4 — saída para o Santuário
     S(E8 + [
         "                      t                    ",
@@ -309,6 +324,13 @@ santuario = [
         "          W                        K         V        ",
         "  i L       S      ^^^^^^^^^^             W       o   ",
     ]),
+    # S2b — câmara secreta do santuário (parede falsa)
+    S(E8 + [
+        "                ###########         ",
+        "     o    ###   z    $    #    o    ",
+        "          ###   z         #         ",
+        "   i      ###   z    C    #         ",
+    ]),
     # S3 — altar do Sol Partido: arena do Cavaleiro Corrompido
     S([
         "          #                                             #   ",
@@ -323,6 +345,26 @@ santuario = [
         "          D                                             D   ",
         "          D                                             D   ",
         "  i C     D    R                   B                    D  X",
+    ]),
+]
+
+
+# ======================================================================= ARENA DE DESAFIO
+# Ondas de inimigos sem fim; o recorde fica salvo. Sem chefe e sem saída.
+arena = [
+    S([
+        "#                                                    #",
+        "#                                                    #",
+        "#                                                    #",
+        "#     t              t           t              t    #",
+        "#                                                    #",
+        "#        =======                      =======        #",
+        "#                                                    #",
+        "#                    ============                    #",
+        "#                                                    #",
+        "#                                                    #",
+        "#                                                    #",
+        "#                         P                          #",
     ]),
 ]
 
@@ -363,3 +405,4 @@ if __name__ == '__main__':
     write('fortaleza', assemble(fortaleza))
     write('terras', assemble(terras))
     write('santuario', assemble(santuario))
+    write('arena', assemble(arena))

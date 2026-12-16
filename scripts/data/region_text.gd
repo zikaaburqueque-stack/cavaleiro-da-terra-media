@@ -9,6 +9,7 @@ const REGION_NAMES := {
 	"floresta": "Floresta dos Antigos",
 	"minas": "Minas Profundas",
 	"fortaleza": "Fortaleza Caída",
+	"arena": "Arena de Desafio",
 	"terras": "Terras Cinzentas",
 	"santuario": "Santuário Final",
 }
@@ -18,6 +19,7 @@ const REGION_SUBTITLES := {
 	"floresta": "Onde as árvores são mais velhas que o reino",
 	"minas": "De onde subiu a névoa rosada",
 	"fortaleza": "Último bastião da Coroa de Valdora",
+	"arena": "Quantas ondas você aguenta?",
 	"terras": "O que restou depois da Queima",
 	"santuario": "Altar da Ordem do Sol Partido",
 }
