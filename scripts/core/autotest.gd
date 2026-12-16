@@ -87,7 +87,12 @@ func run() -> void:
 
 	# ---- movimento
 	var x0: float = p.global_position.x
-	await hold("mover_direita", 0.6)
+	Input.action_press("mover_direita")
+	for k in 4:
+		await wait(0.15)
+		print("  diag andar: pos=%s vel=%s estado=%s escala=%.2f pausado=%s colisoes=%d proc=%s" % [p.global_position, p.velocity, p.state, Engine.time_scale, get_tree().paused, p.get_slide_collision_count(), p.can_process()])
+	Input.action_release("mover_direita")
+	await wait(0.05)
 	check(p.global_position.x > x0 + 40.0, "andar para a direita")
 	await wait(0.3)
 	var y0: float = p.global_position.y
