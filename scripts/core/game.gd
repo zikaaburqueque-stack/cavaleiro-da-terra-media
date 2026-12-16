@@ -12,7 +12,7 @@ const SETTINGS_PATH := "user://configuracoes.json"
 const WEAPON_ORDER := ["espadao"]
 const MAX_WEAPON_LEVEL := 4
 ## Moedas ilimitadas (pedido do Léo): a forja não cobra e cair não tira moedas.
-const MAX_VIEW_W := 760  # largura máxima da tela do jogo (celulares bem compridos)
+const MAX_VIEW_W := 820  # largura máxima da tela do jogo (celulares bem compridos)
 const INFINITE_COINS := true
 
 # Camadas de colisão
@@ -318,6 +318,13 @@ func fit_screen() -> void:
 	if sz.y <= 0:
 		return
 	var ratio := float(sz.x) / float(sz.y)
+	if OS.has_feature("web"):
+		# no navegador do celular o tamanho que o Godot recebe às vezes fica atrasado;
+		# perguntamos direto à página qual é o tamanho visível agora
+		var jw = JavaScriptBridge.eval("window.innerWidth", true)
+		var jh = JavaScriptBridge.eval("window.innerHeight", true)
+		if jw != null and jh != null and float(jh) > 0.0:
+			ratio = float(jw) / float(jh)
 	var w := clampi(int(round(270.0 * ratio)), 480, MAX_VIEW_W)
 	if win.content_scale_size != Vector2i(w, 270):
 		win.content_scale_size = Vector2i(w, 270)
