@@ -352,11 +352,18 @@ func run() -> void:
 			for k in 5:
 				await wait(1.2)
 				if is_instance_valid(bs) and not bs.dead and bs.state != "intro":
-					bs.receive_hit(Combat.make(p, bs.max_hp * 0.12, Vector2(10, 0), 0.0, "impacto"))
+					var hit_i := Combat.make(p, bs.max_hp * 0.12, Vector2(10, 0), 0.0, "impacto")
+					hit_i.imparavel = true
+					bs.receive_hit(hit_i)
 			check(is_instance_valid(bs) and bs.phase == 2, "%s: chefe chega à fase 2" % rname)
 			await wait(3.0)
-			if is_instance_valid(bs) and not bs.dead:
-				bs.receive_hit(Combat.make(p, 99999.0, Vector2(10, 0), 0.0, "impacto"))
+			for k2 in 3:
+				if is_instance_valid(bs) and not bs.dead:
+					var kill := Combat.make(p, 99999.0, Vector2(10, 0), 0.0, "impacto")
+					kill.imparavel = true
+					if bs.state == "intro" or bs.state == "roar":
+						await wait(1.5)
+					bs.receive_hit(kill)
 			await wait(1.0)
 			check(Game.is_marked("bosses", String(cfg.flag)), "%s: chefe derrotado e registrado" % rname)
 		else:
