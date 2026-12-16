@@ -733,6 +733,10 @@ func show_settings(back := Callable()) -> void:
 			Game.save_settings())
 		opts.add_child(cb)
 	v.add_child(opts)
+	if in_game and touch and touch.is_wanted():
+		v.add_child(UI.button("Editar botões na tela", func():
+			close_menu()
+			touch.start_edit(), 8))
 	if not OS.has_feature("web"):
 		var res := HBoxContainer.new()
 		res.add_child(UI.label("Tamanho da janela", 8))

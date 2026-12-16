@@ -18,6 +18,11 @@ var _tag_t := 0.0
 var root_node: Node2D
 var right_node: Node2D  # botões presos no canto direito (acompanham telas mais largas)
 var center_node: Node2D
+var ents := {}  # ação -> {"b", "tag", "def", "r", "holder", "center"}
+var editing := false
+var _drag := ""
+var _drag_idx := -1
+var edit_ui: Control
 
 
 func _ready() -> void:
@@ -57,7 +62,13 @@ func _sprite(path: String, pos: Vector2, sc: float) -> Sprite2D:
 
 
 ## Cria um botão de toque ligado a uma ação do jogo (o próprio Godot aperta a ação).
+## A posição pode ter sido mudada pelo jogador no editor de botões.
 func _button(action: String, icon_path: String, pos: Vector2, radius: float) -> void:
+	var default_pos := pos
+	var holder := _holder(pos)
+	var lay: Dictionary = Game.settings.get("touch_layout", {})
+	if lay.has(action):
+		pos += Vector2(float(lay[action][0]), float(lay[action][1]))
 	var b := TouchScreenButton.new()
 	var tex: Texture2D = load(T + "btn.png")
 	b.texture_normal = tex
@@ -71,7 +82,7 @@ func _button(action: String, icon_path: String, pos: Vector2, radius: float) -> 
 	b.shape_centered = true
 	b.action = action
 	b.passby_press = false
-	_holder(pos).add_child(b)
+	holder.add_child(b)
 	var ic := Sprite2D.new()
 	ic.texture = load(icon_path)
 	ic.position = Vector2(tex.get_width(), tex.get_height()) / 2.0
@@ -80,12 +91,14 @@ func _button(action: String, icon_path: String, pos: Vector2, radius: float) -> 
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	b.add_child(ic)
 	buttons.append(b)
+	ents[action] = {"b": b, "tag": null, "def": default_pos, "r": radius, "holder": holder, "center": pos}
 	if action != "pausar":
-		_key_tag(action, pos + Vector2(radius * 0.62, -radius * 0.95))
+		_key_tag(action, pos + Vector2(radius * 0.62, -radius * 0.95), holder)
+		ents[action].tag = key_tags[-1][1]
 
 
 ## Etiqueta com a tecla da ação (a mesma que aparece nos avisos, como "[E] Descansar").
-func _key_tag(action: String, pos: Vector2) -> void:
+func _key_tag(action: String, pos: Vector2, holder: Node2D) -> void:
 	var l := Label.new()
 	l.theme = UI.theme()
 	l.add_theme_font_override("font", UI.bold())
@@ -96,7 +109,7 @@ func _key_tag(action: String, pos: Vector2) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(36, 10)
 	l.position = pos - Vector2(18, 5)
-	_holder(pos).add_child(l)
+	holder.add_child(l)
 	key_tags.append([action, l])
 	_refresh_tags()
 
@@ -125,7 +138,7 @@ func is_wanted() -> bool:
 
 func refresh_visibility() -> void:
 	var main = Game.main
-	var show: bool = is_wanted() and main != null and main.in_game and main.menu_box == null and not get_tree().paused
+	var show: bool = editing or (is_wanted() and main != null and main.in_game and main.menu_box == null and not get_tree().paused)
 	root_node.visible = show
 	if not show and _stick_index != -1:
 		_release_stick()
@@ -144,6 +157,9 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not root_node.visible:
 		return
+	if editing:
+		_edit_input(event)
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed and _stick_index == -1 and _in_stick_zone(event.position):
 			_stick_index = event.index
@@ -159,7 +175,8 @@ func _input(event: InputEvent) -> void:
 ## Área do analógico: perto do círculo ou na parte de baixo à esquerda. Fica longe do botão
 ## da poção (F), senão o analógico "rouba" o toque e a poção não funciona.
 func _in_stick_zone(pos: Vector2) -> bool:
-	if pos.distance_to(POTION_POS) < 26.0:
+	var pot: Vector2 = ents.pocao.center if ents.has("pocao") else POTION_POS
+	if pos.distance_to(pot) < 26.0:
 		return false
 	return pos.distance_to(STICK_CENTER) < STICK_RADIUS * 2.0 or (pos.x < 200.0 and pos.y > 160.0)
 
@@ -188,3 +205,110 @@ func _release_stick() -> void:
 	for a in ["mover_direita", "mover_esquerda", "cima", "baixo"]:
 		if Input.is_action_pressed(a):
 			Input.action_release(a)
+
+
+# ------------------------------------------------------------------ editor de botões
+## Abre o modo de edição: o jogo pausa e cada botão pode ser arrastado para outro lugar.
+func start_edit() -> void:
+	editing = true
+	get_tree().paused = true
+	for a in ents.keys():
+		ents[a].b.action = ""  # não aperta nada enquanto edita
+	if edit_ui == null:
+		edit_ui = Control.new()
+		edit_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+		edit_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		edit_ui.theme = UI.theme()
+		var v := VBoxContainer.new()
+		v.position = Vector2(170, 52)
+		v.custom_minimum_size = Vector2(140, 0)
+		v.add_child(UI.label("Arraste os botões para onde quiser", 8, UI.GOLD, true))
+		var h := HBoxContainer.new()
+		h.add_child(UI.button("Pronto", stop_edit, 8))
+		h.add_child(UI.button("Restaurar", reset_layout, 8))
+		v.add_child(h)
+		edit_ui.add_child(v)
+		add_child(edit_ui)
+	edit_ui.visible = true
+	root_node.visible = true
+
+
+func stop_edit() -> void:
+	editing = false
+	_drag = ""
+	for a in ents.keys():
+		ents[a].b.action = a
+	if edit_ui:
+		edit_ui.visible = false
+	Game.save_settings()
+	get_tree().paused = false
+
+
+func reset_layout() -> void:
+	Game.settings.touch_layout = {}
+	for a in ents.keys():
+		_move_to(a, ents[a].def)
+	Game.save_settings()
+
+
+func _move_to(a: String, center: Vector2) -> void:
+	var e: Dictionary = ents[a]
+	var r: float = e.r
+	e.center = center
+	e.b.position = center - Vector2(r, r)
+	if e.tag:
+		e.tag.position = center + Vector2(r * 0.62, -r * 0.95) - Vector2(18, 5)
+
+
+func _edit_input(event: InputEvent) -> void:
+	var pos := Vector2.ZERO
+	var pressed := false
+	var released := false
+	var moved := false
+	var idx := 0
+	if event is InputEventScreenTouch:
+		pos = event.position
+		idx = event.index
+		pressed = event.pressed
+		released = not event.pressed
+	elif event is InputEventScreenDrag:
+		pos = event.position
+		idx = event.index
+		moved = true
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		pos = event.position
+		idx = 99
+		pressed = event.pressed
+		released = not event.pressed
+	elif event is InputEventMouseMotion and _drag != "" and _drag_idx == 99:
+		pos = event.position
+		idx = 99
+		moved = true
+	else:
+		return
+	if pressed and _drag == "":
+		var best := ""
+		var bd := 9999.0
+		for a in ents.keys():
+			var c: Vector2 = ents[a].holder.position + ents[a].center
+			var d := pos.distance_to(c)
+			if d < float(ents[a].r) + 8.0 and d < bd:
+				best = a
+				bd = d
+		if best != "":
+			_drag = best
+			_drag_idx = idx
+			get_viewport().set_input_as_handled()
+	elif moved and _drag != "" and idx == _drag_idx:
+		var vs := get_viewport().get_visible_rect().size
+		var p := Vector2(clampf(pos.x, 10, vs.x - 10), clampf(pos.y, 10, vs.y - 10))
+		_move_to(_drag, p - ents[_drag].holder.position)
+		get_viewport().set_input_as_handled()
+	elif released and _drag != "" and idx == _drag_idx:
+		var e: Dictionary = ents[_drag]
+		var lay: Dictionary = Game.settings.get("touch_layout", {})
+		var off: Vector2 = e.center - e.def
+		lay[_drag] = [off.x, off.y]
+		Game.settings.touch_layout = lay
+		_drag = ""
+		get_viewport().set_input_as_handled()

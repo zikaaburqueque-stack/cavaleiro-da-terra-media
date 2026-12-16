@@ -149,3 +149,16 @@ tools/                           geradores de arte e áudio (Python) — ver ASS
 ## Créditos e licenças
 
 Veja [`LICENCAS.md`](LICENCAS.md). Ficha técnica de sprites em [`ASSETS.md`](ASSETS.md).
+
+
+## Novidades
+- **Herói boneco palito:** corpo preto de traços finos, com capacete, peitoral, ombreiras, braçadeiras e capa (as armaduras mudam as cores).
+- **Aparar:** esquive bem na hora do golpe inimigo (logo depois do brilho vermelho) para desviar o ataque e deixar o inimigo tonto.
+- **Combo:** atacar, atacar e o golpe secundário em seguida = golpe final mais forte.
+- **Fúria:** a barra laranja embaixo da vida enche acertando golpes; cheia, o herói fica 25% mais forte e as habilidades recarregam no dobro da velocidade por 8 s.
+- **Inimigos de elite:** maiores e dourados, com bem mais vida; deixam relíquia ou recuperam sua vida.
+- **Salas secretas:** paredes falsas em todas as regiões, com baú escondido.
+- **Arena de Desafio** (menu inicial): ondas sem fim e recorde salvo.
+- **Modo Pesadelo:** liberado ao zerar; recomeça mantendo espada, mantos e relíquias, com inimigos bem mais fortes.
+- **Celular:** editor de botões (Configurações → Editar botões na tela), tremor ao levar dano, tela sempre cheia.
+- **Visual:** números de dano, pássaros, morcegos, vagalumes, borboletas e brasas no cenário.

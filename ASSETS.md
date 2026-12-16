@@ -302,6 +302,10 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | `assets/effects/wave_enemy.png` | 48×28 | 6 | 18 | não |
 | `assets/effects/wave_shadow.png` | 52×32 | 6 | 18 | não |
 | `assets/effects/glint.png` | 16×16 | 6 | 20 | não |
+| `assets/ambient/bird.png` | 9×5 | 1 | 1 | sim |
+| `assets/ambient/bat.png` | 9×5 | 1 | 1 | sim |
+| `assets/ambient/glow.png` | 7×7 | 1 | 1 | sim |
+| `assets/ambient/butterfly.png` | 6×5 | 1 | 1 | sim |
 | `assets/effects/wave_root.png` | 52×32 | 6 | 18 | não |
 | `assets/effects/wave_crystal.png` | 52×32 | 6 | 18 | não |
 | `assets/effects/sun_ray.png` | 28×176 | 9 | 18 | não |

@@ -279,6 +279,34 @@
   "fps": 20,
   "loop": false
  },
+ "ambient/bird": {
+  "w": 9,
+  "h": 5,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ambient/bat": {
+  "w": 9,
+  "h": 5,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ambient/glow": {
+  "w": 7,
+  "h": 7,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ambient/butterfly": {
+  "w": 6,
+  "h": 5,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
  "effects/wave_root": {
   "w": 52,
   "h": 32,

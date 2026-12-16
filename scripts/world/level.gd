@@ -90,6 +90,7 @@ func build(region_name: String) -> void:
 	_build_collision()
 	_spawn_objects()
 	_build_weather()
+	_build_ambient()
 	_spawn_player()
 	_build_camera()
 	if region == "arena":
@@ -403,6 +404,89 @@ func config() -> Dictionary:
 func boss_flag() -> String:
 	var b: Dictionary = config().chefe
 	return String(b.get("flag", ""))
+
+
+## Vida no cenário: pássaros, morcegos, vagalumes, borboletas, brasas e brilhos, atrás do mapa
+## (entre o céu e as paredes), sem atrapalhar o jogo.
+const AMBIENT := {
+	"vila": [["bird", 3, Color(1, 1, 1)], ["butterfly", 6, Color(1.0, 0.85, 0.45)]],
+	"floresta": [["glow", 22, Color(0.85, 1.0, 0.45)], ["butterfly", 5, Color(0.6, 0.85, 1.0)]],
+	"minas": [["glow", 14, Color(0.55, 0.9, 1.0)]],
+	"fortaleza": [["bat", 5, Color(1, 1, 1)], ["bird", 2, Color(0.8, 0.8, 0.9)]],
+	"terras": [["glow", 26, Color(1.0, 0.55, 0.2)], ["bat", 3, Color(1, 1, 1)]],
+	"santuario": [["glow", 22, Color(0.9, 0.75, 1.0)], ["butterfly", 4, Color(1.0, 0.95, 0.7)]],
+	"arena": [["glow", 12, Color(1.0, 0.6, 0.4)]],
+}
+
+
+func _build_ambient() -> void:
+	var list: Array = AMBIENT.get(region, [])
+	if list.is_empty():
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = -1
+	add_child(layer)
+	var vw: float = get_viewport_rect().size.x
+	for item in list:
+		var kind: String = item[0]
+		var p := CPUParticles2D.new()
+		p.texture = Game.strip_frames("ambient/" + kind).get_frame_texture("default", 0)
+		p.amount = int(item[1])
+		p.color = item[2]
+		p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		p.gravity = Vector2.ZERO
+		p.local_coords = false
+		match kind:
+			"bird", "bat":
+				# atravessam o céu em bando
+				var from_left := kind == "bird"
+				p.position = Vector2(-20 if from_left else vw + 300, 70)
+				p.emission_rect_extents = Vector2(10, 50)
+				p.direction = Vector2(1 if from_left else -1, -0.05)
+				p.spread = 6.0
+				p.initial_velocity_min = 35.0 if from_left else 70.0
+				p.initial_velocity_max = 55.0 if from_left else 95.0
+				p.lifetime = 22.0 if from_left else 12.0
+				p.preprocess = p.lifetime
+				p.scale_amount_min = 0.8
+				p.scale_amount_max = 1.1
+				p.explosiveness = 0.0
+				p.randomness = 0.5
+			"butterfly":
+				p.position = Vector2(vw / 2.0, 190)
+				p.emission_rect_extents = Vector2(vw / 2.0, 50)
+				p.direction = Vector2(0, -1)
+				p.spread = 180.0
+				p.initial_velocity_min = 6.0
+				p.initial_velocity_max = 14.0
+				p.lifetime = 7.0
+				p.preprocess = 7.0
+				p.angular_velocity_min = -120.0
+				p.angular_velocity_max = 120.0
+				p.scale_amount_min = 0.7
+				p.scale_amount_max = 1.0
+				p.hue_variation_min = -0.1
+				p.hue_variation_max = 0.1
+			_:
+				# vagalumes / brilhos / brasas: sobem devagar e piscam
+				p.position = Vector2(vw / 2.0, 150)
+				p.emission_rect_extents = Vector2(vw / 2.0 + 20, 110)
+				p.direction = Vector2(0, -1)
+				p.spread = 60.0
+				p.initial_velocity_min = 3.0
+				p.initial_velocity_max = 12.0
+				p.lifetime = 6.0
+				p.preprocess = 6.0
+				p.scale_amount_min = 0.6
+				p.scale_amount_max = 1.2
+				var ramp := Gradient.new()
+				ramp.set_color(0, Color(1, 1, 1, 0))
+				ramp.set_color(1, Color(1, 1, 1, 0))
+				ramp.add_point(0.3, Color(1, 1, 1, 1))
+				ramp.add_point(0.6, Color(1, 1, 1, 0.35))
+				ramp.add_point(0.8, Color(1, 1, 1, 0.9))
+				p.color_ramp = ramp
+		layer.add_child(p)
 
 
 ## Clima próprio de cada região (folhas, poeira, chuva, cinzas, brilhos) e luz ambiente.

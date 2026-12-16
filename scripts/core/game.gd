@@ -272,6 +272,7 @@ func default_settings() -> Dictionary:
 		"flashes": true,
 		"touch_controls": 0,
 		"arena_best": 0,
+		"touch_layout": {},
 		"zerou": false,
 		"bindings": {},
 	}

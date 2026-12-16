@@ -265,6 +265,12 @@ func run() -> void:
 	pot_ev.pressed = false
 	Input.parse_input_event(pot_ev)
 	await wait(0.05)
+	main.touch.start_edit()
+	check(get_tree().paused and main.touch.editing, "editor de botões abre e pausa o jogo")
+	main.touch._move_to("atacar", Vector2(400, 200))
+	main.touch.stop_edit()
+	check(not get_tree().paused and main.touch.ents.atacar.b.action == "atacar", "editor de botões fecha e os botões voltam a funcionar")
+	main.touch.reset_layout()
 	var tag_ok := false
 	for t in main.touch.key_tags:
 		if t[0] == "interagir" and t[1].text == Game.primary_key_name("interagir"):
