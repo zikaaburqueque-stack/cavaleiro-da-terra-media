@@ -32,6 +32,8 @@ func _ready() -> void:
 	Game.settings_changed.connect(apply_volumes)
 
 
+## Os canais "Musica" e "Efeitos" já vêm de default_bus_layout.tres (no navegador eles
+## precisam existir desde o início, senão o som não sai). Isto é só uma garantia extra.
 func _ensure_bus(bus_name: String) -> void:
 	if AudioServer.get_bus_index(bus_name) == -1:
 		AudioServer.add_bus()
