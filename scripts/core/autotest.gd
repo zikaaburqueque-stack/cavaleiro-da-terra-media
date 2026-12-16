@@ -66,6 +66,14 @@ func place(p, e, dist := 26.0) -> void:
 	await wait(0.1)
 
 
+func _buy(main, prefix: String) -> void:
+	for b in main.menu_box.find_children("*", "Button", true, false):
+		if String(b.text).begins_with(prefix) and not b.disabled:
+			b.pressed.emit()
+			break
+	await wait(0.1)
+
+
 func clear_enemies() -> void:
 	for e in Game.level.enemies_root.get_children():
 		e.queue_free()
@@ -193,6 +201,25 @@ func run() -> void:
 		up_btn.pressed.emit()
 		await wait(0.1)
 	check(Game.weapon_level("espadao") == 2, "forja sobe o Espadão de nível")
+	# ---- loja do mercador
+	var mhp: float = p.max_hp
+	var pmax: int = Game.potions_max()
+	main.show_shop(func(): main.open_rest_menu(false), "armaduras")
+	await wait(0.1)
+	await _buy(main, "Comprar")
+	check(Game.progress.armor != "ferro", "loja: comprar e vestir armadura (%s)" % Game.progress.armor)
+	check(p.sheet_key == Game.knight_sheet() and p.sheet_key != "characters/knight_espadao", "armadura muda o visual do cavaleiro")
+	main.show_shop(func(): main.open_rest_menu(false), "pocoes")
+	await wait(0.1)
+	await _buy(main, "Comprar")
+	check(Game.potions_max() == pmax + 1, "loja: frasco extra (%d poções)" % Game.potions_max())
+	main.show_shop(func(): main.open_rest_menu(false), "melhorias")
+	await wait(0.1)
+	await _buy(main, "Comprar")
+	check(p.max_hp > mhp, "loja: vigor aumenta a vida máxima (%.0f)" % p.max_hp)
+	check(Game.INFINITE_COINS, "compras não gastam moedas (ilimitadas)")
+	var hit_before := 100.0 * (1.0 - Game.armor_defense())
+	check(hit_before < 100.0, "armadura reduz o dano recebido")
 	main.show_journal(func(): main.open_rest_menu(false))
 	await wait(0.1)
 	main.close_menu()

@@ -48,6 +48,9 @@ var _was_on_floor := true
 var _step_t := 0.0
 var _item_done := false
 var input_enabled := true
+var _ghost_t := 0.0
+var _dust_t := 0.0
+var _squash_tw: Tween
 var stats := {"golpes": 0, "esquivas": 0, "aparos": 0}
 
 
@@ -61,9 +64,9 @@ func _ready() -> void:
 	for w in Game.WEAPON_ORDER:
 		weapons[w] = WEAPON_SCRIPTS[w].new(self, w)
 		cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
-	max_hp = float(Game.progress.max_hp)
+	max_hp = Game.max_hp()
 	hp = max_hp
-	potions = int(Game.progress.potions_max)
+	potions = Game.potions_max()
 	equip(String(Game.progress.weapon), true)
 	last_safe = global_position
 	play("idle")
@@ -77,7 +80,7 @@ func equip(w: String, silent := false) -> void:
 		weapon.on_unequip()
 	weapon_id = w
 	weapon = weapons[w]
-	setup_sprite(WeaponsData.WEAPONS[w].sheet)
+	setup_sprite(Game.knight_sheet())
 	weapon.on_equip()
 	Game.progress.weapon = w
 	if not silent:
@@ -89,7 +92,16 @@ func equip(w: String, silent := false) -> void:
 
 
 func damage_mult() -> float:
-	return WeaponsData.LEVEL_MULT[Game.weapon_level(weapon_id)]
+	return WeaponsData.LEVEL_MULT[Game.weapon_level(weapon_id)] * (1.0 + 0.1 * Game.shop_level("forca"))
+
+
+## Aplica compras da loja (vida máxima, armadura) imediatamente.
+func apply_shop() -> void:
+	var old_max := max_hp
+	max_hp = Game.max_hp()
+	hp = minf(max_hp, hp + maxf(0.0, max_hp - old_max))
+	setup_sprite(Game.knight_sheet())
+	hp_changed.emit()
 
 
 func ability_ready(i: int) -> bool:
@@ -98,7 +110,7 @@ func ability_ready(i: int) -> bool:
 
 
 func start_cooldown(i: int) -> void:
-	cooldowns[weapon_id][i] = float(WeaponsData.WEAPONS[weapon_id].habilidades[i].recarga)
+	cooldowns[weapon_id][i] = float(WeaponsData.WEAPONS[weapon_id].habilidades[i].recarga) * (1.0 - 0.15 * Game.shop_level("foco"))
 
 
 # ------------------------------------------------------------------ ciclo
@@ -110,6 +122,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, DECEL * delta)
 		move_and_slide()
 		return
+	_trail(delta)
 	match state:
 		"normal":
 			_state_normal(delta)
@@ -196,6 +209,7 @@ func _state_normal(delta: float) -> void:
 			position.y += 2
 		else:
 			velocity.y = JUMP_VELOCITY
+			squash(0.82, 1.2)
 			Sfx.play("jump", -4.0)
 			if level():
 				level().fx("effects/dust", global_position + Vector2(0, -6))
@@ -264,8 +278,53 @@ func _handle_common_actions() -> bool:
 	return false
 
 
+## Amassar e esticar o sprite (a partir dos pés) e voltar ao normal suavemente.
+func squash(sx: float, sy: float) -> void:
+	if sprite == null:
+		return
+	if _squash_tw and _squash_tw.is_valid():
+		_squash_tw.kill()
+	sprite.scale = Vector2(sx, sy)
+	_squash_tw = create_tween()
+	_squash_tw.tween_property(sprite, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Rastro de imagens do cavaleiro durante movimentos rápidos (esquiva, investidas, mergulho).
+func _trail(delta: float) -> void:
+	var fast := state == "dodge" or state == "plunge"
+	if state == "ability" and weapon and weapon.cur in ["ab2", "ab4"]:
+		fast = true
+	if state == "attack" and weapon and weapon.cur == "charge_rel":
+		fast = true
+	_ghost_t -= delta
+	if fast and _ghost_t <= 0.0 and level():
+		_ghost_t = 0.035
+		var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+		var g := Sprite2D.new()
+		g.texture = tex
+		g.centered = false
+		g.offset = sprite.offset
+		g.global_position = global_position
+		g.scale = Vector2(facing * sprite.scale.x, sprite.scale.y)
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		g.material = mat
+		g.modulate = Color(1.0, 0.75, 0.45, 0.55) if state != "dodge" else Color(0.6, 0.8, 1.0, 0.5)
+		g.z_index = 0
+		level().fx_root.add_child(g)
+		var tw := g.create_tween()
+		tw.tween_property(g, "modulate:a", 0.0, 0.22)
+		tw.tween_callback(g.queue_free)
+
+
 func _footsteps(delta: float) -> void:
 	_step_t -= delta
+	_dust_t -= delta
+	if _dust_t <= 0.0 and absf(velocity.x) > 100.0 and level():
+		_dust_t = 0.22
+		var d = level().fx("effects/dust", global_position + Vector2(-8 * facing, -6), facing < 0)
+		if d:
+			d.modulate.a = 0.6
 	if _step_t <= 0.0:
 		_step_t = 0.3
 		var below: String = "#"
@@ -288,6 +347,7 @@ func _ladder_here() -> bool:
 func _after_move() -> void:
 	var on_floor := is_on_floor()
 	if on_floor and not _was_on_floor and state != "dodge":
+		squash(1.22, 0.8)
 		Sfx.play("land", -6.0)
 		if level():
 			level().fx("effects/dust", global_position + Vector2(0, -6))
@@ -351,8 +411,9 @@ func _start_dodge() -> void:
 	set_facing(dodge_dir)
 	set_state("dodge")
 	invuln = DODGE_IFRAMES
-	dodge_cd = DODGE_COOLDOWN + DODGE_TIME
+	dodge_cd = DODGE_COOLDOWN * (1.0 - 0.2 * Game.shop_level("agilidade")) + DODGE_TIME
 	play("dodge", true)
+	squash(1.15, 0.88)
 	Sfx.play("dodge", -3.0)
 	stats.esquivas += 1
 	weapon.on_cancel()
@@ -421,10 +482,10 @@ func _start_item() -> void:
 func _state_item(delta: float) -> void:
 	apply_gravity(delta)
 	velocity.x = move_toward(velocity.x, 0, DECEL * delta)
-	if not _item_done and sprite.frame >= 2:
+	if not _item_done and kf() >= 2:
 		_item_done = true
 		potions -= 1
-		hp = minf(max_hp, hp + POTION_HEAL)
+		hp = minf(max_hp, hp + (60.0 if Game.shop_level("elixir") > 0 else POTION_HEAL))
 		hp_changed.emit()
 		Sfx.play("potion")
 		flash(0.7, Color(1, 0.5, 0.5))
@@ -441,7 +502,7 @@ func _state_interact(delta: float) -> void:
 
 func refill() -> void:
 	hp = max_hp
-	potions = int(Game.progress.potions_max)
+	potions = Game.potions_max()
 	for w in cooldowns.keys():
 		cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
 	hp_changed.emit()
@@ -463,6 +524,7 @@ func receive_hit(info: Dictionary) -> String:
 
 
 func take_damage(amount: float, kb: Vector2) -> void:
+	amount *= 1.0 - Game.armor_defense()
 	hp -= amount
 	hp_changed.emit()
 	weapon.on_cancel()
@@ -508,7 +570,7 @@ func die() -> void:
 
 func revive() -> void:
 	dead = false
-	max_hp = float(Game.progress.max_hp)
+	max_hp = Game.max_hp()
 	refill()
 	set_state("normal")
 	velocity = Vector2.ZERO

@@ -22,6 +22,9 @@ def lerp_pose(a, b, t):
     out = {}
     for k in a:
         va, vb = a[k], b.get(k, a[k])
+        if k == 'smear' or isinstance(va, str) or va is None:
+            out[k] = va
+            continue
         if isinstance(va, tuple):
             out[k] = tuple(lerp(va[i], vb[i], t) for i in range(len(va)))
         else:
@@ -304,6 +307,27 @@ class Humanoid:
         px(img, h[0] + 1.5, h[1] - 0.5, (255, 255, 255, 255))
 
     # --------------------------------------------------------------- frame
+    def draw_smear(self, j, p):
+        """Borrão de movimento da lâmina entre dois ângulos (quadros intermediários de golpes rápidos)."""
+        a0, a1 = p['smear']
+        layer = new(self.fw, self.fh)
+        hand = j['handf']
+        s = self.s
+        steps = max(4, int(abs(a1 - a0) / 6))
+        r_in, r_out = 6 * s, 29 * s
+        pts_out, pts_in = [], []
+        for k in range(steps + 1):
+            a = a0 + (a1 - a0) * k / steps
+            pts_out.append(add(hand, vec(a, r_out)))
+            pts_in.append(add(hand, vec(a, r_in)))
+        poly(layer, pts_out + pts_in[::-1], (235, 240, 255, 150))
+        # borda mais clara no fim do movimento
+        for k in range(steps // 2, steps + 1):
+            a = a0 + (a1 - a0) * k / steps
+            px(layer, *add(hand, vec(a, r_out)), (255, 255, 255, 230))
+            px(layer, *add(hand, vec(a, r_out - 1)), (255, 255, 255, 200))
+        return layer
+
     def render(self, p, weapon_behind=False):
         img = new(self.fw, self.fh)
         j = self.joints(p)
@@ -328,4 +352,8 @@ class Humanoid:
             rect(img, h[0] - 0.5, h[1] - 5.5, h[0] + 0.5, h[1] - 4.5, hexc('#c9b08a'))
             px(img, h[0] - 1, h[1] - 3, hexc('#ff8a8a'))
         img = outline(img, self.pal.get('outline', (22, 17, 28, 255)))
+        if p.get('smear'):
+            sm = self.draw_smear(j, p)
+            sm.alpha_composite(img)
+            img = sm
         return img

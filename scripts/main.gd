@@ -7,6 +7,7 @@ const Hud = preload("res://scripts/ui/hud.gd")
 const Level = preload("res://scripts/world/level.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
 const RegionText = preload("res://scripts/data/region_text.gd")
+const ShopData = preload("res://scripts/data/shop_data.gd")
 const Autotest = preload("res://scripts/core/autotest.gd")
 
 var ui_layer: CanvasLayer
@@ -330,6 +331,7 @@ func open_rest_menu(first: bool) -> void:
 	if first:
 		msg = "O estandarte volta a queimar. " + msg
 	v.add_child(UI.wrap_label(msg + "\nOs corrompidos da região voltaram a se erguer.", 210, 7, UI.DIM))
+	v.add_child(UI.button("Loja do Mercador", func(): show_shop(func(): open_rest_menu(false), "armaduras")))
 	v.add_child(UI.button("Forja (melhorar o Espadão)", func(): show_forge(func(): open_rest_menu(false), true)))
 	v.add_child(UI.button("Diário", func(): show_journal(func(): open_rest_menu(false))))
 	v.add_child(UI.button("Seguir viagem", close_menu))
@@ -389,6 +391,110 @@ func show_forge(back: Callable, can_buy: bool) -> void:
 	_menu_stack.clear()
 	_menu_stack.append(back)
 	_open(parts[0])
+
+
+func show_shop(back: Callable, tab: String) -> void:
+	get_tree().paused = true
+	var parts := _centered_panel(380)
+	var v: VBoxContainer = parts[1]
+	v.add_child(_title_label("Loja do Mercador", 12))
+	v.add_child(UI.label("Moedas: ∞ (ilimitadas)" if Game.INFINITE_COINS else "Moedas: %d" % int(Game.progress.coins), 8, UI.GOLD))
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 4)
+	for t in [["armaduras", "Armaduras"], ["pocoes", "Poções"], ["melhorias", "Melhorias"]]:
+		var tid: String = t[0]
+		var tb := UI.button(("▸ " if tid == tab else "") + String(t[1]), func(): show_shop(back, tid), 8)
+		tabs.add_child(tb)
+	v.add_child(tabs)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(360, 140)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 3)
+	scroll.add_child(list)
+	v.add_child(scroll)
+	var refresh := func(): show_shop(back, tab)
+	match tab:
+		"armaduras":
+			for a in ShopData.ARMORS:
+				var id: String = a.id
+				var owned: bool = id in Game.progress.armors
+				var equipped: bool = Game.progress.armor == id
+				var label := "Equipada" if equipped else ("Equipar" if owned else "Comprar (%d)" % int(a.preco))
+				list.add_child(_shop_row(a.nome, "%s" % a.desc, label, not equipped, func():
+					if not owned:
+						if not _pay(int(a.preco)):
+							return
+						Game.progress.armors.append(id)
+					Game.progress.armor = id
+					_after_purchase()
+					refresh.call()))
+		"pocoes":
+			for it in ShopData.POTIONS:
+				var iid: String = it.id
+				var lv := Game.shop_level(iid)
+				var maxed := lv >= int(it.max)
+				var label2 := "Esgotado" if maxed else "Comprar (%d)" % int(it.preco)
+				list.add_child(_shop_row("%s  (%d/%d)" % [it.nome, lv, int(it.max)], String(it.desc), label2, not maxed, func():
+					if not _pay(int(it.preco)):
+						return
+					Game.progress.shop[iid] = Game.shop_level(iid) + 1
+					_after_purchase()
+					if Game.player:
+						Game.player.potions = Game.potions_max()
+					refresh.call()))
+			list.add_child(_shop_row("Encher frascos", "Reabastece todas as poções agora.", "Encher", true, func():
+				if Game.player:
+					Game.player.potions = Game.potions_max()
+				Sfx.play("potion")))
+		_:
+			for it in ShopData.UPGRADES:
+				var uid: String = it.id
+				var lv2 := Game.shop_level(uid)
+				var maxed2 := lv2 >= int(it.max)
+				var label3 := "Máximo" if maxed2 else "Comprar (%d)" % int(it.preco)
+				list.add_child(_shop_row("%s  (%d/%d)" % [it.nome, lv2, int(it.max)], String(it.desc), label3, not maxed2, func():
+					if not _pay(int(it.preco)):
+						return
+					Game.progress.shop[uid] = Game.shop_level(uid) + 1
+					_after_purchase()
+					refresh.call()))
+	v.add_child(UI.button("Voltar", func(): back.call()))
+	_menu_stack.clear()
+	_menu_stack.append(back)
+	_open(parts[0])
+
+
+func _shop_row(title: String, desc: String, btn_text: String, enabled: bool, cb: Callable) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var col := VBoxContainer.new()
+	col.add_child(UI.label(title, 8, UI.GOLD, true))
+	col.add_child(UI.wrap_label(desc, 240, 6))
+	row.add_child(col)
+	var b := UI.button(btn_text, cb, 7)
+	b.custom_minimum_size = Vector2(100, 0)
+	b.disabled = not enabled
+	row.add_child(b)
+	return row
+
+
+func _pay(price: int) -> bool:
+	if Game.INFINITE_COINS:
+		return true
+	if int(Game.progress.coins) < price:
+		Sfx.play("ui_back")
+		return false
+	Game.progress.coins = int(Game.progress.coins) - price
+	return true
+
+
+func _after_purchase() -> void:
+	Game.save_progress()
+	Sfx.play("coin")
+	Sfx.play("level_up", -4.0)
+	if Game.player:
+		Game.player.apply_shop()
 
 
 func show_journal(back: Callable) -> void:

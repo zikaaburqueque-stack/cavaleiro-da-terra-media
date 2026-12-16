@@ -133,7 +133,7 @@ func attack_started(_n: String) -> void:
 
 
 func frame() -> int:
-	return p.sprite.frame
+	return p.kf()
 
 
 func in_active() -> bool:
@@ -186,7 +186,7 @@ func spawn_attack_fx() -> void:
 	var fp: Array = atk.get("fx_pos", [0, -30])
 	var pos: Vector2 = p.global_position + Vector2(float(fp[0]) * p.facing, float(fp[1]))
 	var key := "effects/" + String(atk.fx)
-	var f = level().fx(key, pos, p.facing < 0)
+	var f = level().fx(key, pos, p.facing < 0, true)
 	# o efeito acompanha o cavaleiro durante o golpe
 	if f:
 		f.follow = p

@@ -87,7 +87,7 @@ func _update_plunge(delta: float) -> void:
 	elif _plunge_phase == 1:
 		p.velocity.y = 520
 		p.velocity.x = 0
-		if p.sprite.frame >= 4:
+		if p.kf() >= 4:
 			p.sprite.pause()
 		do_strike(atk.box, float(atk.dano), Vector2(atk.kb[0], atk.kb[1]), float(atk.atordoa), "impacto")
 		if p.is_on_floor():
@@ -102,9 +102,9 @@ func _update_plunge(delta: float) -> void:
 func _plunge_land() -> void:
 	_plunge_phase = 2
 	p.state_t = 0.0
-	p.sprite.frame = 5
+	p.set_kf(5)
 	p.sprite.play("air")
-	p.sprite.frame = 5
+	p.set_kf(5)
 	var pa: Dictionary = data.ataques.pouso
 	hit_list = []
 	do_strike(pa.box, float(pa.dano), Vector2(pa.kb[0], pa.kb[1]), float(pa.atordoa), "impacto")
@@ -125,7 +125,7 @@ func ability_started(i: int) -> void:
 	elif i == 3:
 		p.velocity.x = 0
 		p.sprite.pause()
-		p.sprite.frame = 0
+		p.set_kf(0)
 
 
 func update_ability(delta: float) -> void:
@@ -161,7 +161,7 @@ func update_ability(delta: float) -> void:
 			if not _fx_done:
 				_fx_done = true
 				if level():
-					var fx_node = level().fx("effects/slash_espadao", p.global_position + Vector2(10 * p.facing, -40), p.facing < 0)
+					var fx_node = level().fx("effects/slash_espadao", p.global_position + Vector2(10 * p.facing, -40), p.facing < 0, true)
 					if fx_node:
 						fx_node.follow = p
 						fx_node.follow_offset = Vector2(10 * p.facing, -40)
@@ -189,7 +189,7 @@ func _update_spin(delta: float, f: int) -> void:
 		if f == 1 or f == 5:
 			Sfx.play("espadao_swing", -2.0, 0.12)
 			if level():
-				var fx_node = level().fx("effects/slash_spin", p.global_position + Vector2(0, -20), p.facing < 0)
+				var fx_node = level().fx("effects/slash_spin", p.global_position + Vector2(0, -20), p.facing < 0, true)
 				if fx_node:
 					fx_node.follow = p
 					fx_node.follow_offset = Vector2(0, -20)
@@ -205,12 +205,12 @@ func _update_fury(delta: float) -> void:
 			# agachado, juntando força
 			p.velocity.x = 0
 			p.apply_gravity(delta)
-			p.sprite.frame = 0 if p.state_t < 0.1 else 1
+			p.set_kf(0 if p.state_t < 0.1 else 1)
 			p.invuln = maxf(p.invuln, 0.1)
 			if p.state_t > 0.2:
 				_fury_phase = 1
 				p.velocity = Vector2(p.facing * 60.0, -470.0)
-				p.sprite.frame = 2
+				p.set_kf(2)
 				Sfx.play("jump")
 				Sfx.play("espadao_heavy", -4.0)
 				if level():
@@ -219,7 +219,7 @@ func _update_fury(delta: float) -> void:
 			# subindo com a lâmina erguida
 			p.apply_gravity(delta, 0.8)
 			p.invuln = maxf(p.invuln, 0.1)
-			p.sprite.frame = 2 if p.velocity.y < -200 else (3 if p.velocity.y < -40 else 4)
+			p.set_kf(2 if p.velocity.y < -200 else (3 if p.velocity.y < -40 else 4))
 			if p.velocity.y > 0.0:
 				_fury_phase = 2
 				hit_list = []
@@ -228,7 +228,7 @@ func _update_fury(delta: float) -> void:
 			# mergulho
 			p.velocity = Vector2(0, 640)
 			p.invuln = maxf(p.invuln, 0.1)
-			p.sprite.frame = 5 if int(p.state_t * 12) % 2 == 0 else 6
+			p.set_kf(5 if int(p.state_t * 12) % 2 == 0 else 6)
 			var ab: Dictionary = data.habilidades[3]
 			do_strike([4, -10, 26, 30], float(ab.dano) * 0.4, Vector2(80, 120), 0.4, "impacto")
 			if p.is_on_floor():
@@ -242,9 +242,9 @@ func _update_fury(delta: float) -> void:
 
 func _fury_impact() -> void:
 	_fury_phase = 3
-	p.sprite.frame = 7
+	p.set_kf(7)
 	p.sprite.play(cur)
-	p.sprite.frame = 7
+	p.set_kf(7)
 	var ab: Dictionary = data.habilidades[3]
 	hit_list = []
 	do_strike([0, -20, 120, 50], float(ab.dano), Vector2(260, -260), 1.0, "impacto", {"imparavel": true})

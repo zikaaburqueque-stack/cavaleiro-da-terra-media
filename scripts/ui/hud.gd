@@ -59,9 +59,9 @@ func _draw() -> void:
 	_text(Vector2(24 + hp_w, 15), "%d/%d" % [int(ceil(p.hp)), int(p.max_hp)], 7, UI.PARCH)
 	var y := 20.0
 	# ---- poções
-	for i in int(Game.progress.potions_max):
+	for i in Game.potions_max():
 		draw_texture(_tex.potion if i < p.potions else _tex.potion_empty, Vector2(8 + i * 11, y + 2))
-	_text(Vector2(12 + int(Game.progress.potions_max) * 11, y + 11), Game.primary_key_name("pocao"), 6, UI.DIM)
+	_text(Vector2(12 + Game.potions_max() * 11, y + 11), Game.primary_key_name("pocao"), 6, UI.DIM)
 	# ---- moedas e chave
 	draw_texture(_tex.coin, Vector2(vs.x - 50, 8))
 	_text(Vector2(vs.x - 38, 16), "∞" if Game.INFINITE_COINS else str(int(Game.progress.coins)), 9 if Game.INFINITE_COINS else 8, UI.GOLD)

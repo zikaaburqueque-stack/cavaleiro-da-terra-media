@@ -84,7 +84,7 @@ func _collect() -> void:
 		"heart":
 			Game.progress.max_hp = int(Game.progress.max_hp) + 20
 			if Game.player:
-				Game.player.max_hp = float(Game.progress.max_hp)
+				Game.player.max_hp = Game.max_hp()
 				Game.player.hp = Game.player.max_hp
 				Game.player.hp_changed.emit()
 			Sfx.play("heart")

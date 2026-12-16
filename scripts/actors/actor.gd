@@ -22,6 +22,7 @@ var hurt_size := Vector2(14, 28)
 var visual: Node2D
 var sprite: AnimatedSprite2D
 var sheet_key := ""
+var anim_sub := 1  # quadros por quadro-chave (o cavaleiro tem quadros intermediários)
 var dead := false
 var invuln := 0.0
 var _flash := 0.0
@@ -48,10 +49,13 @@ func setup_sprite(key: String) -> void:
 		_mat.shader = _shader
 		sprite.material = _mat
 	var cur := sprite.animation
+	var cur_frame := sprite.frame
+	anim_sub = Game.sheet_sub(key)
 	sprite.sprite_frames = Game.sheet_frames(key)
 	sprite.offset = -Game.sheet_origin(key)
 	if sprite.sprite_frames.has_animation(cur):
 		sprite.play(cur)
+		sprite.frame = mini(cur_frame, sprite.sprite_frames.get_frame_count(cur) - 1)
 
 
 func setup_body(size: Vector2, layer: int) -> void:
@@ -83,6 +87,15 @@ func play(anim: String, restart := false) -> void:
 		if restart:
 			sprite.frame = 0
 			sprite.play(anim)
+
+
+## Quadro-chave atual (independe de quantos quadros intermediários a animação tem).
+func kf() -> int:
+	return int(sprite.frame / anim_sub)
+
+
+func set_kf(k: int) -> void:
+	sprite.frame = k * anim_sub
 
 
 func anim_done() -> bool:

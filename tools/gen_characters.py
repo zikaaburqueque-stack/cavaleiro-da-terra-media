@@ -221,6 +221,40 @@ def attacks(w, B):
     return A
 
 
+SUB = 2  # quadros intermediários: cada quadro-chave vira 2 quadros (animação mais fluida)
+
+ARMORS = {
+    '': {},  # Armadura de Ferro (inicial)
+    '_bronze': dict(armor_l='#f0cf86', armor_m='#c4924a', armor_d='#7d5626', cape_m='#2a5b8c', cape_d='#183a5e', cape_l='#4a86c0',
+                    plume='#fff6d8', plume_d='#d6b878', cloth='#7a2a2a'),
+    '_negra': dict(armor_l='#7c8196', armor_m='#4a4d5e', armor_d='#2a2c38', cape_m='#3a2a5c', cape_d='#22183a', cape_l='#6a4a9a',
+                   plume='#b8a6e8', plume_d='#7a68a8', cloth='#20202a', gold='#b0a6d0', gold_d='#6a6290'),
+    '_real': dict(armor_l='#f4f2ea', armor_m='#c8c2b0', armor_d='#8a8270', cape_m='#c4302c', cape_d='#7e1a1a', cape_l='#ec6450',
+                  plume='#ffe680', plume_d='#e0a830', cloth='#e0ae48', gold='#ffd860', gold_d='#c08a20'),
+}
+
+
+def smooth(poses, loop):
+    """Insere um quadro intermediário (com easing) entre cada par de poses.
+    Se a lâmina gira muito rápido entre duas poses, o intermediário recebe um borrão de movimento."""
+    out = []
+    n = len(poses)
+    for i in range(n):
+        a = poses[i]
+        out.append(a)
+        if i == n - 1 and not loop:
+            out.append(dict(a))  # segura o último quadro (mantém a proporção 2 quadros por chave)
+            break
+        b = poses[(i + 1) % n]
+        mid = lerp_pose(a, b, 0.5)
+        mid['smear'] = None
+        da = b['wpn'] - a['wpn']
+        if abs(da) >= 40 and a.get('wb', 0) < 0.5 and b.get('wb', 0) < 0.5:
+            mid['smear'] = (a['wpn'], b['wpn'])
+        out.append(mid)
+    return out
+
+
 def knight_sheets():
     out_dir = os.path.join(ROOT, 'assets', 'characters')
     os.makedirs(out_dir, exist_ok=True)
@@ -233,34 +267,37 @@ def knight_sheets():
                   'adaga': dict(atk1=24, atk2=24, atk3=24, atk4=20, air=20, ab2=24, ab1=22),
                   'orbe': dict(atk1=18, atk2=18, air=18), 'escudo': dict(atk1=16, atk2=16)}
     loops = {'idle', 'run', 'fall', 'climb', 'charge', 'block'}
-    for w, (wk, sk) in weapon_map.items():
-        H = Humanoid(KNIGHT, weapon=wk, shield_kind=sk)
+    for (w, (wk, sk)), (suffix, armor) in [(x, y) for x in weapon_map.items() for y in ARMORS.items()]:
+        H = Humanoid(dict(KNIGHT, **armor), weapon=wk, shield_kind=sk)
         B, A = locomotion(w)
         A.update(attacks(w, B))
         ball = A.pop('_dodge_ball')
         rows, meta = [], {}
         for name, poses in A.items():
-            rows.append([H.render(p) for p in poses])
-            meta[name] = dict(row=len(rows) - 1, frames=len(poses), fps=fps_by.get(w, {}).get(name, fps.get(name, 12)), loop=name in loops)
-        # rolamento: bola girando + levantar
+            sm = smooth(poses, name in loops)
+            rows.append([H.render(p) for p in sm])
+            meta[name] = dict(row=len(rows) - 1, frames=len(sm), fps=fps_by.get(w, {}).get(name, fps.get(name, 12)) * SUB, loop=name in loops)
+        # rolamento: bola girando suavemente + levantar
         bimg = H.render(ball)
-        dodge = [H.render(U(B, hip=(31, 45), lf=(50, 80), lb=(-10, 60), lean=20))]
-        for k in range(1, 5):
-            dodge.append(shift(rotate(bimg, -k * 72, 31, 46), k * 1.5, 0))
+        dodge = [H.render(U(B, hip=(31, 45), lf=(50, 80), lb=(-10, 60), lean=20)), H.render(U(B, hip=(31, 46), lf=(65, 115), lb=(20, 100), lean=30))]
+        for k in range(1, 9):
+            dodge.append(shift(rotate(bimg, -k * 40, 31, 46), k * 0.8, 0))
         dodge.append(H.render(U(B, hip=(33, 46), lf=(60, 100), lb=(-10, 80), lean=24)))
+        dodge.append(H.render(U(B, hip=(33, 45), lf=(50, 75), lb=(-10, 55), lean=17)))
         dodge.append(H.render(U(B, hip=(33, 44), lf=(40, 50), lb=(-10, 30), lean=10)))
+        dodge.append(H.render(U(B, hip=(32, 43), lf=(25, 25), lb=(-8, 15), lean=6)))
         rows.append(dodge)
-        meta['dodge'] = dict(row=len(rows) - 1, frames=len(dodge), fps=fps['dodge'], loop=False)
+        meta['dodge'] = dict(row=len(rows) - 1, frames=len(dodge), fps=fps['dodge'] * SUB, loop=False)
         # morte: cair deitado
         dimgs = rows[meta['death']['row']]
         lie = H.render(U(B, lean=0, hip=(31, 42), lf=(0, 0), lb=(5, 0), af=(10, 0), ab=(-10, 0), cape=0))
         lie = shift(rotate(lie, -90, 31, 52), 0, 4)
-        dimgs += [lie, lie, lie, recolor_alpha(lie, 0.9)]
+        dimgs += [lie] * 6 + [recolor_alpha(lie, 0.9)] * 2
         meta['death']['frames'] = len(dimgs)
         img = sheet(rows, 64, 64)
-        img.save(os.path.join(out_dir, f'knight_{w}.png'))
-        json.dump(dict(frame_w=64, frame_h=64, origin=[31, 57], anims=meta), open(os.path.join(out_dir, f'knight_{w}.json'), 'w'), indent=1)
-        print('knight', w, img.size, len(meta), 'anims')
+        img.save(os.path.join(out_dir, f'knight_{w}{suffix}.png'))
+        json.dump(dict(frame_w=64, frame_h=64, origin=[31, 57], sub=SUB, anims=meta), open(os.path.join(out_dir, f'knight_{w}{suffix}.json'), 'w'), indent=1)
+        print('knight', w + suffix, img.size, len(meta), 'anims')
 
 
 # ------------------------------------------------------------- inimigos

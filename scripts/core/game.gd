@@ -4,6 +4,7 @@ extends Node
 
 const Meta = preload("res://scripts/data/meta.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
+const ShopData = preload("res://scripts/data/shop_data.gd")
 
 const SAVE_PATH := "user://salvamento.json"
 const SETTINGS_PATH := "user://configuracoes.json"
@@ -83,6 +84,9 @@ func default_progress() -> Dictionary:
 		"lore": [],
 		"bosses": [],
 		"stage_complete": false,
+		"armor": "ferro",
+		"armors": ["ferro"],
+		"shop": {"frasco": 0, "elixir": 0, "vigor": 0, "forca": 0, "agilidade": 0, "foco": 0},
 		"deaths": 0,
 		"playtime": 0.0,
 	}
@@ -116,6 +120,12 @@ func load_progress() -> bool:
 		if not progress.weapon_levels.has(w):
 			progress.weapon_levels[w] = 1
 		progress.weapon_levels[w] = clampi(int(progress.weapon_levels[w]), 1, MAX_WEAPON_LEVEL)
+	var shop_default: Dictionary = default_progress().shop
+	for k in shop_default.keys():
+		if not progress.shop.has(k):
+			progress.shop[k] = 0
+	if not progress.armor in progress.armors:
+		progress.armor = "ferro"
 	if not progress.weapon in WEAPON_ORDER:
 		progress.weapon = "espadao"
 	return true
@@ -149,6 +159,27 @@ func is_marked(list_name: String, id: String) -> bool:
 
 func weapon_level(w: String) -> int:
 	return int(progress.weapon_levels.get(w, 1))
+
+
+func shop_level(id: String) -> int:
+	return int(progress.shop.get(id, 0))
+
+
+func max_hp() -> float:
+	return float(progress.max_hp) + 20.0 * shop_level("vigor")
+
+
+func potions_max() -> int:
+	return int(progress.potions_max) + shop_level("frasco")
+
+
+func armor_defense() -> float:
+	return float(ShopData.armor(String(progress.armor)).defesa)
+
+
+## Chave da spritesheet do cavaleiro conforme a armadura equipada.
+func knight_sheet() -> String:
+	return "characters/knight_espadao" + String(ShopData.armor(String(progress.armor)).sheet)
 
 
 func add_coins(n: int) -> void:
@@ -361,6 +392,10 @@ func sheet_frames(key: String) -> SpriteFrames:
 		sf.remove_animation("default")
 	_frames_cache[key] = sf
 	return sf
+
+
+func sheet_sub(key: String) -> int:
+	return int(Meta.SHEETS[key].get("sub", 1))
 
 
 func sheet_origin(key: String) -> Vector2:

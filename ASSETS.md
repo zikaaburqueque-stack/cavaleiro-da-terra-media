@@ -28,28 +28,109 @@ Pivô = ponto entre os pés. Uma linha por animação.
 
 | Animação | Quadros | fps | Repete |
 |---|---|---|---|
-| idle | 6 | 7 | sim |
-| run | 8 | 13 | sim |
-| run_start | 3 | 14 | não |
-| run_stop | 3 | 12 | não |
-| jump | 2 | 10 | não |
-| fall | 2 | 10 | sim |
-| land | 3 | 16 | não |
-| hurt | 3 | 12 | não |
-| death | 8 | 9 | não |
-| interact | 4 | 12 | não |
-| use_item | 5 | 9 | não |
-| climb | 4 | 9 | sim |
-| atk1 | 7 | 14 | não |
-| atk2 | 8 | 13 | não |
-| air | 6 | 14 | não |
-| charge | 4 | 10 | sim |
-| charge_rel | 7 | 16 | não |
-| ab1 | 9 | 14 | não |
-| ab2 | 10 | 15 | não |
-| ab3 | 10 | 16 | não |
-| ab4 | 12 | 14 | não |
-| dodge | 7 | 22 | não |
+| idle | 12 | 14 | sim |
+| run | 16 | 26 | sim |
+| run_start | 6 | 28 | não |
+| run_stop | 6 | 24 | não |
+| jump | 4 | 20 | não |
+| fall | 4 | 20 | sim |
+| land | 6 | 32 | não |
+| hurt | 6 | 24 | não |
+| death | 16 | 18 | não |
+| interact | 8 | 24 | não |
+| use_item | 10 | 18 | não |
+| climb | 8 | 18 | sim |
+| atk1 | 14 | 28 | não |
+| atk2 | 16 | 26 | não |
+| air | 12 | 28 | não |
+| charge | 8 | 20 | sim |
+| charge_rel | 14 | 32 | não |
+| ab1 | 18 | 28 | não |
+| ab2 | 20 | 30 | não |
+| ab3 | 20 | 32 | não |
+| ab4 | 24 | 28 | não |
+| dodge | 14 | 44 | não |
+
+### `assets/characters/knight_espadao_bronze.png` — quadro 64×64 px, pivô [31, 57]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 12 | 14 | sim |
+| run | 16 | 26 | sim |
+| run_start | 6 | 28 | não |
+| run_stop | 6 | 24 | não |
+| jump | 4 | 20 | não |
+| fall | 4 | 20 | sim |
+| land | 6 | 32 | não |
+| hurt | 6 | 24 | não |
+| death | 16 | 18 | não |
+| interact | 8 | 24 | não |
+| use_item | 10 | 18 | não |
+| climb | 8 | 18 | sim |
+| atk1 | 14 | 28 | não |
+| atk2 | 16 | 26 | não |
+| air | 12 | 28 | não |
+| charge | 8 | 20 | sim |
+| charge_rel | 14 | 32 | não |
+| ab1 | 18 | 28 | não |
+| ab2 | 20 | 30 | não |
+| ab3 | 20 | 32 | não |
+| ab4 | 24 | 28 | não |
+| dodge | 14 | 44 | não |
+
+### `assets/characters/knight_espadao_negra.png` — quadro 64×64 px, pivô [31, 57]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 12 | 14 | sim |
+| run | 16 | 26 | sim |
+| run_start | 6 | 28 | não |
+| run_stop | 6 | 24 | não |
+| jump | 4 | 20 | não |
+| fall | 4 | 20 | sim |
+| land | 6 | 32 | não |
+| hurt | 6 | 24 | não |
+| death | 16 | 18 | não |
+| interact | 8 | 24 | não |
+| use_item | 10 | 18 | não |
+| climb | 8 | 18 | sim |
+| atk1 | 14 | 28 | não |
+| atk2 | 16 | 26 | não |
+| air | 12 | 28 | não |
+| charge | 8 | 20 | sim |
+| charge_rel | 14 | 32 | não |
+| ab1 | 18 | 28 | não |
+| ab2 | 20 | 30 | não |
+| ab3 | 20 | 32 | não |
+| ab4 | 24 | 28 | não |
+| dodge | 14 | 44 | não |
+
+### `assets/characters/knight_espadao_real.png` — quadro 64×64 px, pivô [31, 57]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 12 | 14 | sim |
+| run | 16 | 26 | sim |
+| run_start | 6 | 28 | não |
+| run_stop | 6 | 24 | não |
+| jump | 4 | 20 | não |
+| fall | 4 | 20 | sim |
+| land | 6 | 32 | não |
+| hurt | 6 | 24 | não |
+| death | 16 | 18 | não |
+| interact | 8 | 24 | não |
+| use_item | 10 | 18 | não |
+| climb | 8 | 18 | sim |
+| atk1 | 14 | 28 | não |
+| atk2 | 16 | 26 | não |
+| air | 12 | 28 | não |
+| charge | 8 | 20 | sim |
+| charge_rel | 14 | 32 | não |
+| ab1 | 18 | 28 | não |
+| ab2 | 20 | 30 | não |
+| ab3 | 20 | 32 | não |
+| ab4 | 24 | 28 | não |
+| dodge | 14 | 44 | não |
 
 ### `assets/enemies/arqueiro.png` — quadro 64×64 px, pivô [31, 57]
 
