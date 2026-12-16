@@ -105,7 +105,7 @@ ROCK = "@"  # linha inteira de rocha (largura do trecho)
 minas = [
     # M1 — boca da mina e primeiro elevador
     S([
-        ROCK, ROCK,
+        ROCK, "",
         "                                                ",
         "                                                ",
         "                                                ",
@@ -119,11 +119,11 @@ minas = [
     ]),
     # M2 — pontes sobre o fosso de espinhos
     S([
-        ROCK, ROCK,
+        ROCK, "",
         "                                                            ",
         "    t          A                    t                       ",
         "                                                            ",
-        "######    ===============    ==========   ####              ",
+        "######  =================  ============  ####              ",
         "######                                    ####   W          ",
         "######                                    ####              ",
         "######                                    ####       ===    ",
@@ -153,7 +153,7 @@ minas = [
     ], ground=False),
     # M4 — portão trancado, estandarte e saída para a Fortaleza
     S([
-        ROCK, ROCK,
+        ROCK, "",
         "                       ###                         ",
         "        t              ###          t              ",
         "                       ###                         ",

@@ -1,7 +1,7 @@
 """Verifica se cada mapa pode ser atravessado: do início (P) até a saída (X), passando por
 estandartes, baús, chaves, pedras de memória e segredos. Simula andar, cair, pular
 (até 4 blocos de altura e 5 de distância), escadas e elevadores."""
-import os, sys
+import math, os, sys
 from collections import deque
 D = os.path.join(os.path.dirname(__file__), '..', 'data', 'levels')
 SOLID = set('#G')
@@ -56,13 +56,24 @@ def check(name, gates_open=True):
             if abs(ex - x) <= 1 and ey == y: nxt.append((x, ty - 1 if ty < ey else ty))
             if abs(ex - x) <= 1 and y in (ty - 1, ty): nxt.append((x, ey))
         if floor(x, y) or c(x, y) == 'H':
-            for h in range(1, 5):
-                if not free(x, y - h): break
-                for dx in range(-5, 6):
+            # pulo com física aproximada: o teto limita a altura e, com isso, a distância
+            head = 0
+            while head < 5 and free(x, y - 1 - head):
+                head += 1
+            peak = min(80.0, head * 16.0 + 4.0)
+            for h in range(0, 5):
+                if h * 16 + 2 > peak:
+                    break
+                g = 1150.0
+                air = math.sqrt(2 * peak / g) + math.sqrt(2 * max(0.0, peak - h * 16) / (g * 1.25))
+                dxmax = min(6, int(132.0 * air / 16.0))
+                for dx in range(-dxmax, dxmax + 1):
                     tx, ty2 = x + dx, y - h
                     ok = all(free(x + (k if dx > 0 else -k), y - h) for k in range(0, abs(dx) + 1))
-                    if ok and stand(tx, ty2): nxt.append((tx, ty2))
-                    if ok: nxt.append(fall(tx, ty2))
+                    if ok and stand(tx, ty2):
+                        nxt.append((tx, ty2))
+                    if ok and h == 0:
+                        nxt.append(fall(tx, ty2))
         for n in nxt:
             if 0 <= n[0] < W and 0 <= n[1] < H and n not in seen and free(*n):
                 seen.add(n); q.append(n)
