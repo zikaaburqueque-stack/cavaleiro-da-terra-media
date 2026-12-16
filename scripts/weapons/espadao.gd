@@ -1,7 +1,7 @@
 extends "res://scripts/weapons/weapon_base.gd"
 ## ESPADÃO — força e impacto. Combo pesado de 2 golpes, mergulho aéreo com impacto no pouso,
 ## golpe carregado (segure o botão secundário) e quatro habilidades, uma por nível:
-## Impacto Sísmico (Nv1), Corte Devastador (Nv2), Lâmina Giratória (Nv3) e Fúria do Sol Partido (Nv4).
+## Impacto Sísmico (Nv1), Corte Devastador (Nv2), Vendaval de Aço (Nv3) e Queda do Sol (Nv4).
 
 var charge_t := 0.0
 var _charge_full := false
@@ -9,6 +9,10 @@ var _plunge_phase := 0
 var _slam_done := false
 var _last_frame := -1
 var _fury_phase := 0
+var _spin_cycle := 0
+var _rays: Array = []  # raios de sol pendentes: {"alvo", "pos", "t", "fase"}
+const SPIN_CYCLES := 3
+const RAY_LIMIT := 8
 
 
 func charge_time() -> float:
@@ -120,12 +124,16 @@ func ability_started(i: int) -> void:
 	_slam_done = false
 	_last_frame = -1
 	_fury_phase = 0
+	_spin_cycle = 0
+	_rays = []
+	_sfx_done = false
 	if i == 1:
 		Sfx.play("espadao_heavy", -4.0)
+	elif i == 2:
+		_wind_fx()
 	elif i == 3:
 		p.velocity.x = 0
-		p.sprite.pause()
-		p.set_kf(0)
+		Sfx.play("telegraph", -6.0)
 
 
 func update_ability(delta: float) -> void:
@@ -174,95 +182,154 @@ func update_ability(delta: float) -> void:
 		end_action()
 
 
-## Lâmina Giratória (Nv3): cada giro é um novo golpe que acerta dos dois lados.
+## Vendaval de Aço (Nv3): o herói gira três vezes cortando dos dois lados, envolto num
+## redemoinho. Dá para andar enquanto gira; quem está perto é puxado para dentro e,
+## no último corte, todos são arremessados para longe.
 func _update_spin(delta: float, f: int) -> void:
 	p.apply_gravity(delta)
-	p.velocity.x = move_toward(p.velocity.x, p.axis_x() * 60.0, 600 * delta)
-	if f >= 1 and f <= 8 and f != _last_frame:
+	p.velocity.x = move_toward(p.velocity.x, p.axis_x() * 110.0, 700 * delta)
+	p.invuln = maxf(p.invuln, 0.05)
+	var final_cut := _spin_cycle == SPIN_CYCLES - 1 and f == 7
+	if f in [1, 3, 5, 7] and f != _last_frame:
 		hit_list = []
 		var ab: Dictionary = data.habilidades[2]
 		for side in [-1, 1]:
-			var info := make_info(float(ab.dano), Vector2(170, -120), 0.35)
-			info.kb = Vector2(170 * side, -120)
+			var dano: float = float(ab.dano) * (2.5 if final_cut else 1.0)
+			var info := make_info(dano, Vector2.ZERO, 1.0 if final_cut else 0.3)
+			# cortes comuns puxam para o centro; o último arremessa
+			info.kb = Vector2(300 * side, -230) if final_cut else Vector2(-70 * side, -40)
 			info.dir = side
-			strike_rect(Rect2(p.global_position + Vector2(0 if side > 0 else -48, -36), Vector2(48, 36)), info)
-		if f == 1 or f == 5:
-			Sfx.play("espadao_swing", -2.0, 0.12)
-			if level():
-				var fx_node = level().fx("effects/slash_spin", p.global_position + Vector2(0, -20), p.facing < 0, true)
-				if fx_node:
-					fx_node.follow = p
-					fx_node.follow_offset = Vector2(0, -20)
+			if final_cut:
+				info.imparavel = true
+			strike_rect(Rect2(p.global_position + Vector2(0 if side > 0 else -60, -40), Vector2(60, 40)), info)
+		Sfx.play("espadao_swing", -2.0 if not final_cut else 2.0, 0.12)
+		if level() and (f == 1 or f == 5 or final_cut):
+			var fx_node = level().fx("effects/slash_spin", p.global_position + Vector2(0, -20), p.facing < 0, true)
+			if fx_node:
+				fx_node.follow = p
+				fx_node.follow_offset = Vector2(0, -20)
+		if final_cut and level():
+			level().add_shake(5.0)
+			level().hit_stop(0.05)
+			level().fx("effects/dust", p.global_position + Vector2(18, -6))
+			level().fx("effects/dust", p.global_position + Vector2(-18, -6), true)
 	_last_frame = f
+	_pull_nearby(delta)
 	if p.anim_done():
-		end_action()
+		_spin_cycle += 1
+		if _spin_cycle < SPIN_CYCLES:
+			p.play("ab3", true)
+			p.set_kf(1)
+			_last_frame = -1
+			_wind_fx()
+		else:
+			end_action()
 
 
-## Fúria do Sol Partido (Nv4): agacha, salta, mergulha e explode em luz ao tocar o chão.
+## O redemoinho puxa inimigos comuns que estão por perto (chefes não se mexem).
+func _pull_nearby(delta: float) -> void:
+	for e in p.get_tree().get_nodes_in_group("enemies"):
+		if e.dead or e.is_boss or e.get("super_armor") == true:
+			continue
+		var dx: float = p.global_position.x - e.global_position.x
+		if absf(dx) < 120.0 and absf(dx) > 14.0 and absf(p.global_position.y - e.global_position.y) < 60.0:
+			e.velocity.x = move_toward(e.velocity.x, signf(dx) * 90.0, 900.0 * delta)
+
+
+func _wind_fx() -> void:
+	if level():
+		var fx_node = level().fx("effects/vendaval", p.global_position + Vector2(0, -40), p.facing < 0, true)
+		if fx_node:
+			fx_node.follow = p
+			fx_node.follow_offset = Vector2(0, -40)
+			fx_node.speed_scale = 1.1
+
+
+## Queda do Sol (Nv4): no chão, ergue a espada para o céu e a crava no chão. A luz explode
+## em volta e raios de sol caem sobre cada inimigo que está na tela.
 func _update_fury(delta: float) -> void:
-	match _fury_phase:
-		0:
-			# agachado, juntando força
-			p.velocity.x = 0
-			p.apply_gravity(delta)
-			p.set_kf(0 if p.state_t < 0.1 else 1)
-			p.invuln = maxf(p.invuln, 0.1)
-			if p.state_t > 0.2:
-				_fury_phase = 1
-				p.velocity = Vector2(p.facing * 60.0, -470.0)
-				p.set_kf(2)
-				Sfx.play("jump")
-				Sfx.play("espadao_heavy", -4.0)
-				if level():
-					level().fx("effects/dust", p.global_position + Vector2(0, -6))
-		1:
-			# subindo com a lâmina erguida
-			p.apply_gravity(delta, 0.8)
-			p.invuln = maxf(p.invuln, 0.1)
-			p.set_kf(2 if p.velocity.y < -200 else (3 if p.velocity.y < -40 else 4))
-			if p.velocity.y > 0.0:
-				_fury_phase = 2
-				hit_list = []
-				Sfx.play("espadao_swing")
-		2:
-			# mergulho
-			p.velocity = Vector2(0, 640)
-			p.invuln = maxf(p.invuln, 0.1)
-			p.set_kf(5 if int(p.state_t * 12) % 2 == 0 else 6)
-			var ab: Dictionary = data.habilidades[3]
-			do_strike([4, -10, 26, 30], float(ab.dano) * 0.4, Vector2(80, 120), 0.4, "impacto")
-			if p.is_on_floor():
-				_fury_impact()
-		3:
-			p.apply_gravity(delta)
-			p.velocity.x = 0
-			if p.anim_done():
-				end_action()
+	p.apply_gravity(delta)
+	p.velocity.x = move_toward(p.velocity.x, 0, 1600 * delta)
+	p.invuln = maxf(p.invuln, 0.1)
+	var f := frame()
+	if _fury_phase == 0:
+		if f >= 3 and not _sfx_done:
+			_sfx_done = true
+			Sfx.play("checkpoint", -4.0)
+			p.flash(0.8, Color(1, 0.9, 0.55))
+			if level():
+				level().fx("effects/flare", p.global_position + Vector2(8 * p.facing, -62), false, true)
+		if f >= 7:
+			_sun_impact()
+	elif _fury_phase == 1:
+		_update_rays(delta)
+		if f >= 9 and not _rays.is_empty():
+			p.sprite.pause()
+		elif not p.sprite.is_playing() and _rays.is_empty():
+			p.sprite.play()
+		if _rays.is_empty() and p.anim_done():
+			end_action()
 
 
-func _fury_impact() -> void:
-	_fury_phase = 3
-	p.set_kf(7)
-	p.sprite.play(cur)
-	p.set_kf(7)
+func _sun_impact() -> void:
+	_fury_phase = 1
 	var ab: Dictionary = data.habilidades[3]
 	hit_list = []
-	do_strike([0, -20, 120, 50], float(ab.dano), Vector2(260, -260), 1.0, "impacto", {"imparavel": true})
-	ground_waves("wave_gold", float(ab.dano) * 0.5, 260.0, 230.0)
+	do_strike([0, -22, 110, 50], float(ab.dano) * 0.6, Vector2(240, -220), 0.8, "impacto", {"imparavel": true})
 	Sfx.play("boss_slam")
-	Sfx.play("shockwave")
-	Sfx.play("checkpoint", -6.0)
+	Sfx.play("shockwave", -2.0)
 	if level():
-		level().add_shake(9.0)
-		level().hit_stop(0.09)
+		level().add_shake(7.0)
+		level().hit_stop(0.07)
 		level().fx("effects/sun_burst", p.global_position + Vector2(0, -24), false, true)
-		level().fx("effects/flare", p.global_position, false, true)
+		level().fx("effects/shockwave", p.global_position + Vector2(20, -12), false, true)
+		level().fx("effects/shockwave", p.global_position + Vector2(-20, -12), true, true)
 		level().fx("effects/dust", p.global_position + Vector2(16, -6))
 		level().fx("effects/dust", p.global_position + Vector2(-16, -6), true)
+	# um raio para cada inimigo visível (três no chefe); sem inimigos, raios em volta do herói
+	var view := Rect2(p.global_position - Vector2(320, 200), Vector2(640, 320))
+	if level() and level().camera:
+		var vs: Vector2 = p.get_viewport_rect().size
+		view = Rect2(level().camera.get_screen_center_position() - vs / 2.0, vs).grow(16)
+	var delay := 0.12
+	for e in p.get_tree().get_nodes_in_group("enemies"):
+		if _rays.size() >= RAY_LIMIT:
+			break
+		if e.dead or not view.has_point(e.global_position):
+			continue
+		var n := 3 if e.is_boss else 1
+		for k in n:
+			_rays.append({"alvo": e, "pos": e.global_position, "t": delay, "fase": 0})
+			delay += 0.09
+	if _rays.is_empty():
+		for dx in [-110.0, 70.0, -50.0, 130.0]:
+			_rays.append({"alvo": null, "pos": p.global_position + Vector2(dx, 0), "t": delay, "fase": 0})
+			delay += 0.08
+
+
+func _update_rays(delta: float) -> void:
+	var ab: Dictionary = data.habilidades[3]
+	for r in _rays:
+		r.t -= delta
+		if r.alvo != null and is_instance_valid(r.alvo) and not r.alvo.dead:
+			r.pos = r.alvo.global_position
+		if r.fase == 0 and r.t <= 0.0:
+			r.fase = 1
+			r.t = 0.16  # o raio leva um instante para chegar ao chão
+			if level():
+				level().fx("effects/sun_ray", r.pos + Vector2(0, -86), false, true)
+		elif r.fase == 1 and r.t <= 0.0:
+			r.fase = 2
+			hit_list = []
+			var info := make_info(float(ab.dano) * 0.55, Vector2(0, -160), 0.6, "magia")
+			info.imparavel = true
+			strike_rect(Rect2(r.pos + Vector2(-14, -48), Vector2(28, 52)), info)
+			Sfx.play("shockwave", -8.0, 0.15)
+			if level():
+				level().add_shake(2.5)
+	_rays = _rays.filter(func(r): return r.fase < 2)
 
 
 func on_landed() -> void:
 	if p.state == "plunge" and _plunge_phase == 1:
 		_plunge_land()
-	elif p.state == "ability" and cur == "ab4" and _fury_phase == 2:
-		_fury_impact()

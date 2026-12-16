@@ -105,10 +105,10 @@
   "loop": true
  },
  "effects/arrow": {
-  "w": 14,
-  "h": 5,
-  "frames": 1,
-  "fps": 1,
+  "w": 18,
+  "h": 7,
+  "frames": 2,
+  "fps": 8,
   "loop": true
  },
  "effects/root": {
@@ -119,17 +119,17 @@
   "loop": false
  },
  "effects/thorn": {
-  "w": 12,
-  "h": 6,
+  "w": 16,
+  "h": 8,
   "frames": 1,
   "fps": 1,
   "loop": true
  },
  "effects/dark_orb": {
-  "w": 16,
-  "h": 16,
-  "frames": 4,
-  "fps": 12,
+  "w": 20,
+  "h": 20,
+  "frames": 6,
+  "fps": 14,
   "loop": true
  },
  "effects/explosion_corrupt": {
@@ -172,6 +172,132 @@
   "h": 72,
   "frames": 6,
   "fps": 24,
+  "loop": false
+ },
+ "effects/vendaval": {
+  "w": 112,
+  "h": 80,
+  "frames": 8,
+  "fps": 20,
+  "loop": false
+ },
+ "effects/enemy_streak": {
+  "w": 60,
+  "h": 16,
+  "frames": 6,
+  "fps": 24,
+  "loop": false
+ },
+ "effects/enemy_slash": {
+  "w": 80,
+  "h": 64,
+  "frames": 5,
+  "fps": 22,
+  "loop": false
+ },
+ "effects/shadow_slash": {
+  "w": 112,
+  "h": 88,
+  "frames": 6,
+  "fps": 22,
+  "loop": false
+ },
+ "effects/claw": {
+  "w": 36,
+  "h": 36,
+  "frames": 6,
+  "fps": 22,
+  "loop": false
+ },
+ "effects/claw_big": {
+  "w": 72,
+  "h": 72,
+  "frames": 6,
+  "fps": 20,
+  "loop": false
+ },
+ "effects/dirt_burst": {
+  "w": 48,
+  "h": 44,
+  "frames": 8,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/rock_burst": {
+  "w": 64,
+  "h": 52,
+  "frames": 8,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/smoke_trail": {
+  "w": 24,
+  "h": 24,
+  "frames": 6,
+  "fps": 16,
+  "loop": false
+ },
+ "effects/shard_burst": {
+  "w": 56,
+  "h": 56,
+  "frames": 7,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/crystal_burst": {
+  "w": 64,
+  "h": 64,
+  "frames": 7,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/shield_wave": {
+  "w": 48,
+  "h": 30,
+  "frames": 6,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/wave_enemy": {
+  "w": 48,
+  "h": 28,
+  "frames": 6,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/wave_shadow": {
+  "w": 52,
+  "h": 32,
+  "frames": 6,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/glint": {
+  "w": 16,
+  "h": 16,
+  "frames": 6,
+  "fps": 20,
+  "loop": false
+ },
+ "effects/wave_root": {
+  "w": 52,
+  "h": 32,
+  "frames": 6,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/wave_crystal": {
+  "w": 52,
+  "h": 32,
+  "frames": 6,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/sun_ray": {
+  "w": 28,
+  "h": 176,
+  "frames": 9,
+  "fps": 18,
   "loop": false
  },
  "effects/shockwave": {
@@ -231,9 +357,9 @@
   "loop": false
  },
  "effects/warn": {
-  "w": 8,
-  "h": 14,
-  "frames": 2,
+  "w": 14,
+  "h": 16,
+  "frames": 4,
   "fps": 8,
   "loop": true
  },

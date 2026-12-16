@@ -5,53 +5,54 @@
   24,
   50
  ],
+ "sub": 3,
  "anims": {
   "hidden": {
    "row": 0,
-   "frames": 2,
-   "fps": 3,
+   "frames": 6,
+   "fps": 9,
    "loop": true
   },
   "emerge": {
    "row": 1,
-   "frames": 5,
-   "fps": 12,
+   "frames": 15,
+   "fps": 36,
    "loop": false
   },
   "idle": {
    "row": 2,
-   "frames": 4,
-   "fps": 6,
+   "frames": 12,
+   "fps": 18,
    "loop": true
   },
   "windup": {
    "row": 3,
-   "frames": 3,
-   "fps": 9,
+   "frames": 9,
+   "fps": 27,
    "loop": false
   },
   "attack": {
    "row": 4,
-   "frames": 4,
-   "fps": 12,
+   "frames": 12,
+   "fps": 36,
    "loop": false
   },
   "burrow": {
    "row": 5,
-   "frames": 4,
-   "fps": 10,
+   "frames": 12,
+   "fps": 30,
    "loop": false
   },
   "hurt": {
    "row": 6,
-   "frames": 2,
-   "fps": 10,
+   "frames": 6,
+   "fps": 30,
    "loop": false
   },
   "death": {
    "row": 7,
-   "frames": 5,
-   "fps": 9,
+   "frames": 15,
+   "fps": 27,
    "loop": false
   }
  }

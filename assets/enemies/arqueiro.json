@@ -5,41 +5,42 @@
   31,
   57
  ],
+ "sub": 3,
  "anims": {
   "idle": {
    "row": 0,
-   "frames": 4,
-   "fps": 6,
+   "frames": 12,
+   "fps": 18,
    "loop": true
   },
   "walk": {
    "row": 1,
-   "frames": 6,
-   "fps": 9,
+   "frames": 18,
+   "fps": 27,
    "loop": true
   },
   "draw": {
    "row": 2,
-   "frames": 5,
-   "fps": 8,
+   "frames": 15,
+   "fps": 24,
    "loop": false
   },
   "shoot": {
    "row": 3,
-   "frames": 3,
-   "fps": 12,
+   "frames": 9,
+   "fps": 36,
    "loop": false
   },
   "hurt": {
    "row": 4,
-   "frames": 2,
-   "fps": 10,
+   "frames": 6,
+   "fps": 30,
    "loop": false
   },
   "death": {
    "row": 5,
-   "frames": 7,
-   "fps": 10,
+   "frames": 21,
+   "fps": 30,
    "loop": false
   }
  }

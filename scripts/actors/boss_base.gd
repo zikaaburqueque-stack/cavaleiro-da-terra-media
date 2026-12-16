@@ -104,7 +104,7 @@ func think(delta: float) -> void:
 				play(attack_anim(_attack), true)
 				on_attack_start(_attack)
 		"attack":
-			update_attack(_attack, delta, sprite.frame)
+			update_attack(_attack, delta, kf())
 		"staggered":
 			velocity.x = move_toward(velocity.x, 0, 600 * delta)
 			if state_t > 1.6:
@@ -146,12 +146,16 @@ func end_attack(wait: float) -> void:
 
 
 # ------------------------------------------------------------------ utilitários de ataque
+var wave_skin := ""  # cada chefe tem a sua onda (raízes, cristais, sombra)
+
+
 func ground_wave(kind: String, d: int, dano: float, speed: float, dist: float, offset := 40.0) -> void:
 	var info := Combat.make(self, dano, Vector2(160 * d, -220), 0.3, "impacto")
 	info.kb = Vector2(160 * d, -220)
 	info.imparavel = true
 	var pr := Projectile.new()
 	pr.setup(kind, "enemy", Vector2(speed * d, 0), info)
+	pr.skin = wave_skin
 	pr.max_dist = dist
 	pr.global_position = global_position + Vector2(d * offset, 0)
 	level().fx_root.add_child(pr)

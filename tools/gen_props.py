@@ -327,36 +327,254 @@ def root_frames():
 
 
 def thorn_frame():
-    img = new(12, 6)
-    poly(img, [(0, 1), (11, 3), (0, 5)], hexc('#6a5038'))
-    line(img, (1, 3), (9, 3), hexc('#a08060'))
+    img = new(16, 8)
+    poly(img, [(0, 2), (15, 4), (0, 6)], hexc('#5a3a26'))
+    poly(img, [(2, 3), (14, 4), (2, 4.6)], hexc('#9a7050'))
+    for k in range(3):  # farpas
+        px(img, 3 + k * 4, 2 - (k % 2), hexc('#3a2418'))
+        px(img, 4 + k * 4, 6 + (k % 2), hexc('#3a2418'))
+    px(img, 15, 4, hexc('#e8d0a0'))
     return [outline(img, hexc('#120a06'))]
 
 
 def dark_orb_frames():
+    """Esfera sombria: núcleo rosado, anel escuro pulsando e fiapos girando."""
     frames = []
-    for i in range(4):
-        img = new(16, 16)
-        ellipse(img, 7.5, 7.5, 6 + (i % 2) * 0.5, 6 + (i % 2) * 0.5, hexc('#4a1238'))
-        ellipse(img, 7.5, 7.5, 4.5, 4.5, hexc('#b0307a'))
-        ellipse(img, 6.5, 6.5, 2, 2, hexc('#ff9ad0'))
-        for k in range(3):
-            a = i * 0.8 + k * 2.09
-            px(img, 7.5 + math.cos(a) * 7, 7.5 + math.sin(a) * 7, hexc('#ff6ab8'))
+    for i in range(6):
+        img = new(20, 20)
+        c = 9.5
+        pulse = math.sin(i / 6 * 6.28) * 0.6
+        ellipse(img, c, c, 7.5 + pulse, 7.5 + pulse, (40, 8, 34, 200))
+        ellipse(img, c, c, 6 + pulse * 0.5, 6 + pulse * 0.5, hexc('#4a1238'))
+        ellipse(img, c, c, 4.5, 4.5, hexc('#b0307a'))
+        ellipse(img, c - 0.5, c - 0.5, 2.6, 2.6, hexc('#ff9ad0'))
+        px(img, c - 1, c - 1.5, hexc('#ffffff'))
+        for k in range(4):
+            a = i * 0.9 + k * 1.57
+            for r in (7.0, 8.5):
+                px(img, c + math.cos(a + r * 0.12) * r, c + math.sin(a + r * 0.12) * r, hexc('#ff6ab8') if r < 8 else hexc('#a03070'))
         frames.append(img)
     return frames
 
 
 def arrow_frame():
-    img = new(14, 5)
-    line(img, (1, 2), (11, 2), C['wood_m'])
-    poly(img, [(10, 0), (13, 2), (10, 4)], C['iron_l'])
-    line(img, (0, 1), (3, 2), hexc('#d8ccb0'))
-    line(img, (0, 3), (3, 2), hexc('#d8ccb0'))
-    return [img]
+    """Flecha corrompida: haste escura, penas vermelhas e ponta com brilho rosado."""
+    frames = []
+    for i in range(2):
+        img = new(18, 7)
+        line(img, (2, 3), (13, 3), hexc('#4a3424'))
+        line(img, (3, 3), (12, 3), hexc('#7a5636'))
+        poly(img, [(12, 1), (17, 3), (12, 5)], C['iron_l'])
+        px(img, 16, 3, hexc('#ffffff'))
+        px(img, 14, 2, hexc('#ff9ad0') if i == 0 else hexc('#ff6ab8'))
+        poly(img, [(0, 0), (4, 3), (1, 3)], hexc('#a83a4a'))
+        poly(img, [(0, 6), (4, 3), (1, 3)], hexc('#7a1e2a'))
+        frames.append(img)
+    return frames
+
+
+def enemy_streak_frames(w=60, h=16):
+    """Estocada do soldado: risco reto vermelho-escuro que corre para a frente."""
+    frames = []
+    for i in range(6):
+        img = new(w, h)
+        t = i / 5
+        x0 = 4 + t * 22
+        x1 = min(w - 2, 22 + t * 60)
+        th = max(0.6, 3.2 * (1 - t))
+        if x1 > x0:
+            poly(img, [(x0, h / 2), (x0 + 6, h / 2 - th), (x1, h / 2 - 0.5), (x1, h / 2 + 0.5), (x0 + 6, h / 2 + th)], (120, 20, 50, int(230 * (1 - t * 0.6))))
+            line(img, (x0 + 6, h / 2), (x1, h / 2), (255, 120, 150, int(255 * (1 - t))))
+        for k in range(3):
+            px(img, x1 - 6 - k * 7, h / 2 + (k - 1) * 4 * t, (200, 60, 110, int(200 * (1 - t))))
+        frames.append(img)
+    return frames
+
+
+def claw_frames(size=36):
+    """Garras: três arranhões vermelho-escuros que rasgam na diagonal."""
+    frames = []
+    for i in range(6):
+        img = new(size, size)
+        t = (i + 1) / 6
+        for k in range(3):
+            ox = 6 + k * 8
+            a = (ox, 4 + k * 2)
+            b = (ox + 14, size - 6 - (2 - k) * 2)
+            end = (a[0] + (b[0] - a[0]) * min(1, t * 1.6), a[1] + (b[1] - a[1]) * min(1, t * 1.6))
+            fade = 1 - max(0, t - 0.55) * 2.2
+            if fade <= 0:
+                continue
+            line(img, a, end, (110, 20, 60, int(230 * fade)), 3)
+            line(img, a, end, (255, 110, 150, int(255 * fade)), 1)
+        frames.append(img)
+    return frames
+
+
+def dirt_burst_frames(w=48, h=44, cols=('#6a5038', '#8a6a4a', '#3a2a1c')):
+    """Terra voando quando algo sai do chão (verme) ou uma pancada pesada (bruto)."""
+    frames = []
+    rng = noise_rng(31)
+    parts = [(-1.4 + rng.random() * 2.8, 60 + rng.random() * 70, 1 + rng.random() * 2.5) for _ in range(16)]
+    cs = [hexc(c) for c in cols]
+    for i in range(8):
+        img = new(w, h)
+        t = i / 7
+        for k, (a, sp, r) in enumerate(parts):
+            x = w / 2 + math.sin(a) * sp * t * 0.32
+            y = h - 4 - (math.cos(a) * sp * t * 0.55 - 70 * t * t * 0.55)
+            rr = max(0.6, r * (1 - t * 0.5))
+            col = cs[k % 3]
+            ellipse(img, x, y, rr, rr, col[:3] + (int(255 * (1 - max(0, t - 0.6) * 2.5)),))
+        if t < 0.5:
+            ellipse(img, w / 2, h - 3, 10 + t * 20, 3, (90, 70, 50, int(200 * (1 - t * 2))))
+        frames.append(img)
+    return frames
+
+
+def smoke_trail_frames(size=24, col=(70, 40, 90)):
+    """Fumaça de névoa (rastro do corvo e dos projéteis sombrios)."""
+    frames = []
+    for i in range(6):
+        img = new(size, size)
+        t = i / 5
+        for k in range(3):
+            r = 2 + t * 4 - k * 0.6
+            ellipse(img, size / 2 + (k - 1) * 3, size / 2 - t * 4 + (k % 2) * 2, r, r * 0.8, col + (int(170 * (1 - t)),))
+        if i < 3:  # pena caindo
+            line(img, (size / 2 - 3, size / 2 + 2 + i * 2), (size / 2 + 2, size / 2 + 4 + i * 2), (40, 34, 56, 230), 1)
+        frames.append(img)
+    return frames
+
+
+def shard_burst_frames(size=56, cols=('#ffffff', '#ff9ad0', '#c0307a', '#4a1238')):
+    """Estilhaços (cristais do Guardião, sombra do Cavaleiro): lascas pontudas que se espalham."""
+    frames = []
+    rng = noise_rng(41)
+    parts = [(rng.random() * 6.28, 0.6 + rng.random() * 0.7) for _ in range(10)]
+    cs = [hexc(c) for c in cols]
+    for i in range(7):
+        img = new(size, size)
+        t = i / 6
+        c = size / 2
+        if t < 0.35:
+            ellipse(img, c, c, 5 + t * 20, 5 + t * 20, cs[1][:3] + (int(200 * (1 - t * 2.5)),))
+        for a, sp in parts:
+            d = 3 + t * c * 0.9 * sp
+            p0 = (c + math.cos(a) * d, c + math.sin(a) * d)
+            L = 6 * (1 - t * 0.6)
+            p1 = (p0[0] + math.cos(a) * L, p0[1] + math.sin(a) * L)
+            n = (-math.sin(a) * 1.5, math.cos(a) * 1.5)
+            if t < 0.95:
+                poly(img, [(p0[0] + n[0], p0[1] + n[1]), p1, (p0[0] - n[0], p0[1] - n[1])], cs[2] if t > 0.5 else cs[1])
+                px(img, p1[0], p1[1], cs[0])
+        frames.append(img)
+    return frames
+
+
+def glint_frames(size=16, col=(255, 90, 130)):
+    """Brilho na arma quando o inimigo prepara o golpe (hora de esquivar)."""
+    frames = []
+    for i in range(6):
+        img = new(size, size)
+        c = size / 2
+        k = [0.4, 1.0, 0.85, 0.6, 0.35, 0.15][i]
+        L = 2 + k * 5
+        a = int(255 * min(1, k + 0.2))
+        line(img, (c - L, c), (c + L, c), col + (a,))
+        line(img, (c, c - L), (c, c + L), col + (a,))
+        line(img, (c - L * 0.4, c - L * 0.4), (c + L * 0.4, c + L * 0.4), col + (int(a * 0.6),))
+        line(img, (c - L * 0.4, c + L * 0.4), (c + L * 0.4, c - L * 0.4), col + (int(a * 0.6),))
+        ellipse(img, c, c, 1.2, 1.2, (255, 255, 255, a))
+        frames.append(img)
+    return frames
+
+
+def wave_spiky_frames(w, h, cols, n=6):
+    """Onda de chão dos inimigos: pedras pontudas e escuras (diferente das ondas do herói)."""
+    frames = []
+    for i in range(n):
+        img = new(w, h)
+        t = i / (n - 1)
+        hh = h * (1 - t * 0.55)
+        x = w * 0.25 + t * w * 0.3
+        for k, (dx, sc) in enumerate([(-6, 0.55), (0, 1.0), (7, 0.75), (13, 0.45)]):
+            top = h - hh * sc
+            poly(img, [(x + dx - 4, h), (x + dx, top), (x + dx + 4, h)], cols[1] if k % 2 else cols[2])
+            line(img, (x + dx, top + 1), (x + dx - 1, h - 2), cols[0])
+        for k in range(3):
+            px(img, x + k * 5 - 3, h - hh - 3 - k * 2, cols[3])
+        frames.append(outline(img, hexc('#120a10')))
+    return frames
 
 
 # ------------------------------------------------------------------ rastros de golpe
+def whirlwind_frames(n=8, w=112, h=80):
+    """Vendaval de Aço: faixas de vento girando em volta do herói, com faíscas de aço."""
+    frames = []
+    rng = noise_rng(21)
+    sparks = [(rng.random() * 6.28, rng.random(), rng.random()) for _ in range(16)]
+    cx = w / 2
+    # (altura, raio x, raio y): funil mais largo em cima, como um redemoinho
+    bands = [(h - 8, 26, 4), (h - 20, 32, 5), (h - 33, 38, 6), (h - 46, 44, 6), (h - 60, 50, 7)]
+    for i in range(n):
+        img = new(w, h)
+        ph = i / n * 2 * math.pi
+        for k, (y, rx, ry) in enumerate(bands):
+            for arc in range(3):
+                a0 = ph * (1.0 + k * 0.12) + k * 0.9 + arc * 2.094
+                pts = []
+                for t in range(14):
+                    a = a0 + t * 0.085
+                    pts.append((a, cx + math.cos(a) * rx, y + math.sin(a) * ry))
+                for (aa, x0, y0), (ab, x1, y1) in zip(pts, pts[1:]):
+                    front = math.sin((aa + ab) / 2)
+                    if front > 0.25:
+                        line(img, (x0, y0), (x1, y1), (255, 255, 255, 235), 2)
+                    elif front > -0.35:
+                        line(img, (x0, y0), (x1, y1), (196, 210, 236, 190), 2)
+                    else:
+                        line(img, (x0, y0), (x1, y1), (140, 150, 185, 110), 1)
+        for (a0, r, hy) in sparks:
+            a = a0 + ph * 1.6
+            if math.sin(a) > 0:
+                x = cx + math.cos(a) * (12 + r * 40)
+                y = h - 8 - hy * 62 + math.sin(a) * 3
+                line(img, (x, y), (x - math.sin(a) * 4, y), C['iron_l'])
+                px(img, x, y, C['white'])
+        frames.append(img)
+    return frames
+
+
+def sun_ray_frames(w=28, h=176):
+    """Raio de sol que cai do céu sobre um inimigo (a base fica no fim da imagem)."""
+    frames = []
+    for i in range(9):
+        img = new(w, h)
+        cx = w / 2
+        if i < 3:
+            # o raio desce
+            y1 = h * (i + 1) / 3
+            rect(img, cx - 1, 0, cx + 1, y1, C['gold_l'])
+            px(img, cx, y1, C['white'])
+        else:
+            k = i - 3
+            half = [6, 9, 8, 6, 4, 2][k]
+            core = max(1, half - 3)
+            a = [255, 255, 230, 190, 140, 80][k]
+            rect(img, cx - half, 0, cx + half, h - 1, (232, 184, 78, a))
+            rect(img, cx - core, 0, cx + core, h - 1, (255, 240, 168, a))
+            rect(img, cx - max(0, core - 2), 0, cx + max(0, core - 2), h - 1, (255, 255, 255, a))
+            if k < 4:
+                # clarão no chão
+                ellipse(img, cx, h - 3, half + 5, 3, (255, 240, 168, a))
+                for j in range(6):
+                    ang = j * 1.05 + k
+                    px(img, cx + math.cos(ang) * (half + 4 + k * 2), h - 4 - abs(math.sin(ang)) * (4 + k * 3), C['gold_l'])
+        frames.append(img)
+    return frames
+
+
 def arc_frames(w, h, r_out, r_in, a0, a1, cols, n, cx=None, cy=None, sweep=True):
     """Arco de golpe desenhado como faixa crescente; cols = (claro, médio, escuro)."""
     frames = []
@@ -504,12 +722,15 @@ def flare_frames():
 
 
 def warn_frames():
+    """Aviso acima do inimigo antes do golpe: losango vermelho com "!" que pisca."""
     frames = []
-    for i in range(2):
-        img = new(8, 14)
-        col = C['red_l'] if i == 0 else C['gold']
-        rect(img, 3, 1, 5, 8, col)
-        rect(img, 3, 10, 5, 12, col)
+    for i in range(4):
+        img = new(14, 16)
+        k = [1.0, 0.8, 0.6, 0.8][i]
+        poly(img, [(7, 0), (13.5, 7.5), (7, 15), (0.5, 7.5)], (110, 16, 40, 255))
+        poly(img, [(7, 1.5), (12, 7.5), (7, 13.5), (2, 7.5)], mix(C['red'], C['red_l'], k))
+        rect(img, 6, 3.5, 8, 8.5, C['white'] if i % 2 == 0 else C['gold_l'])
+        rect(img, 6, 10, 8, 11.5, C['white'] if i % 2 == 0 else C['gold_l'])
         frames.append(outline(img))
     return frames
 
@@ -605,19 +826,27 @@ def icon_ability(kind):
         for k in range(3):
             line(img, (2, 6 + k * 4), (6, 6 + k * 4), C['gold'])
     elif kind == 'giratoria':
-        ellipse(img, 10, 10, 7, 4, C['iron_l'])
-        ellipse(img, 10, 10, 5, 2.5, hexc('#382c42'))
-        line(img, (3, 10), (17, 10), C['iron_l'], 2)
-        px(img, 17, 9, C['white'])
-        px(img, 3, 11, C['white'])
+        # Vendaval de Aço: funil de vento com a lâmina cortando no meio
+        for k, (y, rx) in enumerate([(4, 7.5), (8, 6.5), (12, 5), (16, 3.5)]):
+            for t in range(0, 360, 12):
+                a = math.radians(t + k * 50)
+                if math.sin(a) > -0.2:
+                    px(img, 10 + math.cos(a) * rx, y + math.sin(a) * 1.6, C['white'] if math.sin(a) > 0.6 else C['iron_l'])
+        line(img, (4, 13), (16, 7), C['iron_l'], 2)
+        line(img, (4, 13), (6, 12), C['gold'], 2)
+        px(img, 16, 7, C['white'])
     elif kind == 'furia':
-        ellipse(img, 10, 7, 4, 4, C['gold'])
-        ellipse(img, 10, 7, 2.5, 2.5, C['gold_l'])
-        for k in range(8):
-            a = k * 0.785
-            px(img, 10 + math.cos(a) * 6, 7 + math.sin(a) * 6, C['gold'])
-        line(img, (10, 9), (10, 18), C['iron_l'], 2)
-        rect(img, 4, 17, 16, 18, C['stone_m'])
+        # Queda do Sol: espada cravada no chão e raios de sol caindo
+        for x in (4, 10, 16):
+            line(img, (x, 1), (x, 8 if x != 10 else 5), C['gold_l'] if x == 10 else C['gold'])
+            px(img, x, 1, C['white'])
+        ellipse(img, 10, 9, 3, 3, C['gold'])
+        ellipse(img, 10, 9, 1.5, 1.5, C['white'])
+        line(img, (10, 9), (10, 17), C['iron_l'], 2)
+        line(img, (7, 11), (13, 11), C['gold'], 1)
+        rect(img, 3, 17, 17, 18, C['stone_m'])
+        px(img, 6, 16, C['gold_l'])
+        px(img, 14, 16, C['gold_l'])
     elif kind == 'onda':
         poly(img, [(2, 17), (6, 8), (10, 13), (14, 6), (18, 17)], C['gold'])
         poly(img, [(5, 17), (7, 12), (10, 15), (13, 11), (15, 17)], C['gold_l'])
@@ -730,10 +959,10 @@ def main():
     save_strip('effects', 'glow_warm', [glow(32, (255, 170, 80))], fps=1)
     save_strip('effects', 'glow_magic', [glow(24, (110, 200, 255))], fps=1)
     save_strip('effects', 'glow_corrupt', [glow(24, (230, 80, 160))], fps=1)
-    save_strip('effects', 'arrow', arrow_frame(), fps=1)
+    save_strip('effects', 'arrow', arrow_frame(), fps=8)
     save_strip('effects', 'root', root_frames(), fps=10, loop=False)
     save_strip('effects', 'thorn', thorn_frame(), fps=1)
-    save_strip('effects', 'dark_orb', dark_orb_frames(), fps=12)
+    save_strip('effects', 'dark_orb', dark_orb_frames(), fps=14)
     save_strip('effects', 'explosion_corrupt', explosion_frames(C['corrupt_l'], C['corrupt'], C['corrupt_d'], n=7, size=64), fps=16, loop=False)
     save_strip('effects', 'sun_burst', explosion_frames(C['white'], C['gold_l'], C['gold'], n=8, size=112), fps=16, loop=False)
     steel = (C['white'], C['iron_l'], hexc('#8a90a8'))
@@ -741,6 +970,25 @@ def main():
     save_strip('effects', 'slash_espadao_v', arc_frames(96, 80, 46, 30, -100, 80, steel, 5, cx=30, cy=40), fps=22, loop=False)
     save_strip('effects', 'slash_espadao_up', arc_frames(96, 80, 46, 30, 70, -100, steel, 5, cx=30, cy=40), fps=22, loop=False)
     save_strip('effects', 'slash_spin', arc_frames(112, 72, 46, 32, -180, 180, steel, 6, cx=56, cy=36), fps=24, loop=False)
+    save_strip('effects', 'vendaval', whirlwind_frames(), fps=20, loop=False)
+    # ataques dos inimigos (cores escuras: vermelho, roxo e preto)
+    save_strip('effects', 'enemy_streak', enemy_streak_frames(), fps=24, loop=False)
+    save_strip('effects', 'enemy_slash', arc_frames(80, 64, 34, 22, -110, 70, (hexc('#ff7aa0'), hexc('#a8204a'), hexc('#4a0e24')), 5, cx=26, cy=34), fps=22, loop=False)
+    save_strip('effects', 'shadow_slash', arc_frames(112, 88, 50, 34, -110, 70, (hexc('#ffc0ec'), hexc('#8a2a8a'), hexc('#24102e')), 6, cx=34, cy=46), fps=22, loop=False)
+    save_strip('effects', 'claw', claw_frames(), fps=22, loop=False)
+    save_strip('effects', 'claw_big', [im.resize((72, 72), Image.NEAREST) for im in claw_frames()], fps=20, loop=False)
+    save_strip('effects', 'dirt_burst', dirt_burst_frames(), fps=18, loop=False)
+    save_strip('effects', 'rock_burst', dirt_burst_frames(64, 52, ('#7a7480', '#a09aa6', '#4a4450')), fps=18, loop=False)
+    save_strip('effects', 'smoke_trail', smoke_trail_frames(), fps=16, loop=False)
+    save_strip('effects', 'shard_burst', shard_burst_frames(), fps=18, loop=False)
+    save_strip('effects', 'crystal_burst', shard_burst_frames(64, ('#ffffff', '#a8f0ff', '#4ab0e0', '#1a3a6a')), fps=18, loop=False)
+    save_strip('effects', 'shield_wave', wave_frames(48, 30, (hexc('#e0a0ff'), hexc('#8a3ab0'), hexc('#ffffff'))), fps=18, loop=False)
+    save_strip('effects', 'wave_enemy', wave_spiky_frames(48, 28, (hexc('#c0a0a0'), hexc('#6a3a42'), hexc('#4a2630'), hexc('#ff6a9a'))), fps=18, loop=False)
+    save_strip('effects', 'wave_shadow', wave_spiky_frames(52, 32, (hexc('#ffb0e0'), hexc('#5a1a5a'), hexc('#2a0a2e'), hexc('#ff6ab8'))), fps=18, loop=False)
+    save_strip('effects', 'glint', glint_frames(), fps=20, loop=False)
+    save_strip('effects', 'wave_root', wave_spiky_frames(52, 32, (hexc('#a08060'), hexc('#5a4430'), hexc('#3a2a1c'), hexc('#7aae4a'))), fps=18, loop=False)
+    save_strip('effects', 'wave_crystal', wave_spiky_frames(52, 32, (hexc('#ffffff'), hexc('#4ab0e0'), hexc('#1a5a8a'), hexc('#a8f0ff'))), fps=18, loop=False)
+    save_strip('effects', 'sun_ray', sun_ray_frames(), fps=18, loop=False)
     save_strip('effects', 'shockwave', wave_frames(48, 28, (C['gold_l'], C['gold'], C['white'])), fps=18, loop=False)
     save_strip('effects', 'shockwave_stone', wave_frames(48, 28, (C['stone_l'], C['stone_m'], C['iron_l'])), fps=18, loop=False)
     save_strip('effects', 'spark_hit', spark_frames(24, (C['white'], C['gold'])), fps=24, loop=False)

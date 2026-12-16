@@ -148,6 +148,10 @@ func _physics_process(delta: float) -> void:
 	_after_move()
 
 
+var _calm_t := 99.0  # tempo desde o último dano recebido
+var _regen_emit := 0.0
+
+
 func _timers(delta: float) -> void:
 	state_t += delta
 	invuln = maxf(0.0, invuln - delta)
@@ -158,6 +162,13 @@ func _timers(delta: float) -> void:
 	for w in cooldowns.keys():
 		for i in ABILITY_COUNT:
 			cooldowns[w][i] = maxf(0.0, cooldowns[w][i] - delta)
+	_calm_t += delta
+	if Game.armor_passive() == "ferro" and _calm_t > 4.0 and hp < max_hp and not dead:
+		hp = minf(max_hp, hp + 3.0 * delta)  # Fôlego do Viajante
+		_regen_emit -= delta
+		if _regen_emit <= 0.0 or hp >= max_hp:
+			_regen_emit = 0.25
+			hp_changed.emit()
 	if drop_t > 0.0:
 		drop_t -= delta
 		if drop_t <= 0.0:
@@ -563,10 +574,30 @@ func receive_hit(info: Dictionary) -> String:
 	if filtered != "":
 		return filtered
 	take_damage(float(info.dano), info.kb)
+	_thorns(info)
 	return "acerto"
 
 
+## Espinhos Negros: devolve metade do dano a quem acertou de perto.
+func _thorns(info: Dictionary) -> void:
+	if Game.armor_passive() != "negra" or info.get("projetil", false):
+		return
+	var src = info.get("origem", null)
+	if src == null or not is_instance_valid(src) or not src.has_method("receive_hit") or src.get("dead"):
+		return
+	if src.global_position.distance_to(global_position) > 90.0:
+		return
+	var back := Combat.make(self, maxf(8.0, float(info.dano) * 0.5), Vector2(90, -60), 0.15, "magia")
+	back.dir = 1 if src.global_position.x > global_position.x else -1
+	back.kb = Vector2(90 * back.dir, -60)
+	back.imparavel = true
+	src.receive_hit(back)
+	if level():
+		level().fx("effects/spark_hit", src.global_position + Vector2(0, -16), false, true)
+
+
 func take_damage(amount: float, kb: Vector2) -> void:
+	_calm_t = 0.0
 	amount *= 1.0 - Game.armor_defense()
 	if Game.has_relic("escama"):
 		amount *= 0.88

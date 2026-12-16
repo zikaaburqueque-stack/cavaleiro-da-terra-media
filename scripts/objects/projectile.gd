@@ -21,6 +21,8 @@ var _sprite: AnimatedSprite2D
 var _dead := false
 var _target: Node2D = null
 var _t := 0.0
+var _trail_t := 0.0
+var skin := ""  # visual próprio (ex.: ondas de cada chefe)
 
 
 func setup(k: String, t: String, vel: Vector2, inf: Dictionary) -> void:
@@ -68,6 +70,13 @@ func _ready() -> void:
 			size = Vector2(14, 14)
 			life = 4.0
 			gravity = 520.0
+	# ondas e projéteis dos inimigos têm visual próprio (escuro), diferente dos do herói
+	if team == "enemy" and kind == "wave_stone":
+		key = "effects/wave_enemy"
+	elif kind == "wave_boss":
+		key = "effects/wave_shadow"
+	if skin != "":
+		key = skin
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = Game.strip_frames(key)
 	_sprite.play("default")
@@ -89,8 +98,7 @@ func _ready() -> void:
 		_sprite.speed_scale = 0.6
 		if velocity.x < 0:
 			_sprite.flip_h = true
-		if kind == "wave_boss":
-			_sprite.modulate = Color(1, 0.6, 0.85)
+		pass
 	if team == "enemy":
 		add_to_group("enemy_projectiles")
 	_orient()
@@ -115,6 +123,14 @@ func _physics_process(delta: float) -> void:
 	global_position += velocity * delta
 	if kind == "arrow" or kind == "thorn":
 		_orient()
+	if team == "enemy" and (kind == "dark_orb" or kind == "arrow" or kind == "thorn"):
+		_trail_t -= delta
+		if _trail_t <= 0.0 and Game.level:
+			_trail_t = 0.05 if kind == "dark_orb" else 0.07
+			var tr = Game.level.fx("effects/smoke_trail", global_position, false, kind == "dark_orb")
+			if tr and kind != "dark_orb":
+				tr.modulate = Color(1, 0.7, 0.75, 0.6)
+				tr.scale = Vector2(0.6, 0.6)
 	if kind == "debris":
 		rotation += delta * 6.0
 	var lvl = Game.level

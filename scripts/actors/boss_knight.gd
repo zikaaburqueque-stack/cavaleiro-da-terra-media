@@ -56,10 +56,12 @@ func on_attack_start(a: String) -> void:
 		"combo":
 			_combo = 0
 			Sfx.play("espadao_swing")
+			attack_fx("effects/shadow_slash", Vector2(14, -40), true, true)
 		"dash":
 			_dash_dir = facing
 			Sfx.play("dodge")
 			Sfx.play("espadao_heavy", -4.0)
+			attack_fx("effects/enemy_streak", Vector2(30, -30), true, true)
 		"plunge":
 			_plunge_phase = 0
 			var p = player()
@@ -95,6 +97,7 @@ func update_attack(a: String, delta: float, f: int) -> void:
 					face_player()
 					play("slash2" if _combo % 2 == 1 else "slash", true)
 					Sfx.play("espadao_swing")
+					attack_fx("effects/shadow_slash", Vector2(14, -40), true, true)
 				else:
 					end_attack(0.8)
 		"dash":
@@ -157,7 +160,7 @@ func update_attack(a: String, delta: float, f: int) -> void:
 func set_kf_safe(k: int) -> void:
 	if sprite.animation == "plunge":
 		sprite.pause()
-		sprite.frame = mini(k, sprite.sprite_frames.get_frame_count("plunge") - 1)
+		sprite.frame = mini(k * anim_sub, sprite.sprite_frames.get_frame_count("plunge") - 1)
 
 
 func _rain() -> void:

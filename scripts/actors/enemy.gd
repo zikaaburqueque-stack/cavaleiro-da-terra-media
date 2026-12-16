@@ -19,6 +19,7 @@ var super_armor := false
 var metal := false
 var hurt_sfx := "enemy_hurt"
 var passive := false
+var is_boss := false
 var flying := false
 var burn_t := 0.0
 var burn_total := 0.0
@@ -42,6 +43,7 @@ func _ready() -> void:
 	warn.z_index = 6
 	add_child(warn)
 	hp = max_hp
+	is_boss = "phase" in self and "_poise" in self  # chefes (base e Sentinela)
 	_enemy_ready()
 	if enemy_name != "Sentinela do Portão":
 		warn.position = Vector2(0, -hurt_size.y - 14)
@@ -88,6 +90,24 @@ func telegraph() -> void:
 	warn.visible = true
 	flash(0.6, Color(1.0, 0.3, 0.4))
 	Sfx.play("telegraph", -8.0)
+	# brilho vermelho na arma: é a hora de esquivar
+	if level():
+		var g = level().fx("effects/glint", global_position + Vector2(facing * hurt_size.x * 0.6, -hurt_size.y * 0.7), false, true)
+		if g:
+			g.follow = self
+			g.follow_offset = Vector2(facing * hurt_size.x * 0.6, -hurt_size.y * 0.7)
+
+
+## Efeito do golpe do inimigo, virado para o lado em que ele olha.
+func attack_fx(key: String, off: Vector2, additive := true, follow_me := false) -> Node2D:
+	if level() == null:
+		return null
+	var o := Vector2(off.x * facing, off.y)
+	var f = level().fx(key, global_position + o, facing < 0, additive)
+	if f and follow_me:
+		f.follow = self
+		f.follow_offset = o
+	return f
 
 
 ## Existe chão logo à frente? Evita cair de beiradas durante a patrulha.

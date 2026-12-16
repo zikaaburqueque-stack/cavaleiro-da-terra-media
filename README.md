@@ -75,8 +75,8 @@ Todos podem ser trocados em **Configurações → Controles**. Controle/gamepad 
 | Golpe carregado (segure e solte) | K ou clique direito | Y |
 | Habilidade 1 — Impacto Sísmico | Q | RB |
 | Habilidade 2 — Corte Devastador | R | RT |
-| Habilidade 3 — Lâmina Giratória | C | LB |
-| Habilidade 4 — Fúria do Sol Partido | V | clique do analógico direito |
+| Habilidade 3 — Vendaval de Aço | C | LB |
+| Habilidade 4 — Queda do Sol | V | clique do analógico direito |
 | Interagir (estandarte, baú, portão, pedra) | E | ↑ no direcional |
 | Poção | F | LT |
 | Pausar | Esc ou P | Start |
@@ -89,13 +89,14 @@ Golpes básicos: combo pesado de 2 golpes; no ar, **mergulho** com impacto no po
 |---|---|---|---|
 | 1 | **Impacto Sísmico** | Q | Crava a lâmina no chão e solta ondas de pedra para os dois lados. |
 | 2 | **Corte Devastador** | R | Investida com um corte que não pode ser interrompido. |
-| 3 | **Lâmina Giratória** | C | Gira com o espadão e acerta várias vezes dos dois lados. |
-| 4 | **Fúria do Sol Partido** | V | Salta, mergulha com a lâmina e explode em luz, com ondas douradas para os dois lados. |
+| 3 | **Vendaval de Aço** | C | Gira três vezes cortando tudo em volta dentro de um redemoinho; puxa os inimigos e o último corte os arremessa. |
+| 4 | **Queda do Sol** | V | Crava a espada no chão: explosão de luz e raios de sol sobre cada inimigo na tela. |
 
 ## Loja do Mercador
 
 Descanse num estandarte (**E**) e abra a **Loja do Mercador**:
 - **Mantos/armaduras:** Andarilho (roxo e vermelho, inicial), Sol Nascente (azul e dourado, −10% de dano), Aço Negro (preto e verde, −18%), Real de Valdora (branco e azul, −28%). A loja mostra uma prévia de cada um.
+- **Passivas dos mantos:** Andarilho — *Fôlego do Viajante* (recupera vida fora de combate); Sol Nascente — *Luz do Amanhecer* (+20% de dano nas habilidades); Aço Negro — *Espinhos Negros* (devolve metade do dano a quem acerta de perto); Real — *Bênção Real* (+20 de vida e +1 poção).
 - **Poções:** Frasco Extra (até 6 poções) e Elixir Concentrado (poção cura 60).
 - **Melhorias:** Vigor (+20 de vida), Força (+10% de dano), Agilidade (esquiva recarrega mais rápido), Foco (habilidades recarregam mais rápido).
 

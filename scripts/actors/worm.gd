@@ -53,6 +53,7 @@ func think(delta: float) -> void:
 				Sfx.play("jumper_screech", -2.0)
 				if level():
 					level().fx("effects/dust", global_position + Vector2(0, -4))
+					level().fx("effects/dirt_burst", global_position + Vector2(0, -20), false, false)
 		"emerge":
 			if anim_done():
 				set_state("chase")
@@ -69,14 +70,17 @@ func think(delta: float) -> void:
 				set_state("attack")
 				hit_list = []
 				play("attack", true)
+				attack_fx("effects/claw", Vector2(22, -30), true)
 		"attack":
-			if sprite.frame >= 0 and sprite.frame <= 2:
+			if kf() >= 0 and kf() <= 2:
 				strike([18, -32, 30, 26], 13.0, Vector2(160, -140))
 			if anim_done():
 				_bites += 1
 				if _bites >= 2:
 					set_state("burrow")
 					play("burrow", true)
+					if level():
+						level().fx("effects/dirt_burst", global_position + Vector2(0, -20), false, false)
 				else:
 					set_state("chase")
 		"burrow":

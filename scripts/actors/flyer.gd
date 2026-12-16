@@ -6,6 +6,9 @@ var _dive_dir := Vector2.ZERO
 var _t := 0.0
 
 
+var _trail_t := 0.0
+
+
 func _enemy_ready() -> void:
 	enemy_name = "Corvo de Névoa"
 	max_hp = 28.0
@@ -65,6 +68,10 @@ func think(delta: float) -> void:
 				Sfx.play("dodge", -6.0)
 		"attack":
 			velocity = _dive_dir * 260.0
+			_trail_t -= delta
+			if _trail_t <= 0.0 and level():
+				_trail_t = 0.06
+				level().fx("effects/smoke_trail", global_position + Vector2(0, -6), false, false)
 			strike([4, -8, 20, 16], 10.0, Vector2(120, -100))
 			if state_t > 0.7 or is_on_floor() or is_on_wall():
 				_cooldown = 1.4

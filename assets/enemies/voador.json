@@ -5,35 +5,36 @@
   22,
   26
  ],
+ "sub": 3,
  "anims": {
   "fly": {
    "row": 0,
-   "frames": 6,
-   "fps": 12,
+   "frames": 18,
+   "fps": 36,
    "loop": true
   },
   "windup": {
    "row": 1,
-   "frames": 3,
-   "fps": 8,
+   "frames": 9,
+   "fps": 24,
    "loop": false
   },
   "dive": {
    "row": 2,
-   "frames": 2,
-   "fps": 10,
+   "frames": 6,
+   "fps": 30,
    "loop": true
   },
   "hurt": {
    "row": 3,
-   "frames": 2,
-   "fps": 10,
+   "frames": 6,
+   "fps": 30,
    "loop": false
   },
   "death": {
    "row": 4,
-   "frames": 5,
-   "fps": 10,
+   "frames": 15,
+   "fps": 30,
    "loop": false
   }
  }

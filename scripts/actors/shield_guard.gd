@@ -72,8 +72,10 @@ func think(delta: float) -> void:
 				hit_list = []
 				play("attack", true)
 				Sfx.play("adaga_stab", -2.0)
+				attack_fx("effects/enemy_streak", Vector2(34, -20), true, true)
+				attack_fx("effects/shield_wave", Vector2(18, -2), true)
 		"attack":
-			var f := sprite.frame
+			var f := kf()
 			velocity.x = facing * 90.0 if f <= 1 and ground_ahead(facing) else move_toward(velocity.x, 0, 600 * delta)
 			if f >= 1 and f <= 2:
 				strike([26, -18, 34, 10], 16.0, Vector2(200, -80))

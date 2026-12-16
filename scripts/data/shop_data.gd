@@ -2,10 +2,10 @@ extends RefCounted
 ## Itens da Loja do Mercador (nos estandartes). Moedas são ilimitadas, então os preços são só referência.
 
 const ARMORS := [
-	{"id": "ferro", "nome": "Manto do Andarilho", "desc": "Capuz roxo e cachecol vermelho. A roupa com que Aldren começou a jornada", "defesa": 0.0, "preco": 0, "sheet": ""},
-	{"id": "bronze", "nome": "Manto do Sol Nascente", "desc": "Capuz azul, cachecol dourado e placas de bronze", "defesa": 0.10, "preco": 120, "sheet": "_bronze"},
-	{"id": "negra", "nome": "Manto de Aço Negro", "desc": "Capuz negro, cachecol verde e placas escuras das Minas", "defesa": 0.18, "preco": 220, "sheet": "_negra"},
-	{"id": "real", "nome": "Manto Real de Valdora", "desc": "Capuz branco, cachecol azul e placas douradas da guarda do rei", "defesa": 0.28, "preco": 400, "sheet": "_real"},
+	{"id": "ferro", "nome": "Manto do Andarilho", "desc": "Capuz roxo e cachecol vermelho. A roupa com que Aldren começou a jornada", "defesa": 0.0, "preco": 0, "sheet": "", "passiva": "Fôlego do Viajante", "passiva_desc": "Fora de combate, recupera vida aos poucos (3 por segundo, depois de 4 s sem levar dano)."},
+	{"id": "bronze", "nome": "Manto do Sol Nascente", "desc": "Capuz azul, cachecol dourado e placas de bronze", "defesa": 0.10, "preco": 120, "sheet": "_bronze", "passiva": "Luz do Amanhecer", "passiva_desc": "As habilidades (Q, R, C e V) causam 20% a mais de dano."},
+	{"id": "negra", "nome": "Manto de Aço Negro", "desc": "Capuz negro, cachecol verde e placas escuras das Minas", "defesa": 0.18, "preco": 220, "sheet": "_negra", "passiva": "Espinhos Negros", "passiva_desc": "Quem te acerta de perto leva de volta metade do dano (mínimo 8)."},
+	{"id": "real", "nome": "Manto Real de Valdora", "desc": "Capuz branco, cachecol azul e placas douradas da guarda do rei", "defesa": 0.28, "preco": 400, "sheet": "_real", "passiva": "Bênção Real", "passiva_desc": "+20 de vida máxima e +1 poção no cinto."},
 ]
 
 const POTIONS := [

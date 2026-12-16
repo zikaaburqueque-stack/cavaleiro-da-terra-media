@@ -140,14 +140,14 @@ def attacks(w, B):
                      wb=1 if a < 0 else 0)
         A['ab3'] = seq(U(back, af=(-60, 20), ab=(-55, 20), wpn=-75), spin(-90, 4, 30), spin(90, 12, 32), spin(115, 10, 32),
                        spin(-95, -4, 30), spin(-115, -6, 30), spin(90, 12, 32), spin(115, 10, 32), spin(-95, -4, 30), B)
-        # Fúria do Sol Partido: agachar, saltar com a espada erguida, mergulhar e cravar no chão
-        crouch = U(B, hip=(31, 47), lf=(55, 100), lb=(-10, 85), lean=16, af=(20, 40), ab=(25, 40), wpn=40, cape=30)
-        rise = U(B, af=(178, 0), ab=(178, 0), wpn=184, lf=(40, 80), lb=(0, 60), cape=110, lean=-4, glow=0.6)
-        apex = U(rise, af=(185, -10), ab=(185, -10), wpn=195, lf=(60, 110), lb=(20, 90), cape=130, glow=1.0)
-        dive = U(B, af=(25, 0), ab=(28, 0), wpn=2, lf=(25, 40), lb=(-15, 30), cape=165, lean=8, glow=1.0)
-        impact = U(B, af=(55, 0), ab=(60, 0), wpn=30, hip=(33, 48), lf=(70, 120), lb=(-30, 110), lean=28, cape=30, glow=1.0)
-        A['ab4'] = seq(crouch, U(crouch, hip=(31, 48)), rise, apex, U(apex, glow=0.8), dive, U(dive, cape=170), impact,
-                       U(impact, glow=0.6), U(impact, glow=0.3, hip=(32, 47)), U(B, hip=(31, 45), lean=12), B)
+        # Queda do Sol: no chão, ergue a espada para o céu e a crava no chão
+        ready = U(B, hip=(31, 44), lean=6, af=(60, 40), ab=(65, 40), wpn=80, lf=(25, 20), lb=(-15, 15), cape=20)
+        raise_ = U(B, af=(176, 0), ab=(178, 0), wpn=182, hip=(31, 41.5), lean=-5, lf=(10, 5), lb=(-10, 5), cape=45, glow=0.6)
+        high = U(raise_, af=(180, -4), ab=(181, -4), wpn=186, hip=(31, 41), cape=55, glow=1.0, head=-0.6)
+        plant = U(B, af=(28, 0), ab=(32, 0), wpn=2, hip=(32, 48), lf=(70, 115), lb=(-25, 105), lean=24, cape=35, glow=1.0)
+        A['ab4'] = seq(ready, U(raise_, glow=0.3), raise_, high, U(high, hip=(31, 40.5), glow=1.0), (U(high, cape=60), 1),
+                       U(plant, hip=(32, 45), lean=14, af=(60, 0), ab=(64, 0), wpn=40), plant, (U(plant, hip=(32, 48.5)), 2),
+                       U(plant, glow=0.6), U(plant, glow=0.3, hip=(32, 47)), U(B, hip=(31, 45), lean=10), B)
     elif w == 'orbe':
         cast = U(B, af=(85, 5), ab=(-30, 30), lean=8, glow=1.0, cape=25)
         A['atk1'] = seq(U(B, af=(40, 70), glow=0.6), cast, U(cast, af=(88, 0), glow=0.8, hip=(30.5, 42)), U(cast, af=(70, 15), glow=0.4), B)
@@ -333,12 +333,16 @@ def knight_sheets():
 
 
 # ------------------------------------------------------------- inimigos
-SOLDIER = dict(armor_l='#8f8478', armor_m='#62594f', armor_d='#3f3933', leather='#5a3d2a', leather_d='#38251a',
-               cape_m='#3e2b48', cape_d='#291c31', cape_l='#5e4270', gold='#8a6a3a', gold_d='#5e4626', visor='#120e16',
-               plume='#d6c4a0', plume_d='#9a8a6a', cloth='#3f4a2c', steel_l='#c8c0b0', steel_m='#8a8276', rust_l='#b8865c',
-               rust_m='#7a4e34', skin='#6b5a6e', shield_m='#4a4540', shield_f='#3e2b48', magic_l='#ff9fb0', magic_d='#c0304a')
-ARCHER = dict(SOLDIER, cloth='#4a3a2e', armor_l='#7d6e5c', armor_m='#5a4d40', armor_d='#3a3029', leather='#6e4a2e',
-              plume='#d8ccb0')
+from anim import render_poses, render_fn, hold, polish, SUB as ASUB
+CORRUPT_AURA = (190, 50, 140)          # brilho rosado da corrupção em volta dos inimigos
+ENEMY_SMEAR = ((150, 30, 60, 150), (230, 70, 110, 230))   # rastro de golpe vermelho-escuro
+BOSS_SMEAR = ((90, 30, 110, 160), (200, 90, 220, 230))    # rastro roxo dos chefes
+SOLDIER = dict(armor_l='#7e849c', armor_m='#4c5268', armor_d='#2c3044', leather='#4e3628', leather_d='#2e1e16',
+               cape_m='#7a1e3a', cape_d='#4a1024', cape_l='#a83a5a', gold='#9a7a44', gold_d='#5e4626', visor='#120e16',
+               plume='#d6c4a0', plume_d='#9a8a6a', cloth='#5a1a30', steel_l='#e2e6f0', steel_m='#9298ac', rust_l='#c4cad8',
+               rust_m='#7e8498', skin='#6b5a6e', shield_m='#4a4540', shield_f='#3e2b48', magic_l='#ff9fd0', magic_d='#c0307a')
+ARCHER = dict(SOLDIER, cloth='#2e4a3a', armor_l='#8a7458', armor_m='#5e4c38', armor_d='#3a2e22', leather='#6e4a2e',
+              plume='#d8ccb0', cape_m='#2e4a36', cape_d='#1a2e22', cape_l='#4a6e52')
 
 
 def enemy_sheets():
@@ -364,19 +368,20 @@ def enemy_sheets():
                   U(B, lean=15, hip=(30, 48), lf=(80, 140), lb=(-20, 120), af=(20, 0), cape=10)]
     rows, meta = [], {}
     fps = dict(idle=6, walk=9, windup=10, attack=16, hurt=10, death=10)
+    H.smear_col = ENEMY_SMEAR
+    H.smear_r = (4, 18)
+    post = lambda im: polish(im, aura=CORRUPT_AURA)
     for name, poses in A.items():
-        rows.append([H.render(p) for p in poses])
-        meta[name] = dict(row=len(rows) - 1, frames=len(poses), fps=fps[name], loop=name in ('idle', 'walk', 'windup'))
-    lie = shift(rotate(H.render(U(B, lean=0, lf=(0, 0), lb=(5, 0), af=(10, 0), cape=0)), -90, 31, 52), 0, 4)
-    rows[meta['death']['row']] += [lie, recolor_alpha(lie, 0.75), recolor_alpha(lie, 0.5), recolor_alpha(lie, 0.25)]
-    meta['death']['frames'] = 7
-    meta['windup']['loop'] = False
+        rows.append(render_poses(H, poses, name in ('idle', 'walk'), post))
+        meta[name] = dict(row=len(rows) - 1, frames=len(rows[-1]), fps=fps[name] * ASUB, loop=name in ('idle', 'walk'))
+    lie = post(shift(rotate(H.render(U(B, lean=0, lf=(0, 0), lb=(5, 0), af=(10, 0), cape=0)), -90, 31, 52), 0, 4))
+    rows[meta['death']['row']] += hold([lie, recolor_alpha(lie, 0.75), recolor_alpha(lie, 0.5), recolor_alpha(lie, 0.25)])
+    meta['death']['frames'] = len(rows[meta['death']['row']])
     sheet(rows, 64, 64).save(os.path.join(out_dir, 'soldado.png'))
-    json.dump(dict(frame_w=64, frame_h=64, origin=[31, 57], anims=meta), open(os.path.join(out_dir, 'soldado.json'), 'w'), indent=1)
+    json.dump(dict(frame_w=64, frame_h=64, origin=[31, 57], sub=ASUB, anims=meta), open(os.path.join(out_dir, 'soldado.json'), 'w'), indent=1)
 
     # ---- arqueiro
     H = Humanoid(ARCHER, weapon='bow', helmet='none', hood=True, cape=True, plume=False, eyes='#ffb04a')
-    H.pal['cape_m'], H.pal['cape_d'], H.pal['cape_l'] = hexc('#4a3a2e'), hexc('#2e241c'), hexc('#6a5440')
     B = P(af=(40, 30), ab=(-10, 30), wpn=100, lean=6, cape=15)
     A = {}
     A['idle'] = [U(B, hip=(31, 42 + 0.5 * math.sin(i / 4 * 6.28)), cape=14 + 3 * math.sin(i / 4 * 6.28)) for i in range(4)]
@@ -392,14 +397,15 @@ def enemy_sheets():
                   U(B, lean=15, hip=(30, 48), lf=(80, 140), lb=(-20, 120), af=(20, 0), cape=10)]
     rows, meta = [], {}
     fps = dict(idle=6, walk=9, draw=8, shoot=12, hurt=10, death=10)
+    post = lambda im: polish(im, aura=CORRUPT_AURA)
     for name, poses in A.items():
-        rows.append([H.render(p) for p in poses])
-        meta[name] = dict(row=len(rows) - 1, frames=len(poses), fps=fps[name], loop=name in ('idle', 'walk'))
-    lie = shift(rotate(H.render(U(B, lean=0, lf=(0, 0), lb=(5, 0), af=(10, 0), cape=0)), -90, 31, 52), 0, 4)
-    rows[meta['death']['row']] += [lie, recolor_alpha(lie, 0.75), recolor_alpha(lie, 0.5), recolor_alpha(lie, 0.25)]
-    meta['death']['frames'] = 7
+        rows.append(render_poses(H, poses, name in ('idle', 'walk'), post))
+        meta[name] = dict(row=len(rows) - 1, frames=len(rows[-1]), fps=fps[name] * ASUB, loop=name in ('idle', 'walk'))
+    lie = post(shift(rotate(H.render(U(B, lean=0, lf=(0, 0), lb=(5, 0), af=(10, 0), cape=0)), -90, 31, 52), 0, 4))
+    rows[meta['death']['row']] += hold([lie, recolor_alpha(lie, 0.75), recolor_alpha(lie, 0.5), recolor_alpha(lie, 0.25)])
+    meta['death']['frames'] = len(rows[meta['death']['row']])
     sheet(rows, 64, 64).save(os.path.join(out_dir, 'arqueiro.png'))
-    json.dump(dict(frame_w=64, frame_h=64, origin=[31, 57], anims=meta), open(os.path.join(out_dir, 'arqueiro.json'), 'w'), indent=1)
+    json.dump(dict(frame_w=64, frame_h=64, origin=[31, 57], sub=ASUB, anims=meta), open(os.path.join(out_dir, 'arqueiro.json'), 'w'), indent=1)
 
     # ---- saltador cinzento (criatura quadrúpede)
     jumper_sheet(out_dir)
@@ -448,22 +454,24 @@ def draw_jumper(t_body=0.0, crouch=0.0, legs=0.0, mouth=0.0, stretch=0.0, hurt=F
 
 
 def jumper_sheet(out_dir):
-    A = {}
-    A['idle'] = [draw_jumper(t_body=math.sin(i / 4 * 6.28) * 0.5, crouch=0.2 + 0.15 * math.sin(i / 4 * 6.28)) for i in range(4)]
-    A['hop'] = [draw_jumper(legs=i * 1.57, crouch=[0.6, 0.0, -0.2, 0.3][i], stretch=[0, 0.4, 0.5, 0][i]) for i in range(4)]
-    A['crouch'] = [draw_jumper(crouch=0.5 + i * 0.25, mouth=i * 0.4, t_body=1) for i in range(3)]
-    A['leap'] = [draw_jumper(stretch=1.0, mouth=1.0, t_body=-1), draw_jumper(stretch=0.9, mouth=1.0, legs=1), draw_jumper(stretch=0.5, mouth=0.6, legs=2)]
-    A['hurt'] = [draw_jumper(crouch=0.4, mouth=0.8, hurt=True), draw_jumper(crouch=0.6, mouth=0.8)]
+    K = {}
+    K['idle'] = [dict(t_body=math.sin(i / 4 * 6.28) * 0.5, crouch=0.2 + 0.15 * math.sin(i / 4 * 6.28)) for i in range(4)]
+    K['hop'] = [dict(legs=i * 1.57, crouch=[0.6, 0.0, -0.2, 0.3][i], stretch=[0, 0.4, 0.5, 0][i]) for i in range(4)]
+    K['crouch'] = [dict(crouch=0.5 + i * 0.25, mouth=i * 0.4, t_body=1) for i in range(3)]
+    K['leap'] = [dict(stretch=1.0, mouth=1.0, t_body=-1), dict(stretch=0.9, mouth=1.0, legs=1), dict(stretch=0.5, mouth=0.6, legs=2)]
+    K['hurt'] = [dict(crouch=0.4, mouth=0.8, hurt=True), dict(crouch=0.6, mouth=0.8)]
+    post = lambda im: polish(im, aura=CORRUPT_AURA, aura_a=50)
+    A = {k: render_fn(draw_jumper, v, k in ('idle', 'hop'), post) for k, v in K.items()}
     base = draw_jumper(crouch=0.8)
-    A['death'] = [draw_jumper(crouch=0.6, mouth=1.0), shift(rotate(base, 180, 19, 20), 0, 4), recolor_alpha(shift(rotate(base, 180, 19, 20), 0, 4), 0.6),
-                  recolor_alpha(shift(rotate(base, 180, 19, 20), 0, 4), 0.3)]
+    dead = post(shift(rotate(base, 180, 19, 20), 0, 4))
+    A['death'] = hold([post(draw_jumper(crouch=0.6, mouth=1.0)), dead, recolor_alpha(dead, 0.6), recolor_alpha(dead, 0.3)])
     fps = dict(idle=6, hop=10, crouch=8, leap=10, hurt=10, death=9)
     rows, meta = [], {}
     for name, fr in A.items():
         rows.append(fr)
-        meta[name] = dict(row=len(rows) - 1, frames=len(fr), fps=fps[name], loop=name in ('idle', 'hop'))
+        meta[name] = dict(row=len(rows) - 1, frames=len(fr), fps=fps[name] * ASUB, loop=name in ('idle', 'hop'))
     sheet(rows, 40, 32).save(os.path.join(out_dir, 'saltador.png'))
-    json.dump(dict(frame_w=40, frame_h=32, origin=[19, 29], anims=meta), open(os.path.join(out_dir, 'saltador.json'), 'w'), indent=1)
+    json.dump(dict(frame_w=40, frame_h=32, origin=[19, 29], sub=ASUB, anims=meta), open(os.path.join(out_dir, 'saltador.json'), 'w'), indent=1)
 
 
 # ------------------------------------------------------------- chefe
@@ -509,15 +517,17 @@ def boss_sheet():
     fps = dict(idle=6, walk=7, sweep_wind=7, sweep=14, slam_wind=7, slam=14, charge_wind=8, charge=12, stagger=8, roar=9, summon=9, death=7)
     loops = ('idle', 'walk', 'charge')
     rows, meta = [], {}
+    H.smear_col = BOSS_SMEAR
+    H.smear_r = (8, 36)
+    post = lambda im: polish(im, aura=(150, 60, 140), aura_a=55)
     for name, poses in A.items():
-        rows.append([H.render(p) for p in poses])
-        meta[name] = dict(row=len(rows) - 1, frames=len(poses), fps=fps[name], loop=name in loops)
+        rows.append(render_poses(H, poses, name in loops, post))
+        meta[name] = dict(row=len(rows) - 1, frames=len(rows[-1]), fps=fps[name] * ASUB, loop=name in loops)
     kneel = rows[meta['death']['row']][-1]
-    for k in range(1, 6):
-        rows[meta['death']['row']].append(recolor_alpha(kneel, 1.0 - k * 0.17))
+    rows[meta['death']['row']] += hold([recolor_alpha(kneel, 1.0 - k * 0.17) for k in range(1, 6)])
     meta['death']['frames'] = len(rows[meta['death']['row']])
     sheet(rows, 176, 144).save(os.path.join(out_dir, 'sentinela.png'))
-    json.dump(dict(frame_w=176, frame_h=144, origin=[84, 136], anims=meta), open(os.path.join(out_dir, 'sentinela.json'), 'w'), indent=1)
+    json.dump(dict(frame_w=176, frame_h=144, origin=[84, 136], sub=ASUB, anims=meta), open(os.path.join(out_dir, 'sentinela.json'), 'w'), indent=1)
     print('boss ok')
 
 

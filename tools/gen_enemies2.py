@@ -9,20 +9,22 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from humanoid import *
-from gen_characters import seq, U, rotate, shift, SOLDIER
+from gen_characters import seq, U, rotate, shift, SOLDIER, CORRUPT_AURA, ENEMY_SMEAR, BOSS_SMEAR
+from anim import render_poses, render_fn, hold, polish, SUB
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 
 
 def save(folder, name, A, fw, fh, origin, fps, loops):
+    """A: animações já com quadros intermediários (SUB quadros por quadro-chave)."""
     rows, meta = [], {}
     for k, fr in A.items():
         rows.append(fr)
-        meta[k] = dict(row=len(rows) - 1, frames=len(fr), fps=fps.get(k, 10), loop=k in loops)
+        meta[k] = dict(row=len(rows) - 1, frames=len(fr), fps=fps.get(k, 10) * SUB, loop=k in loops)
     d = os.path.join(ROOT, 'assets', folder)
     os.makedirs(d, exist_ok=True)
     sheet(rows, fw, fh).save(os.path.join(d, name + '.png'))
-    json.dump(dict(frame_w=fw, frame_h=fh, origin=origin, anims=meta), open(os.path.join(d, name + '.json'), 'w'), indent=1)
+    json.dump(dict(frame_w=fw, frame_h=fh, origin=origin, sub=SUB, anims=meta), open(os.path.join(d, name + '.json'), 'w'), indent=1)
     print(name, len(meta))
 
 
@@ -30,7 +32,7 @@ def fade_out(img, n=4):
     return [recolor_alpha(img, 1.0 - (k + 1) / (n + 1)) for k in range(n)]
 
 
-def humanoid_set(H, B, extra, death_lie=True, hipx=None):
+def humanoid_set(H, B, extra, death_lie=True, hipx=None, loops=('idle', 'walk'), post=None):
     """Conjunto básico (idle/walk/hurt/death) + animações extras."""
     hx, hy = B['hip']
     A = {}
@@ -42,24 +44,26 @@ def humanoid_set(H, B, extra, death_lie=True, hipx=None):
     A['hurt'] = [U(B, lean=-16, hip=(hx - 2, hy), cape=40), U(B, lean=-6, hip=(hx - 1, hy))]
     A['death'] = [U(B, lean=-18, hip=(hx - 2, hy), cape=50), U(B, lean=0, hip=(hx - 2, hy + 4), lf=(50, 90), lb=(-30, 40)),
                   U(B, lean=18, hip=(hx - 1, hy + 9), lf=(80, 140), lb=(-20, 120), af=(20, 0))]
-    out = {k: [H.render(p) for p in v] for k, v in A.items()}
+    out = {k: render_poses(H, v, k in loops, post) for k, v in A.items()}
     last = out['death'][-1]
-    out['death'] += fade_out(last, 4)
+    out['death'] += hold(fade_out(last, 4))
     return out
 
 
 # ------------------------------------------------------------------ Bruto de Pedra
 def bruto():
-    pal = dict(SOLDIER, armor_l='#8a8478', armor_m='#5e5850', armor_d='#3c3832', cloth='#4a3424', cape_m='#3a2a22', cape_d='#241a14',
-               cape_l='#5a4232', skin='#7a6a5a', leather='#4a3020', leather_d='#2c1c12', steel_l='#9a9488', steel_m='#6a645a',
-               rust_l='#8a7a6a', rust_m='#5a4a3a')
+    pal = dict(SOLDIER, armor_l='#94866c', armor_m='#62543c', armor_d='#3a3024', cloth='#7a2a20', cape_m='#3a2a22', cape_d='#241a14',
+               cape_l='#5a4232', skin='#8a6a5a', leather='#5a3424', leather_d='#2e1a12', steel_l='#b8b4c4', steel_m='#76728a',
+               rust_l='#a08a72', rust_m='#64503c')
     H = Humanoid(pal, s=1.45, fw=96, fh=88, helmet='open', weapon='club', cape=False, plume=False, eyes='#ffae3a', bulk=1.45)
     B = P(hip=(46, 58), af=(30, 40), ab=(-10, 30), wpn=120, lean=14, cape=10, lf=(14, 10), lb=(-12, 10))
     wind = U(B, af=(170, 10), ab=(150, 20), wpn=200, lean=-6, hip=(44, 58))
     slam = U(B, af=(70, 0), ab=(80, 0), wpn=50, lean=30, hip=(50, 62), lf=(50, 60), lb=(-30, 30))
     extra = {'windup': [U(B, af=(100, 20), wpn=150), wind, U(wind, hip=(43.5, 58)), U(wind, hip=(44, 57.5))],
              'attack': [U(slam, af=(130, 0), ab=(130, 0), wpn=120), slam, U(slam, wpn=40), U(slam, wpn=40), U(B, lean=18)]}
-    A = humanoid_set(H, B, extra)
+    H.smear_col = ENEMY_SMEAR
+    H.smear_r = (5, 21)
+    A = humanoid_set(H, B, extra, post=lambda im: polish(im, aura=CORRUPT_AURA, aura_a=55))
     save('enemies', 'bruto', A, 96, 88, [46, 80], dict(idle=5, walk=7, windup=7, attack=12, hurt=10, death=9), ('idle', 'walk'))
 
 
@@ -75,7 +79,8 @@ def guardiao():
     extra = {'windup': [U(B, wpn=90), wind, U(wind, hip=(28.5, 42)), wind],
              'attack': [U(thrust, ab=(40, 30)), thrust, U(thrust, hip=(36, 43)), U(B, lean=10)],
              'block': [U(B, af=(80, -40), shield=1.5, lean=10, hip=(30, 43))]}
-    A = humanoid_set(H, B, extra)
+    H.smear_col = ENEMY_SMEAR
+    A = humanoid_set(H, B, extra, post=lambda im: polish(im, aura=CORRUPT_AURA, aura_a=55))
     save('enemies', 'guardiao', A, 64, 64, [31, 57], dict(idle=5, walk=7, windup=8, attack=14, block=4, hurt=10, death=9), ('idle', 'walk'))
 
 
@@ -111,12 +116,14 @@ def draw_crow(flap=0.0, dive=0.0, hurt=False, beak=0.0):
 
 
 def voador():
-    A = {'fly': [draw_crow(flap=i / 6 * 6.28) for i in range(6)],
-         'windup': [draw_crow(flap=0.4, beak=1), draw_crow(flap=0.0, beak=2), draw_crow(flap=-0.4, beak=2)],
-         'dive': [draw_crow(flap=1.4, dive=1.0, beak=2), draw_crow(flap=1.6, dive=1.0, beak=2)],
-         'hurt': [draw_crow(flap=2.0, hurt=True), draw_crow(flap=2.2)]}
-    d = draw_crow(flap=2.5, dive=0.6)
-    A['death'] = [d, shift(rotate(d, 90, 22, 18), 0, 4)] + fade_out(shift(rotate(d, 180, 22, 18), 0, 8), 3)
+    K = {'fly': [dict(flap=i / 6 * 6.28) for i in range(6)],
+         'windup': [dict(flap=0.4, beak=1), dict(flap=0.0, beak=2), dict(flap=-0.4, beak=2)],
+         'dive': [dict(flap=1.4, dive=1.0, beak=2), dict(flap=1.6, dive=1.0, beak=2)],
+         'hurt': [dict(flap=2.0, hurt=True), dict(flap=2.2)]}
+    post = lambda im: polish(im, aura=CORRUPT_AURA, aura_a=60)
+    A = {k: render_fn(draw_crow, v, k in ('fly', 'dive'), post) for k, v in K.items()}
+    d = post(draw_crow(flap=2.5, dive=0.6))
+    A['death'] = hold([d, shift(rotate(d, 90, 22, 18), 0, 4)] + fade_out(shift(rotate(d, 180, 22, 18), 0, 8), 3))
     save('enemies', 'voador', A, 44, 36, [22, 26], dict(fly=12, windup=8, dive=10, hurt=10, death=10), ('fly', 'dive'))
 
 
@@ -154,14 +161,16 @@ def draw_worm(height=1.0, sway=0.0, mouth=0.0, hurt=False, mound=True):
 
 
 def verme():
-    A = {'hidden': [draw_worm(height=0.0), draw_worm(height=0.12)],
-         'emerge': [draw_worm(height=h) for h in (0.2, 0.45, 0.7, 0.9, 1.0)],
-         'idle': [draw_worm(sway=i / 4 * 6.28 * 0.25) for i in range(4)],
-         'windup': [draw_worm(sway=-0.5, mouth=0.5), draw_worm(sway=-0.8, mouth=1.0), draw_worm(sway=-0.9, mouth=1.2)],
-         'attack': [draw_worm(sway=0.8, mouth=1.2), draw_worm(sway=1.2, mouth=1.4), draw_worm(sway=0.6, mouth=0.6), draw_worm(sway=0.0)],
-         'burrow': [draw_worm(height=h) for h in (0.8, 0.5, 0.25, 0.05)],
-         'hurt': [draw_worm(mouth=1.0, hurt=True), draw_worm(mouth=0.5)]}
-    A['death'] = [draw_worm(sway=1.5, mouth=1.4), draw_worm(height=0.6, sway=2.0)] + fade_out(draw_worm(height=0.3, sway=2.5), 3)
+    K = {'hidden': [dict(height=0.0), dict(height=0.12)],
+         'emerge': [dict(height=h) for h in (0.2, 0.45, 0.7, 0.9, 1.0)],
+         'idle': [dict(sway=math.sin(i / 4 * 6.28) * 0.35) for i in range(4)],
+         'windup': [dict(sway=-0.5, mouth=0.5), dict(sway=-0.8, mouth=1.0), dict(sway=-0.9, mouth=1.2)],
+         'attack': [dict(sway=0.8, mouth=1.2), dict(sway=1.2, mouth=1.4), dict(sway=0.6, mouth=0.6), dict(sway=0.0)],
+         'burrow': [dict(height=h) for h in (0.8, 0.5, 0.25, 0.05)],
+         'hurt': [dict(mouth=1.0, hurt=True), dict(mouth=0.5)]}
+    post = lambda im: polish(im, aura=CORRUPT_AURA, aura_a=50)
+    A = {k: render_fn(draw_worm, v, k in ('idle', 'hidden'), post) for k, v in K.items()}
+    A['death'] = hold([post(draw_worm(sway=1.5, mouth=1.4)), post(draw_worm(height=0.6, sway=2.0))] + fade_out(post(draw_worm(height=0.3, sway=2.5)), 3))
     save('enemies', 'verme', A, 48, 52, [24, 50], dict(hidden=3, emerge=12, idle=6, windup=9, attack=12, burrow=10, hurt=10, death=9),
          ('idle', 'hidden'))
 
@@ -196,13 +205,30 @@ def draw_beast(step=0.0, rear=0.0, mouth=0.0, crouch=0.0, glow=0.0, hurt=False):
         r = 1 + 0.08 * math.sin(a * 5)
         pts.append((cx + math.cos(a) * 52 * r, body_y + math.sin(a) * 28 * r + math.cos(a) * tilt * 0.6))
     poly(img, pts, bark)
-    for k in range(9):  # sulcos da casca
+    for k in range(9):  # sulcos da casca, com veios claros ao lado
         x = cx - 44 + k * 11
         line(img, (x, body_y - 18), (x + 4, body_y + 18), bark_d)
+        line(img, (x + 2, body_y - 16), (x + 5, body_y + 6), bark_l)
+    # barriga mais escura e rachaduras com seiva brilhante (a corrupção por dentro da Fera)
+    ellipse(img, cx + 4, body_y + 16, 40, 9, bark_d)
+    sap = mix(hexc('#e8902a'), hexc('#ffe08a'), glow)
+    for k, (x0, y0, x1, y1) in enumerate([(-30, -6, -22, 10), (-8, -10, -2, 6), (14, -4, 22, 12), (32, -8, 38, 4)]):
+        mid = (cx + (x0 + x1) / 2 + 3, body_y + (y0 + y1) / 2)
+        line(img, (cx + x0, body_y + y0), mid, sap, 1)
+        line(img, mid, (cx + x1, body_y + y1), sap, 1)
+        if glow > 0.3:
+            px(img, mid[0], mid[1], hexc('#ffffff'))
     # musgo nas costas
     for k in range(10):
-        ellipse(img, cx - 40 + k * 9, body_y - 22 - math.sin(k) * 3 + (k / 9) * tilt * 0.5, 7, 5, moss)
-        ellipse(img, cx - 41 + k * 9, body_y - 24 - math.sin(k) * 3 + (k / 9) * tilt * 0.5, 3, 2, moss_l)
+        my = body_y - 22 - math.sin(k) * 3 + (k / 9) * tilt * 0.5
+        ellipse(img, cx - 40 + k * 9, my, 7, 5, moss)
+        ellipse(img, cx - 41 + k * 9, my - 2, 3, 2, moss_l)
+        # musgo pendurado e florzinhas
+        if k % 2 == 0:
+            line(img, (cx - 40 + k * 9, my + 3), (cx - 41 + k * 9, my + 9 + (k % 3)), moss, 2)
+        if k % 3 == 1:
+            px(img, cx - 39 + k * 9, my - 4, hexc('#f0d0e8'))
+            px(img, cx - 38 + k * 9, my - 4, hexc('#ffb0d8'))
     # chifres de galhos
     hx, hy = cx + 54, body_y - 6 + tilt * 0.9
     for side in (-1, 1):
@@ -231,21 +257,27 @@ def draw_beast(step=0.0, rear=0.0, mouth=0.0, crouch=0.0, glow=0.0, hurt=False):
 
 
 def fera():
-    A = {}
-    A['idle'] = [draw_beast(step=0, crouch=0.15 * math.sin(i / 6 * 6.28)) for i in range(6)]
-    A['walk'] = [draw_beast(step=i / 6 * 6.28) for i in range(6)]
-    A['roar'] = [draw_beast(rear=0.3, mouth=0.5), draw_beast(rear=0.6, mouth=1.0, glow=0.5), draw_beast(rear=0.7, mouth=1.2, glow=1.0),
-                 draw_beast(rear=0.7, mouth=1.2, glow=1.0), draw_beast(rear=0.5, mouth=1.0, glow=0.8), draw_beast(rear=0.1, mouth=0.3)]
-    A['charge_wind'] = [draw_beast(crouch=0.5, glow=0.3), draw_beast(crouch=0.8, glow=0.6, mouth=0.4), draw_beast(crouch=0.9, glow=0.8, mouth=0.6)]
-    A['charge'] = [draw_beast(step=i / 4 * 6.28, crouch=0.3, mouth=0.8) for i in range(4)]
-    A['slam_wind'] = [draw_beast(rear=0.3), draw_beast(rear=0.7, mouth=0.4), draw_beast(rear=1.0, mouth=0.6, glow=0.6), draw_beast(rear=1.0, mouth=0.8, glow=0.8)]
-    A['slam'] = [draw_beast(rear=0.2, crouch=0.6, mouth=1.0), draw_beast(crouch=0.9, mouth=0.8), draw_beast(crouch=0.7, mouth=0.4), draw_beast(crouch=0.3)]
-    A['spit'] = [draw_beast(mouth=0.4, crouch=0.2), draw_beast(mouth=1.3, crouch=0.4, glow=0.5), draw_beast(mouth=1.0, crouch=0.3), draw_beast(mouth=0.2)]
-    A['stagger'] = [draw_beast(crouch=1.0, hurt=True), draw_beast(crouch=1.0, mouth=0.6), draw_beast(crouch=0.9, mouth=0.4)]
-    last = draw_beast(crouch=1.0, mouth=0.2)
-    A['death'] = [draw_beast(rear=0.4, mouth=1.4, glow=1.0), draw_beast(crouch=0.8, mouth=1.0), last] + fade_out(last, 5)
+    K = {}
+    K['idle'] = [dict(step=0, crouch=0.15 * math.sin(i / 6 * 6.28)) for i in range(6)]
+    K['walk'] = [dict(step=i / 6 * 6.28) for i in range(6)]
+    K['roar'] = [dict(rear=0.3, mouth=0.5), dict(rear=0.6, mouth=1.0, glow=0.5), dict(rear=0.7, mouth=1.2, glow=1.0),
+                 dict(rear=0.7, mouth=1.2, glow=1.0), dict(rear=0.5, mouth=1.0, glow=0.8), dict(rear=0.1, mouth=0.3)]
+    K['charge_wind'] = [dict(crouch=0.5, glow=0.3), dict(crouch=0.8, glow=0.6, mouth=0.4), dict(crouch=0.9, glow=0.8, mouth=0.6)]
+    K['charge'] = [dict(step=i / 4 * 6.28, crouch=0.3, mouth=0.8) for i in range(4)]
+    K['slam_wind'] = [dict(rear=0.3), dict(rear=0.7, mouth=0.4), dict(rear=1.0, mouth=0.6, glow=0.6), dict(rear=1.0, mouth=0.8, glow=0.8)]
+    K['slam'] = [dict(rear=0.2, crouch=0.6, mouth=1.0), dict(crouch=0.9, mouth=0.8), dict(crouch=0.7, mouth=0.4), dict(crouch=0.3)]
+    K['spit'] = [dict(mouth=0.4, crouch=0.2), dict(mouth=1.3, crouch=0.4, glow=0.5), dict(mouth=1.0, crouch=0.3), dict(mouth=0.2)]
+    K['stagger'] = [dict(crouch=1.0, hurt=True), dict(crouch=1.0, mouth=0.6), dict(crouch=0.9, mouth=0.4)]
+    K['death'] = [dict(rear=0.4, mouth=1.4, glow=1.0), dict(crouch=0.8, mouth=1.0), dict(crouch=1.0, mouth=0.2)]
+    loops = ('idle', 'walk', 'charge')
+    # completa as chaves que faltam para a interpolação não "pular"
+    defaults = dict(step=0.0, rear=0.0, mouth=0.0, crouch=0.0, glow=0.0)
+    K = {k: [dict(defaults, **d) for d in v] for k, v in K.items()}
+    post = lambda im: polish(im, outline_col=(18, 10, 6), aura=(120, 200, 80), aura_a=40)
+    A = {k: render_fn(draw_beast, v, k in loops, post) for k, v in K.items()}
+    A['death'] += hold(fade_out(A['death'][-1], 5))
     save('bosses', 'fera', A, 176, 128, [84, 120], dict(idle=6, walk=8, roar=8, charge_wind=7, charge=12, slam_wind=7, slam=12, spit=10,
-                                                        stagger=8, death=7), ('idle', 'walk', 'charge'))
+                                                        stagger=8, death=7), loops)
 
 
 # ------------------------------------------------------------------ Guardião da Fortaleza Caída (chefe)
@@ -279,8 +311,12 @@ def guardiao_fortaleza():
     A['roar'] = [U(B, lean=20, hip=(92, 122)), roar, U(roar, hip=(92, 112)), roar, U(roar, hip=(92, 112)), B]
     A['death'] = [U(B, lean=-20, hip=(86, 118), cape=40), U(B, lean=-5, hip=(88, 126), lf=(60, 100), lb=(-30, 60), wpn=60),
                   U(B, lean=10, hip=(90, 132), lf=(85, 150), lb=(-20, 130), ab=(30, 0), wpn=30, cape=10)]
-    out = {k: [H.render(p) for p in v] for k, v in A.items()}
-    out['death'] += fade_out(out['death'][-1], 5)
+    H.smear_col = BOSS_SMEAR
+    H.smear_r = (6, 22)
+    loops = ('idle', 'walk', 'guard')
+    post = lambda im: polish(im, aura=(200, 60, 150), aura_a=50)
+    out = {k: render_poses(H, v, k in loops, post) for k, v in A.items()}
+    out['death'] += hold(fade_out(out['death'][-1], 5))
     save('bosses', 'guardiao_fortaleza', out, 192, 160, [92, 146],
          dict(idle=6, walk=7, guard=4, slam_wind=7, slam=13, bash_wind=8, bash=12, leap=9, stagger=8, roar=8, death=7), ('idle', 'walk', 'guard'))
 
@@ -322,10 +358,10 @@ def cavaleiro_corrompido():
     A['roar'] = [U(B, lean=20, hip=(54, 70)), roar, U(roar, hip=(54, 63)), roar, U(roar, hip=(54, 63)), B]
     A['death'] = [U(B, lean=-20, hip=(51, 66), cape=50), U(B, lean=-5, hip=(52, 72), lf=(60, 100), lb=(-30, 60), wpn=60),
                   U(B, lean=10, hip=(53, 76), lf=(85, 150), lb=(-20, 130), af=(30, 0), ab=(20, 0), wpn=30, cape=10)]
-    out = {}
-    for k, v in A.items():
-        out[k] = [H.render(dict(p, t=i * 0.9)) for i, p in enumerate(v)]
-    out['death'] += fade_out(out['death'][-1], 5)
+    H.smear_col = BOSS_SMEAR
+    post = lambda im: polish(im, aura=(220, 60, 160), aura_a=70)
+    out = {k: render_poses(H, v, k in ('idle', 'run'), post, tkey=True) for k, v in A.items()}
+    out['death'] += hold(fade_out(out['death'][-1], 5))
     save('bosses', 'cavaleiro_corrompido', out, 112, 96, [54, 85],
          dict(idle=7, run=14, slash_wind=9, slash=15, slash2=15, dash=14, plunge=12, cast=9, stagger=8, roar=8, death=7),
          ('idle', 'run'))

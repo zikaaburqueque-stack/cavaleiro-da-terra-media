@@ -145,6 +145,9 @@ func _update_windup() -> void:
 			"sweep":
 				play("sweep", true)
 				Sfx.play("boss_swing")
+				var sw = attack_fx("effects/enemy_slash", Vector2(40, -40), true, true)
+				if sw:
+					sw.scale = Vector2(1.6 * (-1 if facing < 0 else 1), 1.6)
 			"slam":
 				play("slam", true)
 				Sfx.play("boss_swing", -4.0)
@@ -157,7 +160,7 @@ func _update_windup() -> void:
 
 
 func _update_attack(delta: float) -> void:
-	var f := sprite.frame
+	var f := kf()
 	match _attack:
 		"sweep":
 			velocity.x = facing * 60.0 if f <= 1 else move_toward(velocity.x, 0, 600 * delta)
@@ -173,6 +176,7 @@ func _update_attack(delta: float) -> void:
 				if level():
 					level().add_shake(8.0)
 					level().fx("effects/dust", global_position + Vector2(facing * 60, -6))
+					attack_fx("effects/rock_burst", Vector2(64, -26), false)
 				strike([62, -20, 72, 40], 26.0, Vector2(230, -220), false)
 				_waves()
 			if anim_done():
@@ -213,6 +217,7 @@ func _waves() -> void:
 		info.imparavel = true
 		var pr := Projectile.new()
 		pr.setup("wave_boss", "enemy", Vector2(200 * d * speed_mult(), 0), info)
+		pr.skin = "effects/wave_enemy"
 		pr.max_dist = 320.0
 		pr.global_position = global_position + Vector2(d * 70, 0)
 		level().fx_root.add_child(pr)

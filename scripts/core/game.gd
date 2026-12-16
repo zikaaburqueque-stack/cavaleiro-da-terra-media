@@ -49,8 +49,8 @@ const ACTIONS := {
 	"secundario": "Defesa / ação secundária",
 	"habilidade1": "Habilidade 1 (Impacto Sísmico)",
 	"habilidade2": "Habilidade 2 (Corte Devastador)",
-	"habilidade3": "Habilidade 3 (Lâmina Giratória)",
-	"habilidade4": "Habilidade 4 (Fúria do Sol Partido)",
+	"habilidade3": "Habilidade 3 (Vendaval de Aço)",
+	"habilidade4": "Habilidade 4 (Queda do Sol)",
 	"interagir": "Interagir",
 	"pocao": "Usar poção",
 	"pausar": "Pausar",
@@ -200,11 +200,17 @@ func shop_level(id: String) -> int:
 
 
 func max_hp() -> float:
-	return float(progress.max_hp) + 20.0 * shop_level("vigor")
+	return float(progress.max_hp) + 20.0 * shop_level("vigor") + (20.0 if armor_passive() == "real" else 0.0)
 
 
 func potions_max() -> int:
-	return int(progress.potions_max) + shop_level("frasco")
+	return int(progress.potions_max) + shop_level("frasco") + (1 if armor_passive() == "real" else 0)
+
+
+## Id da armadura equipada (cada uma tem uma passiva: ferro regenera, bronze fortalece
+## as habilidades, negra devolve dano, real dá vida e poção).
+func armor_passive() -> String:
+	return String(ShopData.armor(String(progress.armor)).id)
 
 
 func armor_defense() -> float:

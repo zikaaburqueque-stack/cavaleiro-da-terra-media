@@ -10,6 +10,7 @@ var _leap_phase := 0
 
 func _setup_boss() -> void:
 	display_name = "Guardião da Fortaleza Caída"
+	wave_skin = "effects/wave_crystal"
 	max_hp = 1400.0
 	speed = 40.0
 	contact_damage = 10.0
@@ -85,6 +86,7 @@ func update_attack(a: String, delta: float, f: int) -> void:
 				if level():
 					level().add_shake(8.0)
 				strike([64, -30, 80, 60], 28.0, Vector2(240, -220), false)
+				attack_fx("effects/crystal_burst", Vector2(70, -26), true)
 				ground_wave("wave_boss", facing, 16.0, 220.0 * speed_mult(), 340.0, 90.0)
 				if phase == 2:
 					ground_wave("wave_boss", -facing, 16.0, 220.0 * speed_mult(), 340.0, 40.0)
@@ -117,6 +119,7 @@ func update_attack(a: String, delta: float, f: int) -> void:
 					level().fx("effects/dust", global_position + Vector2(20, -6))
 					level().fx("effects/dust", global_position + Vector2(-20, -6), true)
 				strike([0, -20, 130, 40], 26.0, Vector2(260, -240), false)
+				attack_fx("effects/crystal_burst", Vector2(0, -26), true)
 				ground_wave("wave_boss", 1, 14.0, 200.0, 260.0, 50.0)
 				ground_wave("wave_boss", -1, 14.0, 200.0, 260.0, 50.0)
 			if _leap_phase == 2:

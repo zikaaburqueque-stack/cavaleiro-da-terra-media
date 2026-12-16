@@ -22,13 +22,13 @@ const WEAPONS := {
 		"habilidades": [
 			{"id": "sismico", "nome": "Impacto Sísmico", "desc": "Salta e crava a lâmina no chão, lançando ondas de pedra para os dois lados.", "icone": "ui/ability_sismico", "recarga": 6.0, "nivel": 1, "anim": "ab1", "dano": 32},
 			{"id": "devastador", "nome": "Corte Devastador", "desc": "Investida com um corte imparável que atravessa a guarda inimiga.", "icone": "ui/ability_devastador", "recarga": 9.0, "nivel": 2, "anim": "ab2", "dano": 62},
-			{"id": "giratoria", "nome": "Lâmina Giratória", "desc": "Gira com o espadão e corta várias vezes dos dois lados, afastando quem estiver perto.", "icone": "ui/ability_giratoria", "recarga": 8.0, "nivel": 3, "anim": "ab3", "dano": 16},
-			{"id": "furia", "nome": "Fúria do Sol Partido", "desc": "Salta alto, mergulha com a lâmina e explode em luz, lançando ondas douradas para os dois lados.", "icone": "ui/ability_furia", "recarga": 14.0, "nivel": 4, "anim": "ab4", "dano": 85},
+			{"id": "giratoria", "nome": "Vendaval de Aço", "desc": "Gira três vezes cortando tudo em volta, dentro de um redemoinho. Dá para andar girando; puxa os inimigos e o último corte os arremessa.", "icone": "ui/ability_giratoria", "recarga": 9.0, "nivel": 3, "anim": "ab3", "dano": 12},
+			{"id": "furia", "nome": "Queda do Sol", "desc": "Ergue a espada para o céu e a crava no chão: a luz explode em volta e raios de sol caem sobre cada inimigo na tela. Invencível durante o golpe.", "icone": "ui/ability_furia", "recarga": 15.0, "nivel": 4, "anim": "ab4", "dano": 85},
 		],
 		"melhorias": [
 			{"nivel": 2, "custo": 60, "desc": "+15% de dano e libera o Corte Devastador (R)."},
-			{"nivel": 3, "custo": 150, "desc": "+30% de dano, carga mais rápida, ondas sísmicas maiores e libera a Lâmina Giratória (C)."},
-			{"nivel": 4, "custo": 300, "desc": "+50% de dano e libera a Fúria do Sol Partido (V)."},
+			{"nivel": 3, "custo": 150, "desc": "+30% de dano, carga mais rápida, ondas sísmicas maiores e libera o Vendaval de Aço (C)."},
+			{"nivel": 4, "custo": 300, "desc": "+50% de dano e libera a Queda do Sol (V)."},
 		],
 	},
 }

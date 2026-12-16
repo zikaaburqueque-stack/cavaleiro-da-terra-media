@@ -171,7 +171,7 @@ func run() -> void:
 		await wait(2.2)
 		check(e.hp < hp0, "habilidade %d causa dano (%.0f)" % [k + 1, hp0 - e.hp])
 	await idle(p)
-	check(p.state == "normal" and p.is_on_floor(), "volta ao normal depois da Fúria do Sol Partido")
+	check(p.state == "normal" and p.is_on_floor(), "volta ao normal depois da Queda do Sol")
 	await clear_enemies()
 	p.hp = p.max_hp
 
@@ -312,10 +312,42 @@ func run() -> void:
 	lvl.respawn_enemies(cp.global_position)
 	await wait(0.1)
 	var near_cp := 0
-	for e in lvl.enemies_root.get_children():
-		if not e.is_queued_for_deletion() and e.global_position.distance_to(cp.global_position) < lvl.SAFE_RADIUS - 20.0:
+	for en in lvl.enemies_root.get_children():
+		if not en.is_queued_for_deletion() and en.global_position.distance_to(cp.global_position) < lvl.SAFE_RADIUS - 20.0:
 			near_cp += 1
 	check(near_cp == 0, "nenhum inimigo renasce perto do estandarte")
+
+	# ---- passivas das armaduras
+	var armor0: String = Game.progress.armor
+	Game.progress.armor = "ferro"
+	var mhp_base: float = Game.max_hp()
+	var pot_base: int = Game.potions_max()
+	Game.progress.armor = "real"
+	check(Game.max_hp() == mhp_base + 20.0 and Game.potions_max() == pot_base + 1, "Bênção Real: +20 de vida e +1 poção")
+	Game.progress.armor = "bronze"
+	p.weapon.cur = "ab1"
+	var bronze_dmg: float = p.weapon.make_info(10.0, Vector2.ZERO, 0.0).dano
+	Game.progress.armor = "ferro"
+	var plain_dmg: float = p.weapon.make_info(10.0, Vector2.ZERO, 0.0).dano
+	p.weapon.cur = ""
+	check(bronze_dmg > plain_dmg * 1.15, "Luz do Amanhecer: habilidades mais fortes")
+	p.apply_shop()
+	p.hp = p.max_hp - 30.0
+	p._calm_t = 10.0
+	await wait(0.6)
+	check(p.hp > p.max_hp - 30.0, "Fôlego do Viajante: recupera vida fora de combate")
+	Game.progress.armor = "negra"
+	var thorn_e = dummy(p, 24.0)
+	await wait(0.1)
+	var thp: float = thorn_e.hp
+	p.invuln = 0.0
+	p.receive_hit(Combat.make(thorn_e, 10.0, Vector2(50, -50), 0.2))
+	check(thorn_e.hp < thp, "Espinhos Negros: devolve dano a quem acerta de perto")
+	thorn_e.queue_free()
+	Game.progress.armor = armor0
+	p.apply_shop()
+	p.invuln = 1.0
+	await wait(0.6)
 
 	# ---- morte e retorno
 	p.invuln = 0.0

@@ -5,71 +5,72 @@
   54,
   85
  ],
+ "sub": 3,
  "anims": {
   "idle": {
    "row": 0,
-   "frames": 6,
-   "fps": 7,
+   "frames": 18,
+   "fps": 21,
    "loop": true
   },
   "run": {
    "row": 1,
-   "frames": 8,
-   "fps": 14,
+   "frames": 24,
+   "fps": 42,
    "loop": true
   },
   "slash_wind": {
    "row": 2,
-   "frames": 3,
-   "fps": 9,
+   "frames": 9,
+   "fps": 27,
    "loop": false
   },
   "slash": {
    "row": 3,
-   "frames": 5,
-   "fps": 15,
+   "frames": 15,
+   "fps": 45,
    "loop": false
   },
   "slash2": {
    "row": 4,
-   "frames": 5,
-   "fps": 15,
+   "frames": 15,
+   "fps": 45,
    "loop": false
   },
   "dash": {
    "row": 5,
-   "frames": 4,
-   "fps": 14,
+   "frames": 12,
+   "fps": 42,
    "loop": false
   },
   "plunge": {
    "row": 6,
-   "frames": 4,
-   "fps": 12,
+   "frames": 12,
+   "fps": 36,
    "loop": false
   },
   "cast": {
    "row": 7,
-   "frames": 6,
-   "fps": 9,
+   "frames": 18,
+   "fps": 27,
    "loop": false
   },
   "stagger": {
    "row": 8,
-   "frames": 4,
-   "fps": 8,
+   "frames": 12,
+   "fps": 24,
    "loop": false
   },
   "roar": {
    "row": 9,
-   "frames": 6,
-   "fps": 8,
+   "frames": 18,
+   "fps": 24,
    "loop": false
   },
   "death": {
    "row": 10,
-   "frames": 8,
-   "fps": 7,
+   "frames": 24,
+   "fps": 21,
    "loop": false
   }
  }

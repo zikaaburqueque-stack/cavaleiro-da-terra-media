@@ -482,7 +482,8 @@ func show_shop(back: Callable, tab: String) -> void:
 				prev.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 				prev.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 				var defesa := int(round(float(a.defesa) * 100))
-				var desc: String = String(a.desc) + (". Reduz %d%% do dano recebido." % defesa if defesa > 0 else ".")
+				var desc: String = String(a.desc) + (". Reduz %d%% do dano recebido." % defesa if defesa > 0 else ".") \
+						+ "\nPassiva — %s: %s" % [String(a.passiva), String(a.passiva_desc)]
 				var row := _shop_row(a.nome, desc, label, not equipped, func():
 					if not owned:
 						if not _pay(int(a.preco)):

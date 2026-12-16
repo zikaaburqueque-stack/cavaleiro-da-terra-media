@@ -57,12 +57,13 @@ func think(delta: float) -> void:
 				Sfx.play("boss_swing", -4.0)
 		"attack":
 			velocity.x = 0
-			if sprite.frame >= 1 and not _did:
+			if kf() >= 1 and not _did:
 				_did = true
 				Sfx.play("boss_slam", -4.0)
 				if level():
 					level().add_shake(4.0)
 					level().fx("effects/dust", global_position + Vector2(facing * 34, -6))
+					attack_fx("effects/rock_burst", Vector2(38, -24), false)
 				strike([34, -18, 52, 36], 24.0, Vector2(240, -200), false)
 				var info := Combat.make(self, 10.0, Vector2(140, -160), 0.3, "impacto")
 				info.imparavel = true

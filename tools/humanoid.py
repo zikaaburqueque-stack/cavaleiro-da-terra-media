@@ -70,6 +70,9 @@ class Humanoid:
         self.bulk = bulk
         self.eyes = eyes
         self.hood = hood
+        # cor do borrão do golpe: o herói usa branco; os inimigos usam tons escuros
+        self.smear_col = None
+        self.smear_r = (6, 29)  # raio interno/externo do borrão (antes da escala)
         self.cape_len = cape_len
 
     # ---------------------------------------------------------------- joints
@@ -436,18 +439,21 @@ class Humanoid:
         hand = j['handf']
         s = self.s
         steps = max(4, int(abs(a1 - a0) / 6))
-        r_in, r_out = 6 * s, 29 * s
+        r_in, r_out = self.smear_r[0] * s, self.smear_r[1] * s
         pts_out, pts_in = [], []
         for k in range(steps + 1):
             a = a0 + (a1 - a0) * k / steps
             pts_out.append(add(hand, vec(a, r_out)))
             pts_in.append(add(hand, vec(a, r_in)))
-        poly(layer, pts_out + pts_in[::-1], (235, 240, 255, 150))
+        body_c, edge_c = (235, 240, 255, 150), (255, 255, 255, 230)
+        if self.smear_col is not None:
+            body_c, edge_c = self.smear_col
+        poly(layer, pts_out + pts_in[::-1], body_c)
         # borda mais clara no fim do movimento
         for k in range(steps // 2, steps + 1):
             a = a0 + (a1 - a0) * k / steps
-            px(layer, *add(hand, vec(a, r_out)), (255, 255, 255, 230))
-            px(layer, *add(hand, vec(a, r_out - 1)), (255, 255, 255, 200))
+            px(layer, *add(hand, vec(a, r_out)), edge_c)
+            px(layer, *add(hand, vec(a, r_out - 1)), edge_c[:3] + (int(edge_c[3] * 0.85),))
         return layer
 
     def render(self, p, weapon_behind=False):

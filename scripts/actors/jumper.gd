@@ -56,6 +56,7 @@ func think(delta: float) -> void:
 				velocity = Vector2(facing * dist * 2.1, -250)
 				play("leap", true)
 				Sfx.play("jumper_screech", -4.0)
+				attack_fx("effects/claw", Vector2(16, -10), true, true)
 				hit_list = []
 				_leaping = true
 		"attack":

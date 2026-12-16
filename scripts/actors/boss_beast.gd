@@ -8,6 +8,7 @@ var _charge_dir := 1
 
 func _setup_boss() -> void:
 	display_name = "Fera das Raízes Antigas"
+	wave_skin = "effects/wave_root"
 	max_hp = 1100.0
 	speed = 52.0
 	contact_damage = 12.0
@@ -47,6 +48,7 @@ func on_attack_start(a: String) -> void:
 		"charge":
 			_charge_dir = facing
 			Sfx.play("boss_roar", -8.0)
+			attack_fx("effects/claw_big", Vector2(60, -44), true, true)
 		"slam":
 			Sfx.play("boss_swing")
 		"roots":
@@ -77,6 +79,8 @@ func update_attack(a: String, delta: float, f: int) -> void:
 				if level():
 					level().add_shake(8.0)
 				strike([70, -20, 80, 40], 26.0, Vector2(240, -220), false)
+				attack_fx("effects/claw_big", Vector2(78, -30), true)
+				attack_fx("effects/dirt_burst", Vector2(74, -20), false)
 				ground_wave("wave_boss", facing, 15.0, 210.0 * speed_mult(), 320.0, 80.0)
 				if phase == 2:
 					ground_wave("wave_boss", -facing, 15.0, 210.0 * speed_mult(), 320.0, 60.0)

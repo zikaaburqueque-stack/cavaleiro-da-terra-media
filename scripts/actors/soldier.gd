@@ -54,8 +54,9 @@ func think(delta: float) -> void:
 				hit_list = []
 				play("attack", true)
 				Sfx.play("espadao_swing", -6.0, 0.15)
+				attack_fx("effects/enemy_streak", Vector2(30, -22), true, true)
 		"attack":
-			var f := sprite.frame
+			var f := kf()
 			if f <= 2:
 				velocity.x = facing * 70.0 if ground_ahead(facing) else 0.0
 			else:
