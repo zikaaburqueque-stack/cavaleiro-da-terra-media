@@ -1,12 +1,11 @@
 extends Node
 ## Teste automático: joga a Vila em Ruínas sozinho, apertando os botões de verdade,
-## e confere movimento, as quatro armas, habilidades, aparo, estandarte/salvamento,
+## e confere movimento, o Espadão e suas quatro habilidades, moedas ilimitadas, estandarte/salvamento,
 ## poção, morte e retorno, chefe, saída da região e todos os menus.
 ## Executar:  godot --headless --path . -- --autotest
 
 const Soldier = preload("res://scripts/actors/soldier.gd")
 const Jumper = preload("res://scripts/actors/jumper.gd")
-const Projectile = preload("res://scripts/objects/projectile.gd")
 const Combat = preload("res://scripts/combat/combat.gd")
 
 var fails := 0
@@ -105,79 +104,62 @@ func run() -> void:
 	check(p.state == "dodge" or absf(p.global_position.x - x1) > 20.0, "esquivar")
 	await wait(0.6)
 
-	# ---- quatro armas independentes
-	for i in 4:
-		Game.progress.weapon_levels[Game.WEAPON_ORDER[i]] = 3
-	for i in 4:
-		var w: String = Game.WEAPON_ORDER[i]
-		await tap("arma%d" % (i + 1))
-		await wait(0.2)
-		check(p.weapon_id == w, "trocar para %s" % w)
-		check(p.sprite.sprite_frames == Game.sheet_frames("characters/knight_" + w), "%s usa spritesheet própria" % w)
-		p.set_facing(1)
-		var e = dummy(p, 26.0)
-		await wait(0.15)
-		e.max_hp = 9999.0
-		e.hp = 9999.0
-		var hp0: float = e.hp
-		if w == "orbe":
-			p.energy = p.energy_max
-		await tap("atacar")
-		await wait(0.12)
-		await tap("atacar")
-		await wait(0.9)
-		check(e.hp < hp0, "%s: ataque básico acerta (%.0f de dano)" % [w, hp0 - e.hp])
-		p.hp = p.max_hp
-		# ação secundária
-		await idle(p)
-		p.set_facing(1)
-		await place(p, e)
-		hp0 = e.hp
-		if w == "escudo":
-			Input.action_press("secundario")
-			await wait(0.3)
-			check(p.state == "block", "escudo: bloquear")
-			Input.action_release("secundario")
-			await wait(0.2)
-		else:
-			p.energy = p.energy_max
-			Input.action_press("secundario")
-			await wait(1.0)
-			Input.action_release("secundario")
-			await wait(1.0)
-			check(e.hp < hp0 or w == "adaga" and e.hp <= hp0, "%s: ação secundária" % w)
-		# habilidades
-		for k in 2:
-			p.hp = p.max_hp
-			p.cooldowns[w] = [0.0, 0.0]
-			await idle(p)
-			await place(p, e, 30.0)
-			hp0 = e.hp
-			await tap("habilidade%d" % (k + 1))
-			await wait(0.1)
-			check(p.cooldowns[w][k] > 0.0, "%s: habilidade %d usada" % [w, k + 1])
-			await wait(1.6)
-			check(not is_instance_valid(e) or e.hp < hp0, "%s: habilidade %d causa dano" % [w, k + 1])
-		await clear_enemies()
-		p.hp = p.max_hp
-		await wait(0.3)
-
-	# ---- aparo com escudo devolve flecha
-	await tap("arma4")
-	await wait(0.2)
+	# ---- Espadão: golpes, carga e as quatro habilidades (uma por nível)
+	var w := "espadao"
+	check(Game.WEAPON_ORDER.size() == 1 and p.weapon_id == w, "só existe o Espadão")
+	check(not InputMap.has_action("trocar_arma") and not InputMap.has_action("arma2"), "sem troca de armas")
 	p.set_facing(1)
-	p.invuln = 0.0
+	var e = dummy(p, 26.0)
+	await wait(0.15)
+	e.max_hp = 99999.0
+	e.hp = 99999.0
+	var hp0: float = e.hp
+	await tap("atacar")
+	await wait(0.12)
+	await tap("atacar")
+	await wait(0.9)
+	check(e.hp < hp0, "ataque básico acerta (%.0f de dano)" % (hp0 - e.hp))
+	await idle(p)
+	await place(p, e)
+	hp0 = e.hp
 	Input.action_press("secundario")
-	await wait(0.05)
-	var info := Combat.make(p, 10.0, Vector2(-100, -50), 0.2, "flecha")
-	info.origem = null
-	var arrow := Projectile.new()
-	arrow.setup("arrow", "enemy", Vector2(-240, 0), info)
-	arrow.global_position = p.global_position + Vector2(30, -16)
-	lvl.fx_root.add_child(arrow)
-	await wait(0.2)
-	check(not is_instance_valid(arrow) or arrow.team == "player", "escudo: aparo devolve a flecha")
+	await wait(1.0)
 	Input.action_release("secundario")
+	await wait(1.0)
+	check(e.hp < hp0, "golpe carregado acerta")
+	# nível 1: só a habilidade 1 está liberada
+	Game.progress.weapon_levels[w] = 1
+	await idle(p)
+	p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
+	await tap("habilidade2")
+	await wait(0.1)
+	check(p.cooldowns[w][1] == 0.0 and p.state == "normal", "habilidade 2 bloqueada no nível 1")
+	await tap("habilidade4")
+	await wait(0.1)
+	check(p.cooldowns[w][3] == 0.0, "habilidade 4 bloqueada no nível 1")
+	var dmg_lv1: float = p.damage_mult()
+	Game.progress.weapon_levels[w] = 4
+	check(p.damage_mult() > dmg_lv1, "nível 4 aumenta o dano (x%.2f)" % p.damage_mult())
+	for k in 4:
+		p.hp = p.max_hp
+		p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
+		await idle(p)
+		await place(p, e, 30.0)
+		hp0 = e.hp
+		await tap("habilidade%d" % (k + 1))
+		await wait(0.1)
+		check(p.cooldowns[w][k] > 0.0, "habilidade %d usada" % (k + 1))
+		await wait(2.2)
+		check(e.hp < hp0, "habilidade %d causa dano (%.0f)" % [k + 1, hp0 - e.hp])
+	await idle(p)
+	check(p.state == "normal" and p.is_on_floor(), "volta ao normal depois da Fúria do Sol Partido")
+	await clear_enemies()
+	p.hp = p.max_hp
+
+	# ---- moedas ilimitadas
+	var c0 := int(Game.progress.coins)
+	Game.add_coins(-50)
+	check(Game.INFINITE_COINS and int(Game.progress.coins) == c0, "moedas ilimitadas")
 	await wait(0.3)
 
 	# ---- dano, poção
@@ -199,8 +181,18 @@ func run() -> void:
 	check(Game.progress.checkpoint == cp.id, "estandarte ativado")
 	check(Game.has_save(), "progresso salvo em arquivo")
 	check(main.menu_box != null, "menu de descanso aberto")
+	Game.progress.weapon_levels["espadao"] = 1
 	main.show_forge(func(): main.open_rest_menu(false), true)
 	await wait(0.1)
+	var up_btn = null
+	for b in main.menu_box.find_children("*", "Button", true, false):
+		if String(b.text).begins_with("Melhorar"):
+			up_btn = b
+	check(up_btn != null and not up_btn.disabled, "forja permite melhorar de graça")
+	if up_btn:
+		up_btn.pressed.emit()
+		await wait(0.1)
+	check(Game.weapon_level("espadao") == 2, "forja sobe o Espadão de nível")
 	main.show_journal(func(): main.open_rest_menu(false))
 	await wait(0.1)
 	main.close_menu()

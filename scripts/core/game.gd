@@ -7,7 +7,10 @@ const WeaponsData = preload("res://scripts/data/weapons_data.gd")
 
 const SAVE_PATH := "user://salvamento.json"
 const SETTINGS_PATH := "user://configuracoes.json"
-const WEAPON_ORDER := ["espadao", "orbe", "adaga", "escudo"]
+const WEAPON_ORDER := ["espadao"]
+const MAX_WEAPON_LEVEL := 4
+## Moedas ilimitadas (pedido do Léo): a forja não cobra e cair não tira moedas.
+const INFINITE_COINS := true
 
 # Camadas de colisão
 const L_WORLD := 1
@@ -41,15 +44,12 @@ const ACTIONS := {
 	"esquivar": "Esquivar",
 	"atacar": "Atacar",
 	"secundario": "Defesa / ação secundária",
-	"habilidade1": "Habilidade 1",
-	"habilidade2": "Habilidade 2",
+	"habilidade1": "Habilidade 1 (Impacto Sísmico)",
+	"habilidade2": "Habilidade 2 (Corte Devastador)",
+	"habilidade3": "Habilidade 3 (Lâmina Giratória)",
+	"habilidade4": "Habilidade 4 (Fúria do Sol Partido)",
 	"interagir": "Interagir",
 	"pocao": "Usar poção",
-	"trocar_arma": "Próxima arma",
-	"arma1": "Espadão",
-	"arma2": "Orbe",
-	"arma3": "Adaga",
-	"arma4": "Escudo",
 	"pausar": "Pausar",
 }
 
@@ -75,7 +75,7 @@ func default_progress() -> Dictionary:
 		"max_hp": 100,
 		"potions_max": 3,
 		"weapon": "espadao",
-		"weapon_levels": {"espadao": 1, "orbe": 1, "adaga": 1, "escudo": 1},
+		"weapon_levels": {"espadao": 1},
 		"opened": [],
 		"collected": [],
 		"keys": 0,
@@ -115,7 +115,7 @@ func load_progress() -> bool:
 	for w in WEAPON_ORDER:
 		if not progress.weapon_levels.has(w):
 			progress.weapon_levels[w] = 1
-		progress.weapon_levels[w] = clampi(int(progress.weapon_levels[w]), 1, 3)
+		progress.weapon_levels[w] = clampi(int(progress.weapon_levels[w]), 1, MAX_WEAPON_LEVEL)
 	if not progress.weapon in WEAPON_ORDER:
 		progress.weapon = "espadao"
 	return true
@@ -152,6 +152,9 @@ func weapon_level(w: String) -> int:
 
 
 func add_coins(n: int) -> void:
+	if INFINITE_COINS:
+		progress_changed.emit()
+		return
 	progress.coins = max(0, int(progress.coins) + n)
 	progress_changed.emit()
 
@@ -251,13 +254,10 @@ func default_bindings() -> Dictionary:
 		"secundario": [_key(KEY_K), _mouse(MOUSE_BUTTON_RIGHT), _joy(JOY_BUTTON_Y)],
 		"habilidade1": [_key(KEY_Q), _joy(JOY_BUTTON_RIGHT_SHOULDER)],
 		"habilidade2": [_key(KEY_R), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)],
+		"habilidade3": [_key(KEY_C), _joy(JOY_BUTTON_LEFT_SHOULDER)],
+		"habilidade4": [_key(KEY_V), _joy(JOY_BUTTON_RIGHT_STICK)],
 		"interagir": [_key(KEY_E), _joy(JOY_BUTTON_DPAD_UP)],
 		"pocao": [_key(KEY_F), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)],
-		"trocar_arma": [_key(KEY_TAB), _joy(JOY_BUTTON_LEFT_SHOULDER)],
-		"arma1": [_key(KEY_1)],
-		"arma2": [_key(KEY_2)],
-		"arma3": [_key(KEY_3)],
-		"arma4": [_key(KEY_4)],
 		"pausar": [_key(KEY_ESCAPE), _key(KEY_P), _joy(JOY_BUTTON_START)],
 	}
 

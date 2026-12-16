@@ -1,5 +1,5 @@
 extends RefCounted
-## Base das categorias de arma. Cada categoria (espadao.gd, orbe.gd, adaga.gd, escudo.gd)
+## Base de arma. O jogo usa só o Espadão (espadao.gd), mas a base continua separada para manter o código organizado.
 ## herda daqui e define seus próprios golpes, habilidades e reações a dano.
 ## O cavaleiro chama: on_attack, on_secondary, on_ability, update, filter_hit, on_landed, on_cancel.
 

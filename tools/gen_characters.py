@@ -17,7 +17,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 KNIGHT = dict(armor_l='#c9cedb', armor_m='#8b91a8', armor_d='#535870', leather='#7a5236', leather_d='#4a3020',
               cape_m='#8c2a3c', cape_d='#5a1828', cape_l='#b4475a', gold='#e0ae48', gold_d='#9c6f25',
               visor='#120e16', plume='#efe4c8', plume_d='#b9a988', cloth='#2f5470', steel_l='#eef2f8',
-              steel_m='#a3abc0', shield_m='#5d627a', shield_f='#2f5470', magic_l='#c9f4ff', magic_d='#4f9fe0',
+              steel_m='#a3abc0', shield_m='#5d627a', shield_f='#2f5470', magic_l='#fff3b8', magic_d='#e8a83a',
               emblem='#e0ae48', skin='#d9a07a', rust_l='#b07a55', rust_m='#7d5038')
 
 
@@ -52,7 +52,7 @@ def shift(img, dx, dy):
 HOLD = {
     'espadao': dict(af=(30.0, 60.0), ab=(40.0, 50.0), wpn=145.0),
     'adaga': dict(af=(20.0, 55.0), ab=(-15.0, 40.0), wpn=115.0),
-    'orbe': dict(af=(18.0, 45.0), ab=(-12.0, 30.0), wpn=0.0, glow=0.35),
+    'orbe': dict(af=(18.0, 45.0), ab=(-12.0, 30.0), wpn=0.0, glow=0.0),
     'escudo': dict(af=(28.0, 55.0), ab=(-10.0, 30.0), wpn=0.0, shield=0.3),
 }
 
@@ -131,6 +131,20 @@ def attacks(w, B):
         lunge = U(B, af=(90, 0), ab=(92, 0), wpn=92, lean=30, hip=(37, 45), lf=(65, 60), lb=(-55, 10), cape=70)
         A['ab2'] = seq(back, (U(back, hip=(28.5, 43)), 2), U(lunge, af=(20, 20), ab=(25, 20), wpn=10, wb=0), lunge, U(lunge, af=(120, 0), ab=(120, 0), wpn=140),
                        U(lunge, af=(150, 0), ab=(150, 0), wpn=170, lean=18), (U(lunge, af=(150, 0), ab=(150, 0), wpn=175, lean=14), 2), B)
+        # Lâmina Giratória: giros alternando frente e costas
+        def spin(a, lean, hipx):
+            return U(B, af=(a, 0), ab=(a, 8), wpn=a, lean=lean, hip=(hipx, 43), lf=(35, 25), lb=(-30, 20), cape=60 + abs(a) * 0.2,
+                     wb=1 if a < 0 else 0)
+        A['ab3'] = seq(U(back, af=(-60, 20), ab=(-55, 20), wpn=-75), spin(-90, 4, 30), spin(90, 12, 32), spin(115, 10, 32),
+                       spin(-95, -4, 30), spin(-115, -6, 30), spin(90, 12, 32), spin(115, 10, 32), spin(-95, -4, 30), B)
+        # Fúria do Sol Partido: agachar, saltar com a espada erguida, mergulhar e cravar no chão
+        crouch = U(B, hip=(31, 47), lf=(55, 100), lb=(-10, 85), lean=16, af=(20, 40), ab=(25, 40), wpn=40, cape=30)
+        rise = U(B, af=(178, 0), ab=(178, 0), wpn=184, lf=(40, 80), lb=(0, 60), cape=110, lean=-4, glow=0.6)
+        apex = U(rise, af=(185, -10), ab=(185, -10), wpn=195, lf=(60, 110), lb=(20, 90), cape=130, glow=1.0)
+        dive = U(B, af=(25, 0), ab=(28, 0), wpn=2, lf=(25, 40), lb=(-15, 30), cape=165, lean=8, glow=1.0)
+        impact = U(B, af=(55, 0), ab=(60, 0), wpn=30, hip=(33, 48), lf=(70, 120), lb=(-30, 110), lean=28, cape=30, glow=1.0)
+        A['ab4'] = seq(crouch, U(crouch, hip=(31, 48)), rise, apex, U(apex, glow=0.8), dive, U(dive, cape=170), impact,
+                       U(impact, glow=0.6), U(impact, glow=0.3, hip=(32, 47)), U(B, hip=(31, 45), lean=12), B)
     elif w == 'orbe':
         cast = U(B, af=(85, 5), ab=(-30, 30), lean=8, glow=1.0, cape=25)
         A['atk1'] = seq(U(B, af=(40, 70), glow=0.6), cast, U(cast, af=(88, 0), glow=0.8, hip=(30.5, 42)), U(cast, af=(70, 15), glow=0.4), B)
@@ -210,12 +224,12 @@ def attacks(w, B):
 def knight_sheets():
     out_dir = os.path.join(ROOT, 'assets', 'characters')
     os.makedirs(out_dir, exist_ok=True)
-    weapon_map = {'espadao': ('greatsword', None), 'adaga': ('dagger', None), 'orbe': ('none', None), 'escudo': ('none', 'kite')}
+    weapon_map = {'espadao': ('greatsword', None)}
     fps = dict(idle=7, run=13, run_start=14, run_stop=12, jump=10, fall=10, land=16, dodge=22, hurt=12, death=9, interact=12,
                use_item=9, climb=9, atk1=18, atk2=17, atk3=20, atk4=18, air=16, charge=10, charge_rel=18, ab1=16, ab2=17,
                thrust=18, block=6, parry=20, counter=18)
     if True:
-        fps_by = {'espadao': dict(atk1=14, atk2=13, air=14, charge_rel=16, ab1=14, ab2=15),
+        fps_by = {'espadao': dict(atk1=14, atk2=13, air=14, charge_rel=16, ab1=14, ab2=15, ab3=16, ab4=14),
                   'adaga': dict(atk1=24, atk2=24, atk3=24, atk4=20, air=20, ab2=24, ab1=22),
                   'orbe': dict(atk1=18, atk2=18, air=18), 'escudo': dict(atk1=16, atk2=16)}
     loops = {'idle', 'run', 'fall', 'climb', 'charge', 'block'}

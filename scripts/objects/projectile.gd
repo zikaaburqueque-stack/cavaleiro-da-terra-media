@@ -1,5 +1,5 @@
 extends Node2D
-## Projéteis e ondas: dardo arcano, esfera explosiva, runa teleguiada, flecha, ondas de chão,
+## Projéteis e ondas: flecha, ondas de chão (pedra, douradas e do chefe),
 ## destroços do chefe. Usa retângulos para acertar e o mapa da fase para colidir com paredes.
 
 const Combat = preload("res://scripts/combat/combat.gd")
@@ -35,18 +35,6 @@ func _ready() -> void:
 	_start = global_position
 	var key := ""
 	match kind:
-		"bolt":
-			key = "effects/bolt"
-			size = Vector2(10, 8)
-			life = 1.6
-		"sphere":
-			key = "effects/sphere"
-			size = Vector2(16, 16)
-			life = 2.0
-		"rune":
-			key = "effects/rune"
-			size = Vector2(10, 10)
-			life = 3.0
 		"arrow":
 			key = "effects/arrow"
 			size = Vector2(12, 4)
@@ -79,22 +67,13 @@ func _ready() -> void:
 			_sprite.flip_h = true
 		if kind == "wave_boss":
 			_sprite.modulate = Color(1, 0.6, 0.85)
-	if kind in ["bolt", "sphere", "rune"]:
-		var g := Sprite2D.new()
-		g.texture = Game.tex("res://assets/effects/glow_magic.png")
-		var mat := CanvasItemMaterial.new()
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		g.material = mat
-		g.modulate.a = 0.5
-		g.scale = Vector2.ONE * (0.6 if kind != "sphere" else 1.1)
-		add_child(g)
 	if team == "enemy":
 		add_to_group("enemy_projectiles")
 	_orient()
 
 
 func _orient() -> void:
-	if kind in ["bolt", "arrow", "rune"]:
+	if kind == "arrow":
 		rotation = velocity.angle()
 
 
@@ -110,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		_home(delta)
 	velocity.y += gravity * delta
 	global_position += velocity * delta
-	if kind in ["arrow", "bolt", "rune"]:
+	if kind == "arrow":
 		_orient()
 	if kind == "debris":
 		rotation += delta * 6.0
@@ -194,10 +173,6 @@ func _finish(impact: bool) -> void:
 	var lvl = Game.level
 	if lvl:
 		match kind:
-			"sphere":
-				_explode(lvl)
-			"bolt", "rune":
-				lvl.fx("effects/spark_magic", global_position, false, true)
 			"arrow":
 				if impact:
 					lvl.fx("effects/spark_metal", global_position, false, true)
@@ -206,21 +181,3 @@ func _finish(impact: bool) -> void:
 				Sfx.play("debris", -6.0)
 	queue_free()
 
-
-func _explode(lvl) -> void:
-	Sfx.play("orb_explode")
-	lvl.fx("effects/explosion_magic", global_position, false, true)
-	lvl.add_shake(3.0)
-	var r := radius if radius > 0 else 40.0
-	var rect := Rect2(global_position - Vector2(r, r), Vector2(r * 2, r * 2))
-	var inf := info.duplicate()
-	hit_list = []
-	for t in get_tree().get_nodes_in_group("enemies" if team == "player" else "player"):
-		if t.dead or t in hit_list:
-			continue
-		if rect.intersects(t.get_hurt_rect()):
-			var d := 1 if t.global_position.x >= global_position.x else -1
-			inf.kb = Vector2(220 * d, -200)
-			inf.dir = d
-			hit_list.append(t)
-			t.receive_hit(inf)

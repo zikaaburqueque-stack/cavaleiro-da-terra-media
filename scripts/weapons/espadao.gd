@@ -1,11 +1,14 @@
 extends "res://scripts/weapons/weapon_base.gd"
 ## ESPADÃO — força e impacto. Combo pesado de 2 golpes, mergulho aéreo com impacto no pouso,
-## golpe carregado (segure o botão secundário), Impacto Sísmico e Corte Devastador.
+## golpe carregado (segure o botão secundário) e quatro habilidades, uma por nível:
+## Impacto Sísmico (Nv1), Corte Devastador (Nv2), Lâmina Giratória (Nv3) e Fúria do Sol Partido (Nv4).
 
 var charge_t := 0.0
 var _charge_full := false
 var _plunge_phase := 0
 var _slam_done := false
+var _last_frame := -1
+var _fury_phase := 0
 
 
 func charge_time() -> float:
@@ -113,19 +116,26 @@ func _plunge_land() -> void:
 		level().fx("effects/dust", p.global_position + Vector2(0, -6))
 
 
-func on_landed() -> void:
-	if p.state == "plunge" and _plunge_phase == 1:
-		_plunge_land()
-
-
 func ability_started(i: int) -> void:
 	_slam_done = false
+	_last_frame = -1
+	_fury_phase = 0
 	if i == 1:
 		Sfx.play("espadao_heavy", -4.0)
+	elif i == 3:
+		p.velocity.x = 0
+		p.sprite.pause()
+		p.sprite.frame = 0
 
 
 func update_ability(delta: float) -> void:
 	var f := frame()
+	if cur == "ab3":
+		_update_spin(delta, f)
+		return
+	if cur == "ab4":
+		_update_fury(delta)
+		return
 	p.apply_gravity(delta)
 	if cur == "ab1":
 		p.velocity.x = move_toward(p.velocity.x, 0, 1600 * delta)
@@ -162,3 +172,97 @@ func update_ability(delta: float) -> void:
 			p.velocity.x = move_toward(p.velocity.x, 0, 1400 * delta)
 	if p.anim_done():
 		end_action()
+
+
+## Lâmina Giratória (Nv3): cada giro é um novo golpe que acerta dos dois lados.
+func _update_spin(delta: float, f: int) -> void:
+	p.apply_gravity(delta)
+	p.velocity.x = move_toward(p.velocity.x, p.axis_x() * 60.0, 600 * delta)
+	if f >= 1 and f <= 8 and f != _last_frame:
+		hit_list = []
+		var ab: Dictionary = data.habilidades[2]
+		for side in [-1, 1]:
+			var info := make_info(float(ab.dano), Vector2(170, -120), 0.35)
+			info.kb = Vector2(170 * side, -120)
+			info.dir = side
+			strike_rect(Rect2(p.global_position + Vector2(0 if side > 0 else -48, -36), Vector2(48, 36)), info)
+		if f == 1 or f == 5:
+			Sfx.play("espadao_swing", -2.0, 0.12)
+			if level():
+				var fx_node = level().fx("effects/slash_spin", p.global_position + Vector2(0, -20), p.facing < 0)
+				if fx_node:
+					fx_node.follow = p
+					fx_node.follow_offset = Vector2(0, -20)
+	_last_frame = f
+	if p.anim_done():
+		end_action()
+
+
+## Fúria do Sol Partido (Nv4): agacha, salta, mergulha e explode em luz ao tocar o chão.
+func _update_fury(delta: float) -> void:
+	match _fury_phase:
+		0:
+			# agachado, juntando força
+			p.velocity.x = 0
+			p.apply_gravity(delta)
+			p.sprite.frame = 0 if p.state_t < 0.1 else 1
+			p.invuln = maxf(p.invuln, 0.1)
+			if p.state_t > 0.2:
+				_fury_phase = 1
+				p.velocity = Vector2(p.facing * 60.0, -470.0)
+				p.sprite.frame = 2
+				Sfx.play("jump")
+				Sfx.play("espadao_heavy", -4.0)
+				if level():
+					level().fx("effects/dust", p.global_position + Vector2(0, -6))
+		1:
+			# subindo com a lâmina erguida
+			p.apply_gravity(delta, 0.8)
+			p.invuln = maxf(p.invuln, 0.1)
+			p.sprite.frame = 2 if p.velocity.y < -200 else (3 if p.velocity.y < -40 else 4)
+			if p.velocity.y > 0.0:
+				_fury_phase = 2
+				hit_list = []
+				Sfx.play("espadao_swing")
+		2:
+			# mergulho
+			p.velocity = Vector2(0, 640)
+			p.invuln = maxf(p.invuln, 0.1)
+			p.sprite.frame = 5 if int(p.state_t * 12) % 2 == 0 else 6
+			var ab: Dictionary = data.habilidades[3]
+			do_strike([4, -10, 26, 30], float(ab.dano) * 0.4, Vector2(80, 120), 0.4, "impacto")
+			if p.is_on_floor():
+				_fury_impact()
+		3:
+			p.apply_gravity(delta)
+			p.velocity.x = 0
+			if p.anim_done():
+				end_action()
+
+
+func _fury_impact() -> void:
+	_fury_phase = 3
+	p.sprite.frame = 7
+	p.sprite.play(cur)
+	p.sprite.frame = 7
+	var ab: Dictionary = data.habilidades[3]
+	hit_list = []
+	do_strike([0, -20, 120, 50], float(ab.dano), Vector2(260, -260), 1.0, "impacto", {"imparavel": true})
+	ground_waves("wave_gold", float(ab.dano) * 0.5, 260.0, 230.0)
+	Sfx.play("boss_slam")
+	Sfx.play("shockwave")
+	Sfx.play("checkpoint", -6.0)
+	if level():
+		level().add_shake(9.0)
+		level().hit_stop(0.09)
+		level().fx("effects/sun_burst", p.global_position + Vector2(0, -24), false, true)
+		level().fx("effects/flare", p.global_position, false, true)
+		level().fx("effects/dust", p.global_position + Vector2(16, -6))
+		level().fx("effects/dust", p.global_position + Vector2(-16, -6), true)
+
+
+func on_landed() -> void:
+	if p.state == "plunge" and _plunge_phase == 1:
+		_plunge_land()
+	elif p.state == "ability" and cur == "ab4" and _fury_phase == 2:
+		_fury_impact()

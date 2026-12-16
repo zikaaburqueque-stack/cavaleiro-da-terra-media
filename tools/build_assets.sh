@@ -8,3 +8,4 @@ python3 tools/gen_level.py
 python3 tools/gen_props.py
 python3 tools/gen_audio.py
 python3 tools/export_meta.py
+python3 tools/gen_assets_doc.py

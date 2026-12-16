@@ -233,44 +233,20 @@ func _make_title_bg() -> Node2D:
 
 func _confirm_new_game() -> void:
 	if not Game.has_save():
-		show_weapon_choice()
+		_begin_new_game()
 		return
 	var parts := _centered_panel(240)
 	var v: VBoxContainer = parts[1]
 	v.add_child(_title_label("Novo jogo", 12))
 	v.add_child(UI.wrap_label("Começar um novo jogo apaga o progresso salvo atual. Deseja continuar?", 220, 8))
-	v.add_child(UI.button("Sim, começar do zero", show_weapon_choice))
+	v.add_child(UI.button("Sim, começar do zero", _begin_new_game))
 	v.add_child(UI.button("Voltar", show_title))
 	_open(parts[0])
 
 
-func show_weapon_choice() -> void:
-	var parts := _centered_panel(420)
-	var v: VBoxContainer = parts[1]
-	v.add_child(_title_label("Escolha seu estilo de combate", 12))
-	v.add_child(UI.wrap_label("As quatro categorias são independentes e podem ser trocadas a qualquer momento ([1]–[4]). Esta será a arma inicial.", 400, 7, UI.DIM))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 4)
-	v.add_child(h)
-	for w in Game.WEAPON_ORDER:
-		var d: Dictionary = WeaponsData.WEAPONS[w]
-		var card := VBoxContainer.new()
-		card.custom_minimum_size = Vector2(98, 0)
-		card.add_child(UI.icon("res://assets/%s.png" % d.icone, 1.0))
-		var nm := UI.label(d.nome, 9, UI.GOLD, true)
-		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		card.add_child(nm)
-		card.add_child(UI.wrap_label(d.forca, 96, 6, Color(0.75, 0.95, 0.75)))
-		card.add_child(UI.wrap_label(d.fraqueza, 96, 6, Color(1, 0.7, 0.65)))
-		var wid: String = w
-		card.add_child(UI.button("Escolher", func():
-			Game.new_game()
-			Game.progress.weapon = wid
-			Game.save_progress()
-			start_game(), 8))
-		h.add_child(card)
-	v.add_child(UI.button("Voltar", show_title))
-	_open(parts[0])
+func _begin_new_game() -> void:
+	Game.new_game()
+	start_game()
 
 
 func show_credits() -> void:
@@ -305,8 +281,10 @@ func start_game() -> void:
 
 
 func on_player_died() -> void:
-	var lost := int(int(Game.progress.coins) * 0.25)
-	Game.progress.coins = int(Game.progress.coins) - lost
+	var lost := 0
+	if not Game.INFINITE_COINS:
+		lost = int(int(Game.progress.coins) * 0.25)
+		Game.progress.coins = int(Game.progress.coins) - lost
 	Game.save_progress()
 	var parts := _centered_panel(240)
 	var v: VBoxContainer = parts[1]
@@ -314,7 +292,7 @@ func on_player_died() -> void:
 	v.add_child(UI.wrap_label("A névoa rosada tenta apagar seu nome... mas o estandarte de Valdora ainda queima.", 220, 8, UI.DIM))
 	if lost > 0:
 		v.add_child(UI.label("Moedas perdidas: %d" % lost, 8, Color(1, 0.7, 0.6)))
-	v.add_child(UI.label("Melhorias, chaves e baús abertos foram mantidos.", 7, UI.DIM))
+	v.add_child(UI.label("Melhorias, chaves e segredos encontrados foram mantidos.", 7, UI.DIM))
 	v.add_child(UI.button("Levantar no último estandarte", func():
 		close_menu()
 		level.respawn_enemies()
@@ -333,7 +311,7 @@ func show_pause() -> void:
 	v.add_child(_title_label("Pausa", 14))
 	v.add_child(UI.button("Continuar", close_menu))
 	v.add_child(UI.button("Diário", func(): show_journal(show_pause)))
-	v.add_child(UI.button("Armas", func(): show_forge(show_pause, false)))
+	v.add_child(UI.button("Espadão", func(): show_forge(show_pause, false)))
 	v.add_child(UI.button("Configurações", func(): show_settings(show_pause)))
 	v.add_child(UI.button("Controles", func(): show_controls(show_pause)))
 	v.add_child(UI.button("Salvar e voltar ao menu", func():
@@ -352,7 +330,7 @@ func open_rest_menu(first: bool) -> void:
 	if first:
 		msg = "O estandarte volta a queimar. " + msg
 	v.add_child(UI.wrap_label(msg + "\nOs corrompidos da região voltaram a se erguer.", 210, 7, UI.DIM))
-	v.add_child(UI.button("Forja (melhorar armas)", func(): show_forge(func(): open_rest_menu(false), true)))
+	v.add_child(UI.button("Forja (melhorar o Espadão)", func(): show_forge(func(): open_rest_menu(false), true)))
 	v.add_child(UI.button("Diário", func(): show_journal(func(): open_rest_menu(false))))
 	v.add_child(UI.button("Seguir viagem", close_menu))
 	_menu_stack.clear()
@@ -361,48 +339,52 @@ func open_rest_menu(first: bool) -> void:
 
 func show_forge(back: Callable, can_buy: bool) -> void:
 	get_tree().paused = true
-	var parts := _centered_panel(440)
+	var w := "espadao"
+	var d: Dictionary = WeaponsData.WEAPONS[w]
+	var lvl := Game.weapon_level(w)
+	var parts := _centered_panel(360)
 	var v: VBoxContainer = parts[1]
-	v.add_child(_title_label("Forja" if can_buy else "Armas", 12))
-	var coins := UI.label("Moedas: %d" % int(Game.progress.coins), 8, UI.GOLD)
-	v.add_child(coins)
-	if not can_buy:
-		v.add_child(UI.label("Melhorias só podem ser compradas na forja de um estandarte.", 7, UI.DIM))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 4)
-	v.add_child(h)
-	for w in Game.WEAPON_ORDER:
-		var d: Dictionary = WeaponsData.WEAPONS[w]
-		var lvl := Game.weapon_level(w)
-		var card := VBoxContainer.new()
-		card.custom_minimum_size = Vector2(102, 0)
-		card.add_child(UI.icon("res://assets/%s.png" % d.icone))
-		var nm := UI.label("%s  Nv %d" % [d.nome, lvl], 8, UI.GOLD, true)
-		card.add_child(nm)
-		for ab in d.habilidades:
-			var col := UI.PARCH if lvl >= int(ab.nivel) else UI.DIM
-			card.add_child(UI.wrap_label("• %s%s" % [ab.nome, "" if lvl >= int(ab.nivel) else " (Nv %d)" % int(ab.nivel)], 100, 6, col))
-		if lvl < 3:
-			var up: Dictionary = d.melhorias[lvl - 1]
-			card.add_child(UI.wrap_label(String(up.desc), 100, 6, Color(0.75, 0.9, 0.75)))
-			var wid: String = w
-			var cost := int(up.custo)
-			var b := UI.button("Melhorar (%d)" % cost, func():
-				if int(Game.progress.coins) >= cost:
-					Game.progress.coins = int(Game.progress.coins) - cost
-					Game.progress.weapon_levels[wid] = Game.weapon_level(wid) + 1
-					Game.save_progress()
-					Sfx.play("level_up")
-					if Game.player:
-						Game.player._update_resources()
-					show_forge(back, can_buy)
-				else:
-					Sfx.play("ui_back"), 7)
-			b.disabled = not can_buy or int(Game.progress.coins) < cost
-			card.add_child(b)
-		else:
-			card.add_child(UI.label("Nível máximo", 7, UI.GOLD))
-		h.add_child(card)
+	v.add_child(_title_label("Forja — Espadão" if can_buy else "Espadão", 12))
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	top.add_child(UI.icon("res://assets/%s.png" % d.icone))
+	var info := VBoxContainer.new()
+	info.add_child(UI.label("Nível %d de %d" % [lvl, Game.MAX_WEAPON_LEVEL], 9, UI.GOLD, true))
+	info.add_child(UI.label("Moedas: ∞ (ilimitadas)" if Game.INFINITE_COINS else "Moedas: %d" % int(Game.progress.coins), 7, UI.GOLD))
+	top.add_child(info)
+	v.add_child(top)
+	for ab in d.habilidades:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var unlocked := lvl >= int(ab.nivel)
+		var ic := UI.icon("res://assets/%s.png" % ab.icone)
+		ic.modulate.a = 1.0 if unlocked else 0.35
+		row.add_child(ic)
+		var col := VBoxContainer.new()
+		var key := Game.primary_key_name("habilidade%d" % int(ab.nivel))
+		col.add_child(UI.label("Nv %d — %s [%s]%s" % [int(ab.nivel), ab.nome, key, "" if unlocked else "  (bloqueada)"], 8, UI.PARCH if unlocked else UI.DIM, true))
+		col.add_child(UI.wrap_label(String(ab.desc), 290, 6, UI.PARCH if unlocked else UI.DIM))
+		row.add_child(col)
+		v.add_child(row)
+	if lvl < Game.MAX_WEAPON_LEVEL:
+		var up: Dictionary = d.melhorias[lvl - 1]
+		v.add_child(UI.wrap_label("Próximo nível: " + String(up.desc), 340, 7, Color(0.75, 0.9, 0.75)))
+		var cost := 0 if Game.INFINITE_COINS else int(up.custo)
+		var b := UI.button("Melhorar para o nível %d" % (lvl + 1) + ("" if Game.INFINITE_COINS else " (%d moedas)" % cost), func():
+			if int(Game.progress.coins) >= cost:
+				Game.progress.coins = int(Game.progress.coins) - cost
+				Game.progress.weapon_levels[w] = lvl + 1
+				Game.save_progress()
+				Sfx.play("level_up")
+				show_forge(back, can_buy)
+			else:
+				Sfx.play("ui_back"))
+		b.disabled = not can_buy or int(Game.progress.coins) < cost
+		v.add_child(b)
+		if not can_buy:
+			v.add_child(UI.label("Melhorias só na forja de um estandarte ([%s] para descansar)." % Game.primary_key_name("interagir"), 6, UI.DIM))
+	else:
+		v.add_child(UI.label("Nível máximo — todas as habilidades liberadas.", 8, UI.GOLD))
 	v.add_child(UI.button("Voltar", func(): back.call()))
 	_menu_stack.clear()
 	_menu_stack.append(back)
@@ -570,7 +552,7 @@ func show_stage_complete() -> void:
 	v.add_child(_title_label("Vila em Ruínas — concluída", 13))
 	v.add_child(UI.wrap_label("Aldren deixa Brumália para trás. Além do arco, as árvores colossais da Floresta dos Antigos esperam — e algo antigo se mexe sob suas raízes.", 300, 8))
 	var mins := int(float(Game.progress.playtime) / 60.0)
-	v.add_child(UI.label("Tempo: %d min   Moedas: %d   Quedas: %d" % [mins, int(Game.progress.coins), int(Game.progress.deaths)], 7, UI.DIM))
+	v.add_child(UI.label("Tempo: %d min   Nível do Espadão: %d   Quedas: %d" % [mins, Game.weapon_level("espadao"), int(Game.progress.deaths)], 7, UI.DIM))
 	v.add_child(UI.wrap_label("Fim da Etapa 1. A Floresta dos Antigos chega na próxima etapa do desenvolvimento.", 300, 7, UI.GOLD))
 	v.add_child(UI.button("Continuar explorando a vila", close_menu))
 	v.add_child(UI.button("Voltar ao menu", show_title))

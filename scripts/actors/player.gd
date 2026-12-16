@@ -1,15 +1,13 @@
 extends "res://scripts/actors/actor.gd"
 ## O cavaleiro Aldren: movimentação, esquiva, escadas, interação, dano e troca de armas.
-## A lógica de cada categoria de arma fica em scripts/weapons/.
+## A lógica do Espadão (única arma) fica em scripts/weapons/espadao.gd.
 
 const Combat = preload("res://scripts/combat/combat.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
 const WEAPON_SCRIPTS := {
 	"espadao": preload("res://scripts/weapons/espadao.gd"),
-	"orbe": preload("res://scripts/weapons/orbe.gd"),
-	"adaga": preload("res://scripts/weapons/adaga.gd"),
-	"escudo": preload("res://scripts/weapons/escudo.gd"),
 }
+const ABILITY_COUNT := 4
 
 # Movimento
 const RUN_SPEED := 132.0
@@ -45,16 +43,10 @@ var drop_t := 0.0
 var last_safe := Vector2.ZERO
 var potions := 3
 var cooldowns := {}
-var energy := 100.0
-var energy_max := 100.0
-var guard := 60.0
-var guard_max := 60.0
-var guard_delay := 0.0
 var interact_target: Node = null
 var _was_on_floor := true
 var _step_t := 0.0
 var _item_done := false
-var orb_sprite: AnimatedSprite2D
 var input_enabled := true
 var stats := {"golpes": 0, "esquivas": 0, "aparos": 0}
 
@@ -68,19 +60,7 @@ func _ready() -> void:
 	setup_body(Vector2(12, 28), Game.L_PLAYER)
 	for w in Game.WEAPON_ORDER:
 		weapons[w] = WEAPON_SCRIPTS[w].new(self, w)
-		cooldowns[w] = [0.0, 0.0]
-	orb_sprite = AnimatedSprite2D.new()
-	orb_sprite.sprite_frames = Game.strip_frames("effects/orb")
-	orb_sprite.play("default")
-	orb_sprite.z_index = 2
-	add_child(orb_sprite)
-	var glow := Sprite2D.new()
-	glow.texture = Game.tex("res://assets/effects/glow_magic.png")
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	glow.material = mat
-	glow.modulate.a = 0.6
-	orb_sprite.add_child(glow)
+		cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
 	max_hp = float(Game.progress.max_hp)
 	hp = max_hp
 	potions = int(Game.progress.potions_max)
@@ -98,9 +78,7 @@ func equip(w: String, silent := false) -> void:
 	weapon_id = w
 	weapon = weapons[w]
 	setup_sprite(WeaponsData.WEAPONS[w].sheet)
-	_update_resources()
 	weapon.on_equip()
-	orb_sprite.visible = w == "orbe"
 	Game.progress.weapon = w
 	if not silent:
 		flash(0.8, Color(1, 0.9, 0.6))
@@ -108,19 +86,6 @@ func equip(w: String, silent := false) -> void:
 		if level():
 			level().fx("effects/spark_magic", global_position + Vector2(0, -16))
 	weapon_changed.emit()
-
-
-func _update_resources() -> void:
-	var lv := Game.weapon_level("orbe")
-	energy_max = 100.0 + (25.0 if lv >= 2 else 0.0)
-	energy = minf(energy, energy_max)
-	guard_max = 60.0 + (25.0 if Game.weapon_level("escudo") >= 2 else 0.0)
-	guard = minf(guard, guard_max)
-
-
-func cycle_weapon() -> void:
-	var i := Game.WEAPON_ORDER.find(weapon_id)
-	equip(Game.WEAPON_ORDER[(i + 1) % Game.WEAPON_ORDER.size()])
 
 
 func damage_mult() -> float:
@@ -140,7 +105,6 @@ func start_cooldown(i: int) -> void:
 func _physics_process(delta: float) -> void:
 	_process_flash(delta)
 	_timers(delta)
-	_update_orb(delta)
 	if dead:
 		apply_gravity(delta)
 		velocity.x = move_toward(velocity.x, 0, DECEL * delta)
@@ -174,13 +138,8 @@ func _timers(delta: float) -> void:
 	coyote_t = maxf(0.0, coyote_t - delta)
 	jump_buffer_t = maxf(0.0, jump_buffer_t - delta)
 	for w in cooldowns.keys():
-		for i in 2:
+		for i in ABILITY_COUNT:
 			cooldowns[w][i] = maxf(0.0, cooldowns[w][i] - delta)
-	var regen := 16.0 if Game.weapon_level("orbe") < 3 else 24.0
-	energy = minf(energy_max, energy + regen * delta)
-	guard_delay = maxf(0.0, guard_delay - delta)
-	if guard_delay <= 0.0:
-		guard = minf(guard_max, guard + 22.0 * delta)
 	if drop_t > 0.0:
 		drop_t -= delta
 		if drop_t <= 0.0:
@@ -188,20 +147,6 @@ func _timers(delta: float) -> void:
 	# piscar durante invulnerabilidade
 	if visual:
 		visual.modulate.a = 0.45 if (invuln > 0.0 and state != "dodge" and int(invuln * 20) % 2 == 0) else 1.0
-
-
-func _update_orb(delta: float) -> void:
-	if not orb_sprite.visible:
-		return
-	var t := Time.get_ticks_msec() / 1000.0
-	var target := Vector2(-12 * facing, -36 + sin(t * 3.0) * 2.5)
-	if state == "attack" or state == "charge" or state == "ability":
-		target = Vector2(14 * facing, -26)
-	orb_sprite.position = orb_sprite.position.lerp(target, minf(1.0, delta * 12.0))
-
-
-func orb_world_pos() -> Vector2:
-	return orb_sprite.global_position if orb_sprite.visible else global_position + Vector2(14 * facing, -24)
 
 
 func pressed(action: String) -> bool:
@@ -302,12 +247,10 @@ func _handle_common_actions() -> bool:
 	if pressed("secundario"):
 		weapon.on_secondary()
 		return true
-	if pressed("habilidade1"):
-		weapon.on_ability(0)
-		return true
-	if pressed("habilidade2"):
-		weapon.on_ability(1)
-		return true
+	for i in ABILITY_COUNT:
+		if pressed("habilidade%d" % (i + 1)):
+			weapon.on_ability(i)
+			return true
 	if is_on_floor():
 		if pressed("interagir") and interact_target != null and is_instance_valid(interact_target):
 			set_state("interact")
@@ -317,13 +260,6 @@ func _handle_common_actions() -> bool:
 			return true
 		if pressed("pocao"):
 			_start_item()
-			return true
-		for i in 4:
-			if pressed("arma%d" % (i + 1)) and Game.WEAPON_ORDER[i] != weapon_id:
-				equip(Game.WEAPON_ORDER[i])
-				return true
-		if pressed("trocar_arma"):
-			cycle_weapon()
 			return true
 	return false
 
@@ -428,7 +364,7 @@ func _state_dodge(delta: float) -> void:
 	apply_gravity(delta)
 	if state_t >= DODGE_TIME:
 		set_state("normal")
-		opportunity_t = 0.45 if Game.weapon_level("adaga") < 3 else 0.7
+		opportunity_t = 0.45
 		play("run" if absf(axis_x()) > 0.1 else "idle")
 
 
@@ -506,10 +442,8 @@ func _state_interact(delta: float) -> void:
 func refill() -> void:
 	hp = max_hp
 	potions = int(Game.progress.potions_max)
-	energy = energy_max
-	guard = guard_max
 	for w in cooldowns.keys():
-		cooldowns[w] = [0.0, 0.0]
+		cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
 	hp_changed.emit()
 
 

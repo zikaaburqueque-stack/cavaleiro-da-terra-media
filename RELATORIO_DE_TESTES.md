@@ -11,8 +11,11 @@ Também foi conferido no navegador (GitHub Pages): tela inicial, escolha de esti
 ## O que o teste automático verifica
 - Fase e cavaleiro são criados; mapa da Vila carregado (278 × 30 blocos); cavaleiro em pé no chão.
 - Andar, pular (altura mínima), aterrissar e esquivar.
-- Para **cada uma das 4 armas**: troca pelo atalho, usa a própria spritesheet, o ataque básico causa dano, a ação secundária funciona (golpe carregado, esfera, estocada, bloqueio), as 2 habilidades entram em recarga e causam dano.
-- Escudo: o aparo devolve uma flecha inimiga.
+- Só existe o Espadão e não há troca de armas.
+- Ataque básico e golpe carregado causam dano.
+- No nível 1, as habilidades 2 e 4 ficam bloqueadas; o nível 4 aumenta o dano.
+- As **4 habilidades** do Espadão entram em recarga e causam dano; o cavaleiro volta ao normal depois da Fúria do Sol Partido.
+- Moedas ilimitadas (gastar não diminui); a forja melhora de graça e sobe o nível.
 - Dano recebido e poção que cura.
 - Estandarte: detectado, ativado, progresso salvo em arquivo, menu de descanso, forja e diário abrem, progresso recarregado.
 - Morte, tela de derrota, retorno ao último estandarte com vida cheia.
@@ -34,6 +37,9 @@ Também foi conferido no navegador (GitHub Pages): tela inicial, escolha de esti
 |---|---|
 | 2 | Floresta dos Antigos e Minas Profundas (elevadores, pontes, armadilhas); criatura voadora e criatura das minas; **Fera das Raízes Antigas** |
 | 3 | Fortaleza Caída (guardião blindado; **Guardião da Fortaleza Caída**), Terras Cinzentas, Santuário Final; **Cavaleiro Corrompido** (chefe final); relíquias com efeitos especiais; tela de vitória final |
-| Contínuo | Variações visuais de armadura por equipamento, mais variações dentro de cada categoria de arma, ajustes de balanceamento a partir dos seus testes |
+| Contínuo | Variações visuais de armadura por equipamento, ajustes de balanceamento a partir dos seus testes |
+
+## Mudanças de escopo registradas
+- 15/12/2026 — a pedido do Léo: retiradas as armas Orbe, Adaga e Escudo; o Espadão passou a ter 4 níveis com 4 habilidades; moedas ilimitadas.
 
 Nada do que está na tabela acima foi declarado como pronto.

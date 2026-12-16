@@ -567,6 +567,20 @@ def icon_ability(kind):
         poly(img, [(8, 3), (16, 3), (16, 11), (12, 17), (8, 11)], C['cloth'])
         for k in range(3):
             line(img, (2, 6 + k * 4), (6, 6 + k * 4), C['gold'])
+    elif kind == 'giratoria':
+        ellipse(img, 10, 10, 7, 4, C['iron_l'])
+        ellipse(img, 10, 10, 5, 2.5, hexc('#382c42'))
+        line(img, (3, 10), (17, 10), C['iron_l'], 2)
+        px(img, 17, 9, C['white'])
+        px(img, 3, 11, C['white'])
+    elif kind == 'furia':
+        ellipse(img, 10, 7, 4, 4, C['gold'])
+        ellipse(img, 10, 7, 2.5, 2.5, C['gold_l'])
+        for k in range(8):
+            a = k * 0.785
+            px(img, 10 + math.cos(a) * 6, 7 + math.sin(a) * 6, C['gold'])
+        line(img, (10, 9), (10, 18), C['iron_l'], 2)
+        rect(img, 4, 17, 16, 18, C['stone_m'])
     elif kind == 'onda':
         poly(img, [(2, 17), (6, 8), (10, 13), (14, 6), (18, 17)], C['gold'])
         poly(img, [(5, 17), (7, 12), (10, 15), (13, 11), (15, 17)], C['gold_l'])
@@ -638,28 +652,16 @@ def main():
     save_strip('effects', 'glow_warm', [glow(32, (255, 170, 80))], fps=1)
     save_strip('effects', 'glow_magic', [glow(24, (110, 200, 255))], fps=1)
     save_strip('effects', 'glow_corrupt', [glow(24, (230, 80, 160))], fps=1)
-    save_strip('effects', 'orb', orb_frames(), fps=12)
-    save_strip('effects', 'bolt', bolt_frames(), fps=16)
-    save_strip('effects', 'sphere', sphere_frames(), fps=12)
-    save_strip('effects', 'rune', rune_frames(), fps=12)
     save_strip('effects', 'arrow', arrow_frame(), fps=1)
-    save_strip('effects', 'explosion_magic', explosion_frames(C['magic_l'], C['magic_m'], C['magic_d']), fps=18, loop=False)
     save_strip('effects', 'explosion_corrupt', explosion_frames(C['corrupt_l'], C['corrupt'], C['corrupt_d'], n=7, size=64), fps=16, loop=False)
+    save_strip('effects', 'sun_burst', explosion_frames(C['white'], C['gold_l'], C['gold'], n=8, size=112), fps=16, loop=False)
     steel = (C['white'], C['iron_l'], hexc('#8a90a8'))
     save_strip('effects', 'slash_espadao', arc_frames(96, 80, 46, 30, -110, 60, steel, 5, cx=30, cy=44), fps=22, loop=False)
     save_strip('effects', 'slash_espadao_v', arc_frames(96, 80, 46, 30, -100, 80, steel, 5, cx=30, cy=40), fps=22, loop=False)
     save_strip('effects', 'slash_espadao_up', arc_frames(96, 80, 46, 30, 70, -100, steel, 5, cx=30, cy=40), fps=22, loop=False)
-    quick = (C['white'], hexc('#ffd8a8'), hexc('#b0806a'))
-    save_strip('effects', 'slash_adaga', arc_frames(48, 40, 22, 14, -70, 50, quick, 3, cx=12, cy=20), fps=30, loop=False)
-    save_strip('effects', 'slash_adaga_up', arc_frames(48, 48, 22, 14, 60, -100, quick, 3, cx=14, cy=26), fps=30, loop=False)
-    save_strip('effects', 'thrust_adaga', thrust_frames(48, 12, quick), fps=24, loop=False)
-    save_strip('effects', 'thrust_espadao', thrust_frames(80, 16, steel, 4), fps=24, loop=False)
-    shieldc = (C['gold_l'], C['gold'], C['white'])
-    save_strip('effects', 'bash', arc_frames(40, 48, 20, 12, -60, 60, (C['gold_l'], C['gold'], C['gold_d']), 4, cx=8, cy=24), fps=24, loop=False)
+    save_strip('effects', 'slash_spin', arc_frames(112, 72, 46, 32, -180, 180, steel, 6, cx=56, cy=36), fps=24, loop=False)
     save_strip('effects', 'shockwave', wave_frames(48, 28, (C['gold_l'], C['gold'], C['white'])), fps=18, loop=False)
     save_strip('effects', 'shockwave_stone', wave_frames(48, 28, (C['stone_l'], C['stone_m'], C['iron_l'])), fps=18, loop=False)
-    save_strip('effects', 'pulse_ring', ring_frames(112, (C['magic_l'], C['magic_m'])), fps=20, loop=False)
-    save_strip('effects', 'parry_ring', ring_frames(48, (C['white'], C['gold'])), fps=24, loop=False)
     save_strip('effects', 'spark_hit', spark_frames(24, (C['white'], C['gold'])), fps=24, loop=False)
     save_strip('effects', 'spark_metal', spark_frames(20, (C['white'], C['iron_l']), rays=8, seed=5), fps=24, loop=False)
     save_strip('effects', 'spark_magic', spark_frames(24, (C['magic_l'], C['magic_m']), seed=8), fps=24, loop=False)
@@ -668,9 +670,8 @@ def main():
     save_strip('effects', 'flare', flare_frames(), fps=14, loop=False)
     save_strip('effects', 'warn', warn_frames(), fps=8)
     save_strip('effects', 'telegraph', telegraph_frames(), fps=10)
-    for k in ('espadao', 'orbe', 'adaga', 'escudo'):
-        save_strip('ui', 'weapon_' + k, [icon_weapon(k)], fps=1)
-    for k in ('sismico', 'devastador', 'pulso', 'chuva', 'investida', 'tempestade', 'carga', 'onda'):
+    save_strip('ui', 'weapon_espadao', [icon_weapon('espadao')], fps=1)
+    for k in ('sismico', 'devastador', 'giratoria', 'furia'):
         save_strip('ui', 'ability_' + k, [icon_ability(k)], fps=1)
     for k, im in ui_misc().items():
         save_strip('ui', k, [im], fps=1)

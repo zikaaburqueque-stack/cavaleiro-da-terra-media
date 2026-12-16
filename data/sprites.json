@@ -104,34 +104,6 @@
   "fps": 1,
   "loop": true
  },
- "effects/orb": {
-  "w": 16,
-  "h": 16,
-  "frames": 8,
-  "fps": 12,
-  "loop": true
- },
- "effects/bolt": {
-  "w": 16,
-  "h": 10,
-  "frames": 4,
-  "fps": 16,
-  "loop": true
- },
- "effects/sphere": {
-  "w": 24,
-  "h": 24,
-  "frames": 4,
-  "fps": 12,
-  "loop": true
- },
- "effects/rune": {
-  "w": 12,
-  "h": 12,
-  "frames": 4,
-  "fps": 12,
-  "loop": true
- },
  "effects/arrow": {
   "w": 14,
   "h": 5,
@@ -139,17 +111,17 @@
   "fps": 1,
   "loop": true
  },
- "effects/explosion_magic": {
-  "w": 48,
-  "h": 48,
-  "frames": 7,
-  "fps": 18,
-  "loop": false
- },
  "effects/explosion_corrupt": {
   "w": 64,
   "h": 64,
   "frames": 7,
+  "fps": 16,
+  "loop": false
+ },
+ "effects/sun_burst": {
+  "w": 112,
+  "h": 112,
+  "frames": 8,
   "fps": 16,
   "loop": false
  },
@@ -174,38 +146,10 @@
   "fps": 22,
   "loop": false
  },
- "effects/slash_adaga": {
-  "w": 48,
-  "h": 40,
-  "frames": 3,
-  "fps": 30,
-  "loop": false
- },
- "effects/slash_adaga_up": {
-  "w": 48,
-  "h": 48,
-  "frames": 3,
-  "fps": 30,
-  "loop": false
- },
- "effects/thrust_adaga": {
-  "w": 48,
-  "h": 12,
-  "frames": 3,
-  "fps": 24,
-  "loop": false
- },
- "effects/thrust_espadao": {
-  "w": 80,
-  "h": 16,
-  "frames": 4,
-  "fps": 24,
-  "loop": false
- },
- "effects/bash": {
-  "w": 40,
-  "h": 48,
-  "frames": 4,
+ "effects/slash_spin": {
+  "w": 112,
+  "h": 72,
+  "frames": 6,
   "fps": 24,
   "loop": false
  },
@@ -221,20 +165,6 @@
   "h": 28,
   "frames": 6,
   "fps": 18,
-  "loop": false
- },
- "effects/pulse_ring": {
-  "w": 112,
-  "h": 112,
-  "frames": 6,
-  "fps": 20,
-  "loop": false
- },
- "effects/parry_ring": {
-  "w": 48,
-  "h": 48,
-  "frames": 6,
-  "fps": 24,
   "loop": false
  },
  "effects/spark_hit": {
@@ -300,27 +230,6 @@
   "fps": 1,
   "loop": true
  },
- "ui/weapon_orbe": {
-  "w": 32,
-  "h": 32,
-  "frames": 1,
-  "fps": 1,
-  "loop": true
- },
- "ui/weapon_adaga": {
-  "w": 32,
-  "h": 32,
-  "frames": 1,
-  "fps": 1,
-  "loop": true
- },
- "ui/weapon_escudo": {
-  "w": 32,
-  "h": 32,
-  "frames": 1,
-  "fps": 1,
-  "loop": true
- },
  "ui/ability_sismico": {
   "w": 20,
   "h": 20,
@@ -335,42 +244,14 @@
   "fps": 1,
   "loop": true
  },
- "ui/ability_pulso": {
+ "ui/ability_giratoria": {
   "w": 20,
   "h": 20,
   "frames": 1,
   "fps": 1,
   "loop": true
  },
- "ui/ability_chuva": {
-  "w": 20,
-  "h": 20,
-  "frames": 1,
-  "fps": 1,
-  "loop": true
- },
- "ui/ability_investida": {
-  "w": 20,
-  "h": 20,
-  "frames": 1,
-  "fps": 1,
-  "loop": true
- },
- "ui/ability_tempestade": {
-  "w": 20,
-  "h": 20,
-  "frames": 1,
-  "fps": 1,
-  "loop": true
- },
- "ui/ability_carga": {
-  "w": 20,
-  "h": 20,
-  "frames": 1,
-  "fps": 1,
-  "loop": true
- },
- "ui/ability_onda": {
+ "ui/ability_furia": {
   "w": 20,
   "h": 20,
   "frames": 1,

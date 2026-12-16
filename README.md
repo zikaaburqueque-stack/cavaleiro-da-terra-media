@@ -9,19 +9,28 @@ Feito em **Godot 4.3** com **GDScript** (projeto 2D nativo).
 
 ---
 
+## Mudança de projeto (pedido do Léo, 15/12/2026)
+
+- O jogo agora tem **uma única arma: o Espadão**. Orbe, Adaga e Escudo foram retirados (continuam no histórico do Git, se um dia quiser voltar).
+- O Espadão tem **4 níveis**, e cada nível libera uma habilidade diferente.
+- **Moedas ilimitadas**: a forja não cobra e cair não tira moedas.
+
+Isso substitui a regra das "quatro categorias de arma" do documento mestre.
+
 ## Estado atual: Etapa 1 — Vila em Ruínas
 
 | Item | Situação |
 |---|---|
 | Movimento (corrida com aceleração, pulo variável, *coyote time*, esquiva com invulnerabilidade, escadas, descer de plataformas) | ✅ |
-| 4 categorias de arma independentes: **Espadão, Orbe, Adaga e Escudo** — golpes, 2 habilidades, animações, efeitos, sons e 3 níveis de melhoria cada | ✅ |
+| **Espadão**: combo de 2 golpes, mergulho aéreo, golpe carregado e **4 habilidades em 4 níveis** (animações, efeitos e sons próprios) | ✅ |
+| Moedas ilimitadas | ✅ |
 | Inimigos: Soldado Corrompido, Arqueiro Corrompido, Saltador Cinzento (com aviso visual antes de atacar) | ✅ |
 | Chefe extra da Vila: **Sentinela do Portão** (2 fases, varredura, golpe com ondas, investida, chuva de destroços) | ✅ |
 | Região feita à mão: Vila em Ruínas (estrada, casas, porão com segredo, portão trancado, espinhos, terraço, praça/arena) | ✅ |
 | Estandartes (descanso + salvamento), forja, baús, moedas, chave, fragmento de vida, pedra de memória, diário | ✅ |
 | Menus: inicial, escolha de estilo, pausa, configurações (áudio, tela, texto, tremor, clarões), controles remapeáveis, derrota, fim de etapa | ✅ |
 | Salvamento local (tolerante a arquivo ausente ou corrompido) e opção de apagar com confirmação | ✅ |
-| Teste automático que joga a fase sozinho a cada envio | ✅ 63 verificações |
+| Teste automático que joga a fase sozinho a cada envio | ✅ |
 | Regiões 2–6 e os 3 chefes da campanha (Guardião da Fortaleza Caída, Fera das Raízes Antigas, Cavaleiro Corrompido) | ⏳ próximas etapas |
 | Inimigos voador, guardião blindado e criatura das minas | ⏳ próximas etapas |
 
@@ -38,27 +47,28 @@ Todos podem ser trocados em **Configurações → Controles**. Controle/gamepad 
 | Descer de plataforma de madeira | ↓ + Espaço | ↓ + A |
 | Subir/descer escada | W / S | ↑ / ↓ |
 | Esquivar | Shift | B |
-| Atacar | J ou clique esquerdo | X |
-| Defesa / golpe carregado / estocada | K ou clique direito | Y |
-| Habilidade 1 | Q | RB |
-| Habilidade 2 (libera no nível 2 da arma) | R | RT |
+| Atacar (no ar: mergulho) | J ou clique esquerdo | X |
+| Golpe carregado (segure e solte) | K ou clique direito | Y |
+| Habilidade 1 — Impacto Sísmico | Q | RB |
+| Habilidade 2 — Corte Devastador | R | RT |
+| Habilidade 3 — Lâmina Giratória | C | LB |
+| Habilidade 4 — Fúria do Sol Partido | V | clique do analógico direito |
 | Interagir (estandarte, baú, portão, pedra) | E | ↑ no direcional |
 | Poção | F | LT |
-| Trocar arma | 1, 2, 3, 4 ou Tab | LB |
 | Pausar | Esc ou P | Start |
 
-## As quatro categorias de arma
+## O Espadão e seus 4 níveis
 
-Cada uma funciona sozinha — nenhuma depende de outra. Troque a qualquer momento.
+Golpes básicos: combo pesado de 2 golpes; no ar, **mergulho** com impacto no pouso; segure **K** para um **golpe carregado** (quanto mais carregar, mais dano).
 
-- **Espadão** (força): combo pesado de 2 golpes; no ar, mergulho com impacto no pouso; segure **K** para carregar um golpe ascendente. *Impacto Sísmico* (ondas de pedra) e *Corte Devastador* (investida imparável). Lento para se recuperar.
-- **Orbe** (magia): dardos arcanos que gastam **Energia**; segure **K** para uma esfera explosiva. *Pulso Arcano* (empurra e desfaz projéteis) e *Chuva de Runas* (teleguiadas). Fraco de perto.
-- **Adaga** (velocidade): combo de 4 golpes, golpes aéreos, estocada no **K**. Atacar logo depois de esquivar dá o **Golpe Oportuno** (crítico ×2). *Investida Precisa* (invulnerável) e *Tempestade de Lâminas*. Alcance curto.
-- **Escudo** (defesa): empurrões e queda esmagadora; segure **K** para **bloquear** (gasta **Guarda**). Apertar **K** bem na hora do golpe faz um **aparo**: atordoa o inimigo, devolve flechas e libera o **contra-ataque**. *Investida de Escudo* e *Onda de Choque*. Pouco dano direto.
+| Nível | Habilidade | Tecla | O que faz |
+|---|---|---|---|
+| 1 | **Impacto Sísmico** | Q | Crava a lâmina no chão e solta ondas de pedra para os dois lados. |
+| 2 | **Corte Devastador** | R | Investida com um corte que não pode ser interrompido. |
+| 3 | **Lâmina Giratória** | C | Gira com o espadão e acerta várias vezes dos dois lados. |
+| 4 | **Fúria do Sol Partido** | V | Salta, mergulha com a lâmina e explode em luz, com ondas douradas para os dois lados. |
 
-**Melhorias:** descanse num estandarte → **Forja**. Nível 2 = 60 moedas (libera a 2ª habilidade), nível 3 = 150 moedas.
-
-**Ao cair:** você volta ao último estandarte e perde 25% das moedas. Melhorias, chaves, baús e segredos encontrados ficam salvos.
+Cada nível também aumenta o dano (×1,15 no 2, ×1,3 no 3, ×1,5 no 4). Suba de nível na **Forja** de qualquer estandarte — é de graça, porque as moedas são ilimitadas.
 
 ## Como rodar e exportar
 
@@ -66,7 +76,7 @@ Cada uma funciona sozinha — nenhuma depende de outra. Troque a qualquer moment
 É só abrir o link acima. Cada envio para a branch `main` dispara o GitHub Actions (`.github/workflows/publicar.yml`), que:
 1. baixa o Godot 4.3 e os modelos de exportação;
 2. importa os recursos;
-3. **roda o teste automático** (o jogo joga a fase sozinho e confere 63 itens) — se algo falhar, nada é publicado;
+3. **roda o teste automático** (o jogo joga a fase sozinho e confere cada sistema) — se algo falhar, nada é publicado;
 4. exporta para Web (sem *threads*, compatível com o GitHub Pages) e publica.
 
 ### No Godot (opcional)
@@ -90,11 +100,11 @@ scripts/
   core/autotest.gd               teste automático
   world/level.gd                 monta a região a partir do mapa ASCII
   actors/                        actor, player, enemy, soldier, archer, jumper, boss_sentinel
-  weapons/                       weapon_base + espadao, orbe, adaga, escudo (uma por categoria)
+  weapons/                       weapon_base + espadao (a única arma)
   combat/combat.gd               aplicação de golpes
   objects/                       projéteis, efeitos, estandarte, baú, itens, portões, placas, saída
   ui/                            tema e HUD
-  data/weapons_data.gd           dados das armas (dano, caixas, habilidades, melhorias)
+  data/weapons_data.gd           dados do Espadão (dano, caixas, 4 habilidades, níveis)
   data/region_text.gd            textos das placas, pedras de memória e diário
   data/meta.gd                   (gerado) metadados de sprites e mapas
 data/levels/vila.txt             mapa da Vila desenhado à mão

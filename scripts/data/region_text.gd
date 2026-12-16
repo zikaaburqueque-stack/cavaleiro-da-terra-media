@@ -14,7 +14,7 @@ const SIGNS := {
 	"vila": [
 		"Estrada de Brumália.\n{mover_esquerda}/{mover_direita}: andar.  {pular}: pular — segure para ir mais alto.",
 		"{esquivar}: esquivar (você fica invulnerável por um instante).\n{atacar}: atacar.  {secundario}: defesa ou golpe carregado.",
-		"Quatro estilos de combate: {arma1} Espadão, {arma2} Orbe, {arma3} Adaga, {arma4} Escudo ({trocar_arma} alterna).\n{habilidade1}/{habilidade2}: habilidades.  {pocao}: poção.",
+		"O Espadão tem quatro habilidades, uma por nível: {habilidade1}, {habilidade2}, {habilidade3} e {habilidade4}.\nMelhore-o na forja dos estandartes.  {pocao}: poção.",
 		"Estandartes de Valdora ainda queimam. Aperte {interagir} para descansar, salvar e usar a forja.\nDescansar faz os corrompidos voltarem.",
 		"Portão trancado. A chave do guarda caiu no porão da vila.",
 		"Adiante, a praça do sino. Algo enorme guarda o portão para a Floresta dos Antigos.",

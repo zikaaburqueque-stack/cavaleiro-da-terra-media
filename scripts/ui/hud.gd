@@ -1,6 +1,6 @@
 extends Control
-## HUD: vida, recurso da arma (Energia arcana ou Guarda), poções, moedas, chave,
-## arma atual com as quatro categorias, habilidades com recarga, aviso de interação e barra do chefe.
+## HUD: vida, poções, moedas (ilimitadas), chave, Espadão com nível e as quatro habilidades
+## com recarga, aviso de interação e barra do chefe.
 
 const UI = preload("res://scripts/ui/ui_kit.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
@@ -57,54 +57,34 @@ func _draw() -> void:
 	draw_texture(_tex.heart_full, Vector2(8, 8))
 	_bar(Rect2(20, 9, hp_w, 6), p.hp / p.max_hp, _hp_shown, Color(0.78, 0.18, 0.24))
 	_text(Vector2(24 + hp_w, 15), "%d/%d" % [int(ceil(p.hp)), int(p.max_hp)], 7, UI.PARCH)
-	# ---- recurso da arma
-	var res_name: String = WeaponsData.WEAPONS[p.weapon_id].recurso
 	var y := 20.0
-	if p.weapon_id == "orbe":
-		_bar(Rect2(20, y, 56, 3), p.energy / p.energy_max, 0.0, Color(0.35, 0.7, 1.0))
-		_text(Vector2(80, y + 4), res_name, 6, Color(0.6, 0.85, 1.0))
-		y += 7
-	elif p.weapon_id == "escudo":
-		_bar(Rect2(20, y, 56, 3), p.guard / p.guard_max, 0.0, Color(0.9, 0.72, 0.3))
-		_text(Vector2(80, y + 4), res_name, 6, UI.GOLD)
-		y += 7
 	# ---- poções
 	for i in int(Game.progress.potions_max):
 		draw_texture(_tex.potion if i < p.potions else _tex.potion_empty, Vector2(8 + i * 11, y + 2))
 	_text(Vector2(12 + int(Game.progress.potions_max) * 11, y + 11), Game.primary_key_name("pocao"), 6, UI.DIM)
 	# ---- moedas e chave
 	draw_texture(_tex.coin, Vector2(vs.x - 50, 8))
-	_text(Vector2(vs.x - 38, 16), str(int(Game.progress.coins)), 8, UI.GOLD)
+	_text(Vector2(vs.x - 38, 16), "∞" if Game.INFINITE_COINS else str(int(Game.progress.coins)), 9 if Game.INFINITE_COINS else 8, UI.GOLD)
 	if int(Game.progress.keys) > 0:
 		draw_texture(_tex.key, Vector2(vs.x - 50, 21))
-	# ---- arma atual + quatro categorias
+	# ---- espadão + quatro habilidades (uma por nível)
 	var base := Vector2(8, vs.y - 38)
+	var lvl := Game.weapon_level(p.weapon_id)
 	draw_texture(_tex["w_" + p.weapon_id], base)
-	_text(base + Vector2(0, -3), WeaponsData.WEAPONS[p.weapon_id].nome, 7, UI.PARCH)
-	for i in 4:
-		var w: String = Game.WEAPON_ORDER[i]
-		var r := Rect2(base + Vector2(38 + i * 12, 25), Vector2(10, 10))
-		draw_texture_rect(_tex["w_" + w], r, false, Color(1, 1, 1, 1.0 if w == p.weapon_id else 0.45))
-		if w == p.weapon_id:
-			draw_rect(r.grow(1), UI.GOLD, false, 1.0)
-	# ---- habilidades
+	_text(base + Vector2(0, -3), "%s  Nv %d" % [WeaponsData.WEAPONS[p.weapon_id].nome, lvl], 7, UI.PARCH)
 	var habs: Array = WeaponsData.WEAPONS[p.weapon_id].habilidades
-	for i in 2:
+	for i in habs.size():
 		var ab: Dictionary = habs[i]
-		var pos := base + Vector2(38 + i * 24, 0)
-		var locked := Game.weapon_level(p.weapon_id) < int(ab.nivel)
-		draw_texture(_tex["a_" + ab.id], pos, Color(1, 1, 1, 0.35 if locked else 1.0))
+		var pos := base + Vector2(38 + i * 24, 8)
+		var locked := lvl < int(ab.nivel)
+		draw_texture(_tex["a_" + ab.id], pos, Color(1, 1, 1, 0.3 if locked else 1.0))
 		var cd: float = p.cooldowns[p.weapon_id][i]
 		if cd > 0.0:
 			var frac := cd / float(ab.recarga)
 			draw_rect(Rect2(pos + Vector2(0, 20 * (1.0 - frac)), Vector2(20, 20 * frac)), Color(0, 0, 0, 0.6))
 		if locked:
-			_text(pos + Vector2(4, 13), "Nv%d" % int(ab.nivel), 6, UI.DIM)
+			_text(pos + Vector2(3, 13), "Nv%d" % int(ab.nivel), 6, UI.DIM)
 		_text(pos + Vector2(0, -2), Game.primary_key_name("habilidade%d" % (i + 1)), 6, UI.DIM)
-	# ---- golpe oportuno
-	if p.weapon_id == "adaga" and p.opportunity_t > 0.0:
-		var sp: Vector2 = p.get_global_transform_with_canvas().origin
-		_text(sp + Vector2(-20, -44), "Oportuno!", 7, Color(1, 0.85, 0.4))
 	# ---- interação
 	var it = p.interact_target
 	if it != null and is_instance_valid(it) and p.state == "normal":

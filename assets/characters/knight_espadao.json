@@ -120,8 +120,20 @@
    "fps": 15,
    "loop": false
   },
-  "dodge": {
+  "ab3": {
    "row": 19,
+   "frames": 10,
+   "fps": 16,
+   "loop": false
+  },
+  "ab4": {
+   "row": 20,
+   "frames": 12,
+   "fps": 14,
+   "loop": false
+  },
+  "dodge": {
+   "row": 21,
    "frames": 7,
    "fps": 22,
    "loop": false
