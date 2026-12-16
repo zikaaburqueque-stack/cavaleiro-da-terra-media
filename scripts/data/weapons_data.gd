@@ -14,7 +14,7 @@ const WEAPONS := {
 		"recurso": "",
 		"ataques": {
 			"atk1": {"frames": [3, 4], "box": [24, -16, 42, 34], "dano": 22, "kb": [150, -60], "atordoa": 0.35, "avanco": 50, "fx": "slash_espadao", "fx_pos": [6, -38], "som": "espadao_swing", "combo": "atk2", "combo_de": 4, "cancelavel": 6},
-			"atk2": {"frames": [3, 5], "box": [22, -20, 38, 46], "dano": 30, "kb": [190, -120], "atordoa": 0.5, "avanco": 70, "fx": "slash_espadao_v", "fx_pos": [4, -40], "som": "espadao_heavy", "combo": "", "combo_de": 99, "cancelavel": 7},
+			"atk2": {"frames": [3, 5], "box": [22, -20, 38, 46], "dano": 30, "kb": [190, -120], "atordoa": 0.5, "avanco": 70, "fx": "slash_espadao_v", "fx_pos": [4, -40], "som": "espadao_heavy", "combo": "", "combo_de": 99, "cancelavel": 7, "finalizador": "charge_rel", "combo_de_final": 4},
 			"air": {"frames": [2, 4], "box": [10, -6, 30, 22], "dano": 24, "kb": [120, 60], "atordoa": 0.4, "som": "espadao_heavy"},
 			"pouso": {"box": [0, -8, 64, 18], "dano": 26, "kb": [180, -150], "atordoa": 0.5, "som": "espadao_slam"},
 			"charge_rel": {"frames": [2, 4], "box": [28, -18, 50, 36], "dano": 30, "dano_max": 58, "kb": [260, -160], "atordoa": 0.7, "avanco": 90, "fx": "slash_espadao_up", "fx_pos": [6, -42], "som": "espadao_heavy", "cancelavel": 6},

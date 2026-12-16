@@ -43,6 +43,9 @@ var drop_t := 0.0
 var last_safe := Vector2.ZERO
 var potions := 3
 var cooldowns := {}
+var fury := 0.0      # 0..100: enche acertando golpes
+var fury_t := 0.0    # tempo restante da Fúria ativa
+const FURY_TIME := 8.0
 var interact_target: Node = null
 var _was_on_floor := true
 var _step_t := 0.0
@@ -92,8 +95,28 @@ func equip(w: String, silent := false) -> void:
 	weapon_changed.emit()
 
 
+## Enche a barra de fúria; cheia, ativa a Fúria por alguns segundos.
+func add_fury(amount: float) -> void:
+	if fury_t > 0.0 or dead:
+		return
+	fury = minf(100.0, fury + amount)
+	if fury >= 100.0:
+		fury = 0.0
+		fury_t = FURY_TIME
+		flash(0.9, Color(1.0, 0.55, 0.2))
+		Sfx.play("checkpoint", -2.0)
+		Game.vibrate(80)
+		if Game.main:
+			Game.main.popup_text("FÚRIA!", global_position + Vector2(0, -56), Color(1.0, 0.6, 0.2), 11)
+		if level():
+			level().fx("effects/sun_burst", global_position + Vector2(0, -24), false, true)
+			level().add_shake(4.0)
+
+
 func damage_mult() -> float:
 	var m: float = WeaponsData.LEVEL_MULT[Game.weapon_level(weapon_id)] * (1.0 + 0.1 * Game.shop_level("forca"))
+	if fury_t > 0.0:
+		m *= 1.25
 	if Game.has_relic("faminta") and hp < max_hp * 0.4:
 		m *= 1.3
 	return m
@@ -161,7 +184,10 @@ func _timers(delta: float) -> void:
 	jump_buffer_t = maxf(0.0, jump_buffer_t - delta)
 	for w in cooldowns.keys():
 		for i in ABILITY_COUNT:
-			cooldowns[w][i] = maxf(0.0, cooldowns[w][i] - delta)
+			# durante a Fúria as habilidades recarregam no dobro da velocidade
+			cooldowns[w][i] = maxf(0.0, cooldowns[w][i] - delta * (2.0 if fury_t > 0.0 else 1.0))
+	if fury_t > 0.0:
+		fury_t = maxf(0.0, fury_t - delta)
 	_calm_t += delta
 	if Game.armor_passive() == "ferro" and _calm_t > 4.0 and hp < max_hp and not dead:
 		hp = minf(max_hp, hp + 3.0 * delta)  # Fôlego do Viajante
@@ -176,6 +202,9 @@ func _timers(delta: float) -> void:
 	# piscar durante invulnerabilidade
 	if visual:
 		visual.modulate.a = 0.45 if (invuln > 0.0 and state != "dodge" and int(invuln * 20) % 2 == 0) else 1.0
+		# Fúria: o herói fica alaranjado e pulsando
+		var fz := 0.0 if fury_t <= 0.0 else 0.6 + 0.4 * sin(fury_t * 12.0)
+		visual.self_modulate = Color(1.0 + 0.35 * fz, 1.0 - 0.05 * fz, 1.0 - 0.35 * fz)
 
 
 func pressed(action: String) -> bool:
@@ -567,6 +596,9 @@ func receive_hit(info: Dictionary) -> String:
 	if dead:
 		return "ignorado"
 	if state == "dodge" and invuln > 0.0:
+		if state_t < PARRY_WINDOW and not info.get("projetil", false):
+			_parry(info)
+			return "aparado"
 		return "esquivado"
 	if invuln > 0.0:
 		return "ignorado"
@@ -576,6 +608,31 @@ func receive_hit(info: Dictionary) -> String:
 	take_damage(float(info.dano), info.kb)
 	_thorns(info)
 	return "acerto"
+
+
+const PARRY_WINDOW := 0.18  # esquivar logo antes do golpe chegar = aparar
+
+
+## Aparar: o golpe do inimigo é desviado; inimigos comuns ficam tontos.
+func _parry(info: Dictionary) -> void:
+	invuln = maxf(invuln, 0.4)
+	stats.aparos = int(stats.get("aparos", 0)) + 1
+	var src = info.get("origem", null)
+	var pos := global_position + Vector2(facing * 14, -28)
+	if src != null and is_instance_valid(src) and not src.get("dead"):
+		pos = (global_position + src.global_position) / 2.0 + Vector2(0, -28)
+		if src.get("is_boss") != true and src.has_method("parried"):
+			src.parried()
+	add_fury(25.0)
+	Sfx.play("hit_metal", 2.0)
+	Game.vibrate(40)
+	if level():
+		level().fx("effects/spark_metal", pos, false, true)
+		level().fx("effects/glint", pos, false, true)
+		level().hit_stop(0.12)
+		level().add_shake(3.0)
+	if Game.main:
+		Game.main.popup_text("Aparado!", pos + Vector2(0, -10), Color(0.7, 0.95, 1.0), 10)
 
 
 ## Espinhos Negros: devolve metade do dano a quem acertou de perto.
@@ -598,6 +655,7 @@ func _thorns(info: Dictionary) -> void:
 
 func take_damage(amount: float, kb: Vector2) -> void:
 	_calm_t = 0.0
+	Game.vibrate(70)
 	amount *= 1.0 - Game.armor_defense()
 	if Game.has_relic("escama"):
 		amount *= 0.88

@@ -172,6 +172,31 @@ func run() -> void:
 		check(e.hp < hp0, "habilidade %d causa dano (%.0f)" % [k + 1, hp0 - e.hp])
 	await idle(p)
 	check(p.state == "normal" and p.is_on_floor(), "volta ao normal depois da Queda do Sol")
+
+	# ---- aparar, combo final e fúria
+	await idle(p)
+	await place(p, e, 30.0)
+	p.fury = 0.0
+	p.fury_t = 0.0
+	p._start_dodge()
+	var pr: String = p.receive_hit(Combat.make(e, 10.0, Vector2(80, -60), 0.2))
+	check(pr == "aparado" and e.state == "stunned", "esquivar na hora certa apara o golpe (%s)" % pr)
+	check(p.fury >= 20.0, "aparar enche a fúria")
+	await idle(p)
+	await place(p, e, 30.0)
+	hp0 = e.hp
+	p.weapon.start_attack("atk2")
+	p.weapon.start_finisher()
+	check(p.weapon.atk.get("finalizador_ativo", false), "combo atacar-atacar-secundário vira golpe final")
+	await wait(0.8)
+	check(e.hp < hp0, "golpe final do combo causa dano (%.0f)" % (hp0 - e.hp))
+	await idle(p)
+	p.fury = 98.0
+	p.add_fury(5.0)
+	check(p.fury_t > 0.0, "fúria cheia ativa o modo Fúria")
+	var fm: float = p.damage_mult()
+	p.fury_t = 0.0
+	check(fm > p.damage_mult(), "Fúria aumenta o dano")
 	await clear_enemies()
 	p.hp = p.max_hp
 

@@ -57,7 +57,13 @@ func _draw() -> void:
 	draw_texture(_tex.heart_full, Vector2(8, 8))
 	_bar(Rect2(20, 9, hp_w, 6), p.hp / p.max_hp, _hp_shown, Color(0.78, 0.18, 0.24))
 	_text(Vector2(24 + hp_w, 15), "%d/%d" % [int(ceil(p.hp)), int(p.max_hp)], 7, UI.PARCH)
-	var y := 20.0
+	# ---- fúria (enche acertando; cheia, deixa o herói mais forte por alguns segundos)
+	if p.fury_t > 0.0:
+		var pulse := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.015)
+		_bar(Rect2(20, 17, hp_w, 3), p.fury_t / p.FURY_TIME, 0.0, Color(1.0, 0.55 * pulse + 0.2, 0.15))
+	else:
+		_bar(Rect2(20, 17, hp_w, 3), p.fury / 100.0, 0.0, Color(0.95, 0.45, 0.15))
+	var y := 23.0
 	# ---- poções
 	for i in Game.potions_max():
 		draw_texture(_tex.potion if i < p.potions else _tex.potion_empty, Vector2(8 + i * 11, y + 2))

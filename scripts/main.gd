@@ -673,6 +673,18 @@ func show_settings(back := Callable()) -> void:
 	fs.button_pressed = bool(Game.settings.fullscreen)
 	fs.toggled.connect(func(on): Game.set_fullscreen(on))
 	v.add_child(fs)
+	var opts := HBoxContainer.new()
+	for pair in [["Tremor do celular", "vibrate"], ["Números de dano", "damage_numbers"]]:
+		var cb := CheckButton.new()
+		cb.text = pair[0]
+		var key: String = pair[1]
+		cb.add_theme_font_size_override("font_size", 7)
+		cb.button_pressed = bool(Game.settings.get(key, true))
+		cb.toggled.connect(func(on):
+			Game.settings[key] = on
+			Game.save_settings())
+		opts.add_child(cb)
+	v.add_child(opts)
 	if not OS.has_feature("web"):
 		var res := HBoxContainer.new()
 		res.add_child(UI.label("Tamanho da janela", 8))
@@ -857,18 +869,18 @@ func toast(text: String, duration := 2.5) -> void:
 	toast_label.modulate.a = 1.0
 
 
-func popup_text(text: String, world_pos: Vector2, col := Color.WHITE) -> void:
+func popup_text(text: String, world_pos: Vector2, col := Color.WHITE, size := 8) -> void:
 	if level == null:
 		return
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", UI.bold())
-	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.06))
 	l.add_theme_constant_override("outline_size", 3)
-	l.position = world_pos - Vector2(20, 8)
-	l.size = Vector2(40, 12)
+	l.position = world_pos - Vector2(30, 8)
+	l.size = Vector2(60, 14)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.z_index = 20
 	level.fx_root.add_child(l)

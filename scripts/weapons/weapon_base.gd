@@ -132,6 +132,21 @@ func attack_started(_n: String) -> void:
 	pass
 
 
+## Golpe final do combo (atacar, atacar, secundário): mais forte, atordoa e solta ondas.
+func start_finisher() -> void:
+	var nome: String = String(atk.finalizador)
+	start_attack(nome)
+	atk = atk.duplicate()
+	atk.dano = float(atk.get("dano_max", atk.dano)) * 1.3
+	atk.atordoa = 1.2
+	atk.finalizador_ativo = true
+	p.flash(0.6, Color(0.6, 0.95, 1.0))
+	if Game.main:
+		Game.main.popup_text("Combo!", p.global_position + Vector2(p.facing * 10, -58), Color(0.6, 0.95, 1.0), 10)
+	if level():
+		level().fx("effects/shockwave", p.global_position + Vector2(p.facing * 30, -12), p.facing < 0, true)
+
+
 func frame() -> int:
 	return p.kf()
 
@@ -164,6 +179,10 @@ func update_attack(delta: float) -> void:
 			_fx_done = true
 			spawn_attack_fx()
 		do_strike(atk.box, float(atk.dano), Vector2(atk.kb[0], atk.kb[1]), float(atk.atordoa))
+	# combo: atacar, atacar e o golpe secundário logo em seguida = golpe final
+	if atk.has("finalizador") and f >= int(atk.get("combo_de_final", 99)) and p.pressed("secundario"):
+		start_finisher()
+		return
 	if queued != "" and f >= int(atk.get("combo_de", 99)):
 		var nxt := queued
 		if nxt == "air" and p.is_on_floor():
@@ -206,6 +225,9 @@ func make_info(dano: float, kb: Vector2, atordoa: float, tipo := "corte") -> Dic
 
 func do_strike(box: Array, dano: float, kb: Vector2, atordoa: float, tipo := "corte", extra := {}) -> Array:
 	var info := make_info(dano, kb, atordoa, tipo)
+	if atk.get("finalizador_ativo", false) and p.state == "attack":
+		info.finalizador = true
+		info.imparavel = true
 	for k in extra.keys():
 		info[k] = extra[k]
 	return strike_rect(p.box_rect(box), info)
@@ -225,6 +247,13 @@ func on_hit(target: Node, result: String, info: Dictionary) -> void:
 			target.ignite(info.dano * 0.6)
 		if info.get("critico", false) and Game.main:
 			Game.main.popup_text("Crítico!", target.get_hurt_rect().get_center() + Vector2(0, -22), Color(1, 0.8, 0.3))
+		if Game.main and bool(Game.settings.get("damage_numbers", true)):
+			var crit: bool = info.get("critico", false)
+			var np: Vector2 = target.get_hurt_rect().get_center() + Vector2(randf_range(-8, 8), -12)
+			Game.main.popup_text(str(int(round(float(info.dano)))), np, Color(1, 0.82, 0.3) if crit else Color(1, 1, 1), 11 if crit else 8)
+		p.add_fury(15.0 if info.get("finalizador", false) else (2.0 if cur.begins_with("ab") else 5.0))
+		if info.dano >= 25.0:
+			Game.vibrate(25)
 		var heavy: bool = info.dano >= 25.0 or info.get("critico", false)
 		if level():
 			level().hit_stop(0.075 if heavy else 0.035)

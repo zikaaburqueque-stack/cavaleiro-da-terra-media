@@ -246,6 +246,8 @@ func default_settings() -> Dictionary:
 		"window_scale": 3,
 		"text_size": 1,
 		"screen_shake": true,
+		"vibrate": true,
+		"damage_numbers": true,
 		"flashes": true,
 		"touch_controls": 0,
 		"bindings": {},
@@ -274,6 +276,14 @@ func save_settings() -> void:
 
 ## Ajusta a largura da tela do jogo ao formato do aparelho: em telas mais largas (celular
 ## deitado) o jogo mostra mais cenário dos lados em vez de faixas pretas. Altura fixa em 270.
+## Tremor do celular (só em aparelhos que vibram; no PC não faz nada).
+func vibrate(ms: int) -> void:
+	if autotest or not bool(settings.get("vibrate", true)):
+		return
+	if OS.has_feature("web_android") or OS.has_feature("android") or OS.has_feature("web_ios") or OS.has_feature("ios"):
+		Input.vibrate_handheld(ms)
+
+
 func fit_screen() -> void:
 	if autotest:
 		return
