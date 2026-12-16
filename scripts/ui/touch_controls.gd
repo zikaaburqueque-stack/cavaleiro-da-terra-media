@@ -80,7 +80,7 @@ func refresh_visibility() -> void:
 	var main = Game.main
 	var show: bool = is_wanted() and main != null and main.in_game and main.menu_box == null and not get_tree().paused
 	root_node.visible = show
-	if not show:
+	if not show and _stick_index != -1:
 		_release_stick()
 
 

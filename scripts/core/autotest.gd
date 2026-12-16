@@ -213,7 +213,8 @@ func run() -> void:
 	var tx0: float = p.global_position.x
 	var t_ev := InputEventScreenTouch.new()
 	t_ev.index = 3
-	t_ev.position = main.touch.STICK_CENTER + Vector2(30, 0)
+	# posição na tela real (o jogo é desenhado em 480x270 e esticado para a janela)
+	t_ev.position = get_viewport().get_final_transform() * (main.touch.STICK_CENTER + Vector2(30, 0))
 	t_ev.pressed = true
 	Input.parse_input_event(t_ev)
 	await wait(0.5)
