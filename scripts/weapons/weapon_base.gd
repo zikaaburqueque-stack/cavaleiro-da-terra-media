@@ -214,8 +214,8 @@ func spawn_attack_fx() -> void:
 
 func make_info(dano: float, kb: Vector2, atordoa: float, tipo := "corte") -> Dictionary:
 	var mult: float = p.damage_mult()
-	if cur.begins_with("ab") and Game.armor_passive() == "bronze":
-		mult *= 1.2  # Luz do Amanhecer
+	if Game.armor_passive() == "bronze":
+		mult *= 1.1  # Luz do Amanhecer
 	var info := Combat.make(p, dano * mult, kb, atordoa, tipo)
 	if Game.has_relic("olho") and randf() < 0.15:
 		info.critico = true

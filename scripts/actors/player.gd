@@ -137,8 +137,7 @@ func ability_ready(i: int) -> bool:
 
 
 func start_cooldown(i: int) -> void:
-	cooldowns[weapon_id][i] = float(WeaponsData.WEAPONS[weapon_id].habilidades[i].recarga) * (1.0 - 0.15 * Game.shop_level("foco")) \
-			* (0.75 if Game.has_relic("eco") else 1.0)
+	cooldowns[weapon_id][i] = float(WeaponsData.WEAPONS[weapon_id].habilidades[i].recarga)
 
 
 # ------------------------------------------------------------------ ciclo
@@ -320,10 +319,6 @@ func _handle_common_actions() -> bool:
 	if pressed("secundario"):
 		weapon.on_secondary()
 		return true
-	for i in ABILITY_COUNT:
-		if pressed("habilidade%d" % (i + 1)):
-			weapon.on_ability(i)
-			return true
 	if is_on_floor():
 		if pressed("interagir") and interact_target != null and is_instance_valid(interact_target):
 			set_state("interact")

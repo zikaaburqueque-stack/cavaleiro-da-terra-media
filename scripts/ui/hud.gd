@@ -1,5 +1,5 @@
 extends Control
-## HUD: vida, poções, moedas (ilimitadas), chave, Espadão com nível e as quatro habilidades
+## HUD: vida, poções, moedas (ilimitadas), chave, Espadão com nível 
 ## com recarga, aviso de interação e barra do chefe.
 
 const UI = preload("res://scripts/ui/ui_kit.gd")
@@ -20,8 +20,6 @@ func _ready() -> void:
 		_tex[k] = load("res://assets/ui/%s.png" % k)
 	for w in Game.WEAPON_ORDER:
 		_tex["w_" + w] = load("res://assets/ui/weapon_%s.png" % w)
-		for ab in WeaponsData.WEAPONS[w].habilidades:
-			_tex["a_" + ab.id] = load("res://assets/%s.png" % ab.icone)
 
 
 func _process(delta: float) -> void:
@@ -82,26 +80,13 @@ func _draw() -> void:
 	_text(Vector2(vs.x - 38, 16), "∞" if Game.INFINITE_COINS else str(int(Game.progress.coins)), 9 if Game.INFINITE_COINS else 8, UI.GOLD)
 	if int(Game.progress.keys) > 0:
 		draw_texture(_tex.key, Vector2(vs.x - 50, 21))
-	# ---- espadão + quatro habilidades (uma por nível)
+	# ---- espadão
 	var base := Vector2(8, vs.y - 38)
 	if Game.main and Game.main.touch and Game.main.touch.root_node.visible:
 		base = Vector2(8, 52)  # no celular o canto de baixo é do analógico
 	var lvl := Game.weapon_level(p.weapon_id)
 	draw_texture(_tex["w_" + p.weapon_id], base)
 	_text(base + Vector2(0, -3), "%s  Nv %d" % [WeaponsData.WEAPONS[p.weapon_id].nome, lvl], 7, UI.PARCH)
-	var habs: Array = WeaponsData.WEAPONS[p.weapon_id].habilidades
-	for i in habs.size():
-		var ab: Dictionary = habs[i]
-		var pos := base + Vector2(38 + i * 24, 8)
-		var locked := lvl < int(ab.nivel)
-		draw_texture(_tex["a_" + ab.id], pos, Color(1, 1, 1, 0.3 if locked else 1.0))
-		var cd: float = p.cooldowns[p.weapon_id][i]
-		if cd > 0.0:
-			var frac := cd / float(ab.recarga)
-			draw_rect(Rect2(pos + Vector2(0, 20 * (1.0 - frac)), Vector2(20, 20 * frac)), Color(0, 0, 0, 0.6))
-		if locked:
-			_text(pos + Vector2(3, 13), "Nv%d" % int(ab.nivel), 6, UI.DIM)
-		_text(pos + Vector2(0, -2), Game.primary_key_name("habilidade%d" % (i + 1)), 6, UI.DIM)
 	# ---- interação
 	var it = p.interact_target
 	if it != null and is_instance_valid(it) and p.state == "normal":

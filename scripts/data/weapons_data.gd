@@ -26,9 +26,9 @@ const WEAPONS := {
 			{"id": "furia", "nome": "Queda do Sol", "desc": "Ergue a espada para o céu e a crava no chão: a luz explode em volta e raios de sol caem sobre cada inimigo na tela. Invencível durante o golpe.", "icone": "ui/ability_furia", "recarga": 15.0, "nivel": 4, "anim": "ab4", "dano": 85},
 		],
 		"melhorias": [
-			{"nivel": 2, "custo": 60, "desc": "+15% de dano e libera o Corte Devastador (R)."},
-			{"nivel": 3, "custo": 150, "desc": "+30% de dano, carga mais rápida, ondas sísmicas maiores e libera o Vendaval de Aço (C)."},
-			{"nivel": 4, "custo": 300, "desc": "+50% de dano e libera a Queda do Sol (V)."},
+			{"nivel": 2, "custo": 60, "desc": "+15% de dano."},
+			{"nivel": 3, "custo": 150, "desc": "+30% de dano, carga mais rápida, ondas sísmicas maiores."},
+			{"nivel": 4, "custo": 300, "desc": "+50% de dano."},
 		],
 	},
 }

@@ -8,14 +8,12 @@ const STICK_CENTER := Vector2(70, 204)   # lugar de descanso do analógico
 const STICK_RADIUS := 34.0
 const POTION_POS := Vector2(26, 118)
 const BTN_ALPHA := 0.78
-const ABILITY_ROW := [Vector2(296, 120), Vector2(336, 120), Vector2(376, 120), Vector2(416, 120)]
 
 var stick_base: Sprite2D
 var stick_knob: Sprite2D
 var _stick_index := -1
 var _stick_vec := Vector2.ZERO
 var _stick_origin := STICK_CENTER  # o analógico aparece onde o dedo encostou
-var abilities_open := false
 var buttons: Array = []
 var key_tags: Array = []  # [ação, Label]: letra do teclado no canto de cada botão
 var _tag_t := 0.0
@@ -46,11 +44,6 @@ func _ready() -> void:
 	_button("esquivar", T + "ic_esquivar.png", Vector2(448, 150), 20.0)
 	_button("secundario", T + "ic_carregar.png", Vector2(366, 180), 20.0)
 	_button("interagir", T + "ic_interagir.png", Vector2(306, 184), 17.0)
-	# um botão só para as habilidades: abre a fileira com as 4 (Q, R, C e V)
-	_button("_habilidades", "res://assets/ui/ability_furia.png", Vector2(310, 238), 19.0)
-	var hab_icons := ["ability_sismico", "ability_devastador", "ability_giratoria", "ability_furia"]
-	for i in 4:
-		_button("habilidade%d" % (i + 1), "res://assets/ui/%s.png" % hab_icons[i], ABILITY_ROW[i], 16.0)
 	_button("pocao", "res://assets/ui/potion.png", POTION_POS, 16.0)
 	_button("pausar", T + "ic_pausa.png", Vector2(240, 14), 11.0)
 	stick_base.modulate.a = 0.45
@@ -90,8 +83,6 @@ func _button(action: String, icon_path: String, pos: Vector2, radius: float) -> 
 	b.action = action if not action.begins_with("_") else ""
 	b.passby_press = false
 	b.modulate.a = BTN_ALPHA
-	if action == "_habilidades":
-		b.pressed.connect(func(): _show_abilities(not abilities_open))
 	holder.add_child(b)
 	var ic := Sprite2D.new()
 	ic.texture = load(icon_path)
@@ -163,21 +154,7 @@ func _process(delta: float) -> void:
 		_refresh_tags()
 	stick_base.position = _stick_origin
 	stick_knob.position = _stick_origin + _stick_vec * STICK_RADIUS
-	if abilities_open and not editing:
-		for i in 4:
-			if Input.is_action_just_pressed("habilidade%d" % (i + 1)):
-				_show_abilities(false)
 
-
-## Mostra ou esconde a fileira das 4 habilidades.
-func _show_abilities(on: bool) -> void:
-	abilities_open = on
-	for i in 4:
-		var a := "habilidade%d" % (i + 1)
-		if ents.has(a):
-			ents[a].b.visible = on or editing
-			if ents[a].tag:
-				ents[a].tag.visible = on or editing
 
 
 func _input(event: InputEvent) -> void:

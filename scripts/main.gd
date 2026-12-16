@@ -208,6 +208,14 @@ func show_title() -> void:
 	v.custom_minimum_size = Vector2(220, 0)
 	v.add_theme_constant_override("separation", 4)
 	box.add_child(v)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/ui/logo_slime.png")
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	logo.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	logo.custom_minimum_size = Vector2(80, 74)
+	logo.size = Vector2(80, 74)
+	logo.position = Vector2(-96, 14)
+	box.add_child(logo)
 	var t1 := _title_label("Cavaleiro", 22)
 	var t2 := _title_label("da Terra Média", 14)
 	t2.add_theme_color_override("font_color", UI.PARCH)
@@ -454,19 +462,6 @@ func show_forge(back: Callable, can_buy: bool) -> void:
 	info.add_child(UI.label("Moedas: ∞ (ilimitadas)" if Game.INFINITE_COINS else "Moedas: %d" % int(Game.progress.coins), 7, UI.GOLD))
 	top.add_child(info)
 	v.add_child(top)
-	for ab in d.habilidades:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
-		var unlocked := lvl >= int(ab.nivel)
-		var ic := UI.icon("res://assets/%s.png" % ab.icone)
-		ic.modulate.a = 1.0 if unlocked else 0.35
-		row.add_child(ic)
-		var col := VBoxContainer.new()
-		var key := Game.primary_key_name("habilidade%d" % int(ab.nivel))
-		col.add_child(UI.label("Nv %d — %s [%s]%s" % [int(ab.nivel), ab.nome, key, "" if unlocked else "  (bloqueada)"], 8, UI.PARCH if unlocked else UI.DIM, true))
-		col.add_child(UI.wrap_label(String(ab.desc), 290, 6, UI.PARCH if unlocked else UI.DIM))
-		row.add_child(col)
-		v.add_child(row)
 	if lvl < Game.MAX_WEAPON_LEVEL:
 		var up: Dictionary = d.melhorias[lvl - 1]
 		v.add_child(UI.wrap_label("Próximo nível: " + String(up.desc), 340, 7, Color(0.75, 0.9, 0.75)))
@@ -485,7 +480,7 @@ func show_forge(back: Callable, can_buy: bool) -> void:
 		if not can_buy:
 			v.add_child(UI.label("Melhorias só na forja de um estandarte ([%s] para descansar)." % Game.primary_key_name("interagir"), 6, UI.DIM))
 	else:
-		v.add_child(UI.label("Nível máximo — todas as habilidades liberadas.", 8, UI.GOLD))
+		v.add_child(UI.label("Nível máximo.", 8, UI.GOLD))
 	v.add_child(UI.button("Voltar", func(): back.call()))
 	_menu_stack.clear()
 	_menu_stack.append(back)

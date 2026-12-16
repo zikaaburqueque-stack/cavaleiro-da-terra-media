@@ -1,6 +1,6 @@
 extends Node
 ## Teste automático: joga a Vila em Ruínas sozinho, apertando os botões de verdade,
-## e confere movimento, o Espadão e suas quatro habilidades, moedas ilimitadas, estandarte/salvamento,
+## e confere movimento, o Espadão e o combo, moedas ilimitadas, estandarte/salvamento,
 ## poção, morte e retorno, chefe, saída da região e todos os menus.
 ## Executar:  godot --headless --path . -- --autotest
 
@@ -125,7 +125,7 @@ func run() -> void:
 	check(p.state == "dodge" or absf(p.global_position.x - x1) > 20.0, "esquivar")
 	await wait(0.6)
 
-	# ---- Espadão: golpes, carga e as quatro habilidades (uma por nível)
+	# ---- Espadão: golpes, carga  (uma por nível)
 	var w := "espadao"
 	check(Game.WEAPON_ORDER.size() == 1 and p.weapon_id == w, "só existe o Espadão")
 	check(not InputMap.has_action("trocar_arma") and not InputMap.has_action("arma2"), "sem troca de armas")
@@ -148,32 +148,13 @@ func run() -> void:
 	Input.action_release("secundario")
 	await wait(1.0)
 	check(e.hp < hp0, "golpe carregado acerta")
-	# nível 1: só a habilidade 1 está liberada
 	Game.progress.weapon_levels[w] = 1
 	await idle(p)
-	p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
-	await tap("habilidade2")
-	await wait(0.1)
-	check(p.cooldowns[w][1] == 0.0 and p.state == "normal", "habilidade 2 bloqueada no nível 1")
-	await tap("habilidade4")
-	await wait(0.1)
-	check(p.cooldowns[w][3] == 0.0, "habilidade 4 bloqueada no nível 1")
 	var dmg_lv1: float = p.damage_mult()
 	Game.progress.weapon_levels[w] = 4
 	check(p.damage_mult() > dmg_lv1, "nível 4 aumenta o dano (x%.2f)" % p.damage_mult())
-	for k in 4:
-		p.hp = p.max_hp
-		p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
-		await idle(p)
-		await place(p, e, 30.0)
-		hp0 = e.hp
-		await tap("habilidade%d" % (k + 1))
-		await wait(0.1)
-		check(p.cooldowns[w][k] > 0.0, "habilidade %d usada" % (k + 1))
-		await wait(2.2)
-		check(e.hp < hp0, "habilidade %d causa dano (%.0f)" % [k + 1, hp0 - e.hp])
+	check(not InputMap.has_action("habilidade1"), "o jogo não tem habilidades")
 	await idle(p)
-	check(p.state == "normal" and p.is_on_floor(), "volta ao normal depois da Queda do Sol")
 
 	# ---- aparar, combo final e fúria
 	await idle(p)
@@ -223,12 +204,7 @@ func run() -> void:
 	Game.level.spawn_relic(p.global_position + Vector2(0, -20))
 	await wait(1.2)
 	check(Game.progress.relics.size() >= 1, "pegar relíquia (%s)" % str(Game.progress.relics))
-	Game.progress.relics = ["eco", "faminta"]
-	Game.progress.relics_on = ["eco"]
-	p.cooldowns["espadao"] = [0.0, 0.0, 0.0, 0.0]
-	p.start_cooldown(0)
-	check(absf(p.cooldowns["espadao"][0] - 6.0 * 0.75) < 0.05, "Runa do Eco reduz a recarga")
-	p.cooldowns["espadao"] = [0.0, 0.0, 0.0, 0.0]
+	Game.progress.relics = ["faminta"]
 	Game.progress.relics_on = []
 	await wait(0.2)
 
@@ -273,10 +249,7 @@ func run() -> void:
 	pot_ev.pressed = false
 	Input.parse_input_event(pot_ev)
 	await wait(0.05)
-	check(not main.touch.ents.habilidade1.b.visible, "habilidades ficam guardadas num botão só")
-	main.touch._show_abilities(true)
-	check(main.touch.ents.habilidade4.b.visible, "botão de habilidades abre as 4")
-	main.touch._show_abilities(false)
+	check(not main.touch.ents.has("habilidade1") and not main.touch.ents.has("_habilidades"), "celular sem botões de habilidades")
 	main.touch.start_edit()
 	check(get_tree().paused and main.touch.editing, "editor de botões abre e pausa o jogo")
 	main.touch._move_to("atacar", Vector2(400, 200))
@@ -379,12 +352,12 @@ func run() -> void:
 	Game.progress.armor = "real"
 	check(Game.max_hp() == mhp_base + 20.0 and Game.potions_max() == pot_base + 1, "Bênção Real: +20 de vida e +1 poção")
 	Game.progress.armor = "bronze"
-	p.weapon.cur = "ab1"
+	p.weapon.cur = "atk1"
 	var bronze_dmg: float = p.weapon.make_info(10.0, Vector2.ZERO, 0.0).dano
 	Game.progress.armor = "ferro"
 	var plain_dmg: float = p.weapon.make_info(10.0, Vector2.ZERO, 0.0).dano
 	p.weapon.cur = ""
-	check(bronze_dmg > plain_dmg * 1.15, "Luz do Amanhecer: habilidades mais fortes")
+	check(bronze_dmg > plain_dmg * 1.05, "Luz do Amanhecer: golpes mais fortes")
 	p.apply_shop()
 	p.hp = p.max_hp - 30.0
 	p._calm_t = 10.0

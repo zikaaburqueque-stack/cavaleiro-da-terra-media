@@ -28,7 +28,7 @@ const SIGNS := {
 	"vila": [
 		"Estrada de Brumália.\n{mover_esquerda}/{mover_direita}: andar.  {pular}: pular — segure para ir mais alto.",
 		"{esquivar}: esquivar (você fica invulnerável por um instante).\n{atacar}: atacar.  {secundario}: golpe carregado.",
-		"O Espadão tem quatro habilidades, uma por nível: {habilidade1}, {habilidade2}, {habilidade3} e {habilidade4}.\nMelhore-o na forja dos estandartes.  {pocao}: poção.",
+		"Melhore o Espadão na forja dos estandartes.  {pocao}: poção.",
 		"Estandartes de Valdora ainda queimam. Aperte {interagir} para descansar, salvar, usar a forja e a loja.\nDescansar faz os corrompidos voltarem.",
 		"Portão trancado. A chave do guarda caiu no porão da vila.",
 		"Adiante, a praça do sino. Algo enorme guarda o portão para a Floresta dos Antigos.",
@@ -44,7 +44,7 @@ const SIGNS := {
 		"Portão da mina trancado. A chave do capataz caiu no túnel lá embaixo.",
 	],
 	"fortaleza": [
-		"Fortaleza Caída. Guardiões Blindados bloqueiam golpes de frente: ataque pelas costas, use habilidades ou o mergulho.",
+		"Fortaleza Caída. Guardiões Blindados bloqueiam golpes de frente: ataque pelas costas, use o mergulho.",
 		"Brutos de Pedra golpeiam devagar, mas com muita força. Esquive no tempo certo.",
 		"A sala do trono. O último guardião da Fortaleza ainda cumpre seu juramento.",
 	],

@@ -50,10 +50,6 @@ const ACTIONS := {
 	"esquivar": "Esquivar",
 	"atacar": "Atacar",
 	"secundario": "Defesa / ação secundária",
-	"habilidade1": "Habilidade 1 (Impacto Sísmico)",
-	"habilidade2": "Habilidade 2 (Corte Devastador)",
-	"habilidade3": "Habilidade 3 (Vendaval de Aço)",
-	"habilidade4": "Habilidade 4 (Queda do Sol)",
 	"interagir": "Interagir",
 	"pocao": "Usar poção",
 	"pausar": "Pausar",
@@ -103,7 +99,7 @@ func default_progress() -> Dictionary:
 		"relics_on": [],
 		"double_jump": false,
 		"armors": ["ferro"],
-		"shop": {"frasco": 0, "elixir": 0, "vigor": 0, "forca": 0, "agilidade": 0, "foco": 0},
+		"shop": {"frasco": 0, "elixir": 0, "vigor": 0, "forca": 0, "agilidade": 0},
 		"deaths": 0,
 		"playtime": 0.0,
 	}
@@ -238,7 +234,7 @@ func potions_max() -> int:
 
 
 ## Id da armadura equipada (cada uma tem uma passiva: ferro regenera, bronze fortalece
-## as habilidades, negra devolve dano, real dá vida e poção).
+## os golpes, negra devolve dano, real dá vida e poção).
 func armor_passive() -> String:
 	return String(ShopData.armor(String(progress.armor)).id)
 
@@ -447,10 +443,6 @@ func default_bindings() -> Dictionary:
 		"esquivar": [_key(KEY_SHIFT), _joy(JOY_BUTTON_B)],
 		"atacar": [_key(KEY_J), _mouse(MOUSE_BUTTON_LEFT), _joy(JOY_BUTTON_X)],
 		"secundario": [_key(KEY_K), _mouse(MOUSE_BUTTON_RIGHT), _joy(JOY_BUTTON_Y)],
-		"habilidade1": [_key(KEY_Q), _joy(JOY_BUTTON_RIGHT_SHOULDER)],
-		"habilidade2": [_key(KEY_R), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)],
-		"habilidade3": [_key(KEY_C), _joy(JOY_BUTTON_LEFT_SHOULDER)],
-		"habilidade4": [_key(KEY_V), _joy(JOY_BUTTON_RIGHT_STICK)],
 		"interagir": [_key(KEY_E), _joy(JOY_BUTTON_DPAD_UP)],
 		"pocao": [_key(KEY_F), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)],
 		"pausar": [_key(KEY_ESCAPE), _key(KEY_P), _joy(JOY_BUTTON_START)],
