@@ -236,9 +236,11 @@ func _spawn_objects() -> void:
 					cp.position = foot
 					entities.add_child(cp)
 					checkpoints[id] = cp
-				"T":
+				"T", "U":
 					var ch_node := Chest.new()
 					ch_node.setup(id, 40 + idx * 15)
+					# "U": baú do tesouro escondido (torre das Terras Cinzentas): relíquia garantida e brilho
+					ch_node.treasure = ch == "U"
 					ch_node.position = foot
 					entities.add_child(ch_node)
 				"$":

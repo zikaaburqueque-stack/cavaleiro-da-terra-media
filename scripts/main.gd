@@ -519,7 +519,7 @@ func show_shop(back: Callable, tab: String) -> void:
 	v.add_child(UI.label("Moedas: ∞ (ilimitadas)" if Game.INFINITE_COINS else "Moedas: %d" % int(Game.progress.coins), 8, UI.GOLD))
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 4)
-	for t in [["armaduras", "Armaduras"], ["pocoes", "Poções"], ["melhorias", "Melhorias"]]:
+	for t in [["armaduras", "Espadões"], ["pocoes", "Poções"], ["melhorias", "Melhorias"]]:
 		var tid: String = t[0]
 		var tb := UI.button(String(t[1]), func(): show_shop(back, tid), 8)
 		if tid == tab:
@@ -552,9 +552,11 @@ func show_shop(back: Callable, tab: String) -> void:
 				prev.custom_minimum_size = Vector2(44, 44)
 				prev.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 				prev.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				var defesa := int(round(float(a.defesa) * 100))
-				var desc: String = String(a.desc) + (". Reduz %d%% do dano recebido." % defesa if defesa > 0 else ".") \
-						+ "\nPassiva — %s: %s" % [String(a.passiva), String(a.passiva_desc)]
+				var desc: String = String(a.desc) + "."
+				if float(a.dano) > 1.0:
+					desc += " Dano +%d%%, habilidades +%d%%, recarga %d%% mais rápida." % [
+						int(round((float(a.dano) - 1.0) * 100)), int(round((float(a.hab) - 1.0) * 100)), int(round((1.0 - float(a.recarga)) * 100))]
+				desc += "\nPassiva — %s: %s" % [String(a.passiva), String(a.passiva_desc)]
 				var row := _shop_row(a.nome, desc, label, not equipped, func():
 					if not owned:
 						if not _pay(int(a.preco)):

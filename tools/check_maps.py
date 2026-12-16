@@ -90,7 +90,7 @@ def check(name, gates_open=True):
     for y in range(H):
         for x in range(W):
             ch = m[y][x]
-            if ch in 'CTkLhXiB':
+            if ch in 'CTUkLhXiB':
                 if not any((x + dx, y + dy) in seen for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
                     probs.append(f"{ch} em ({x},{y}) inalcançável")
     # plataformas que ninguém alcança (sem função)

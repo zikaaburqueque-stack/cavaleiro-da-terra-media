@@ -81,7 +81,9 @@ func attack_started(n: String) -> void:
 
 ## Bônus das melhorias do espadão (Gume Afiado, Lâmina Pesada, Corte Devastador).
 func bonus_mult() -> float:
-	var m := 1.0
+	var m := Game.sword_damage()  # espadão comprado na loja
+	if cur in ["ab1", "ab2", "ab3", "ab4"]:
+		m *= Game.sword_ability()
 	if cur in ["atk1", "atk2", "atk3"] and lv() >= 3:
 		m *= 1.15
 	if cur == "charge_rel" and lv() >= 5:

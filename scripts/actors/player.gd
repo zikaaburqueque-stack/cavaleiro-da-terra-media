@@ -143,7 +143,7 @@ func ability_ready(i: int) -> bool:
 
 
 func start_cooldown(i: int) -> void:
-	cooldowns[weapon_id][i] = float(WeaponsData.WEAPONS[weapon_id].habilidades[i].recarga)
+	cooldowns[weapon_id][i] = float(WeaponsData.WEAPONS[weapon_id].habilidades[i].recarga) * Game.sword_cooldown()
 
 
 # ------------------------------------------------------------------ ciclo

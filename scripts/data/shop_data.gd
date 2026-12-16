@@ -1,11 +1,13 @@
 extends RefCounted
 ## Itens da Loja do Mercador (nos estandartes). Moedas são ilimitadas, então os preços são só referência.
 
+## Espadões da loja (antes eram mantos/armaduras; os ids continuam os mesmos para não perder o salvamento).
+## dano: multiplica todos os golpes. hab: multiplica as 4 habilidades. recarga: tempo de recarga das habilidades.
 const ARMORS := [
-	{"id": "ferro", "nome": "Manto do Andarilho", "desc": "Capa e cachecol azuis. A roupa com que Pingo começou a jornada", "defesa": 0.0, "preco": 0, "sheet": "", "passiva": "Fôlego do Viajante", "passiva_desc": "Fora de combate, recupera vida aos poucos (3 por segundo, depois de 4 s sem levar dano)."},
-	{"id": "bronze", "nome": "Manto do Sol Nascente", "desc": "Capa laranja, cachecol dourado e diadema com pedra de fogo", "defesa": 0.10, "preco": 120, "sheet": "_bronze", "passiva": "Luz do Amanhecer", "passiva_desc": "Todos os seus golpes causam 10% a mais de dano."},
-	{"id": "negra", "nome": "Manto de Aço Negro", "desc": "Capa negra, cachecol verde e elmo de ferro das Minas", "defesa": 0.18, "preco": 220, "sheet": "_negra", "passiva": "Espinhos Negros", "passiva_desc": "Quem te acerta de perto leva de volta metade do dano (mínimo 8)."},
-	{"id": "real", "nome": "Manto Real de Valdora", "desc": "Capa branca, cachecol azul real e coroa dourada", "defesa": 0.28, "preco": 400, "sheet": "_real", "passiva": "Bênção Real", "passiva_desc": "+20 de vida máxima e +1 poção no cinto."},
+	{"id": "ferro", "nome": "Espadão de Ferro", "desc": "A lâmina com que Pingo começou a jornada", "dano": 1.0, "hab": 1.0, "recarga": 1.0, "defesa": 0.0, "preco": 0, "sheet": "", "passiva": "Fôlego do Viajante", "passiva_desc": "Fora de combate, recupera vida aos poucos (3 por segundo, depois de 4 s sem levar dano)."},
+	{"id": "bronze", "nome": "Espadão do Sol Nascente", "desc": "Lâmina de bronze quente que brilha como o amanhecer", "dano": 1.15, "hab": 1.25, "recarga": 0.85, "defesa": 0.0, "preco": 120, "sheet": "_bronze", "passiva": "Luz do Amanhecer", "passiva_desc": "Todos os seus golpes causam 10% a mais de dano."},
+	{"id": "negra", "nome": "Espadão de Aço Negro", "desc": "Forjado nas Minas, escuro como a noite, com brilho violeta", "dano": 1.3, "hab": 1.45, "recarga": 0.75, "defesa": 0.0, "preco": 220, "sheet": "_negra", "passiva": "Espinhos Negros", "passiva_desc": "Quem te acerta de perto leva de volta metade do dano (mínimo 8)."},
+	{"id": "real", "nome": "Espadão Real de Valdora", "desc": "A lâmina prateada e dourada dos reis de Valdora", "dano": 1.5, "hab": 1.7, "recarga": 0.6, "defesa": 0.0, "preco": 400, "sheet": "_real", "passiva": "Bênção Real", "passiva_desc": "+20 de vida máxima e +1 poção no cinto."},
 ]
 
 const POTIONS := [

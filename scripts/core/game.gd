@@ -319,6 +319,19 @@ func armor_passive() -> String:
 	return String(ShopData.armor(String(progress.armor)).id)
 
 
+## Espadão da loja: multiplicador de dano de todos os golpes, das habilidades e da recarga.
+func sword_damage() -> float:
+	return float(ShopData.armor(String(progress.armor)).get("dano", 1.0))
+
+
+func sword_ability() -> float:
+	return float(ShopData.armor(String(progress.armor)).get("hab", 1.0))
+
+
+func sword_cooldown() -> float:
+	return float(ShopData.armor(String(progress.armor)).get("recarga", 1.0))
+
+
 func armor_defense() -> float:
 	return float(ShopData.armor(String(progress.armor)).defesa)
 

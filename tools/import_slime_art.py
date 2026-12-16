@@ -64,8 +64,8 @@ KEYMAP = {
     'dodge': [('esquiva', i) for i in (0, 1, 1, 2, 2, 3, 3)],
 }
 
-# Enfeite na cabeça de cada manto da loja (o slime da arte não tem capa nem cachecol).
-ARMORS = {'': None, '_bronze': 'circlet', '_negra': 'helm', '_real': 'crown'}
+# Cada espadão da loja pinta a lâmina e a guarda de uma cor (o slime continua igual).
+ARMORS = {'': None, '_bronze': 'bronze', '_negra': 'negra', '_real': 'real'}
 
 
 # ------------------------------------------------------------------ recorte
@@ -232,6 +232,49 @@ def headgear(img, anchor, kind, scale):
     return im
 
 
+# cores de cada espadão: (escuro, médio, claro) da lâmina e da guarda
+SWORDS = {
+    'bronze': {'blade': [(70, 34, 12), (196, 112, 44), (255, 214, 150)], 'guard': [(90, 40, 12), (214, 120, 50), (255, 200, 120)]},
+    'negra': {'blade': [(12, 8, 22), (70, 36, 120), (190, 140, 255)], 'guard': [(20, 40, 30), (60, 150, 100), (170, 255, 200)]},
+    'real': {'blade': [(60, 74, 104), (190, 206, 230), (255, 255, 255)], 'guard': [(120, 80, 10), (236, 186, 60), (255, 240, 170)]},
+}
+
+
+def _ramp(lum, cols):
+    c = np.array(cols, dtype=float)
+    l = np.clip(lum, 0, 1)[..., None]
+    lo = c[0] + (c[1] - c[0]) * np.clip(l * 2, 0, 1)
+    hi = c[1] + (c[2] - c[1]) * np.clip(l * 2 - 1, 0, 1)
+    return np.where(l < 0.5, lo, hi)
+
+
+def paint_sword(img, kind):
+    """Pinta o espadão (lâmina cinza-escura e guarda dourada) com as cores do espadão da loja.
+    Os olhos (pretos e brancos, cercados pelo corpo verde) ficam como estão."""
+    if kind is None:
+        return img
+    a = np.asarray(img).astype(float)
+    rgb, al = a[..., :3], a[..., 3]
+    mx, mn = rgb.max(2), rgb.min(2)
+    sat = mx - mn
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    green = (al > 60) & (g > r + 12) & (g > b + 25)
+    body = ndimage.binary_fill_holes(ndimage.binary_closing(green, iterations=2))
+    grey = (al > 30) & (sat < 38) & ~body
+    gold = (al > 30) & (r > g + 8) & (g > b + 15) & ~green & ~body
+    # só pedaços grandes de cinza (a lâmina), não respingos
+    lab, k = ndimage.label(grey)
+    if k:
+        sz = ndimage.sum(grey, lab, range(1, k + 1))
+        grey = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 40])
+    lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255.0
+    pal = SWORDS[kind]
+    out = rgb.copy()
+    out[grey] = _ramp(lum[grey] * 1.25, pal['blade'])
+    out[gold] = _ramp(lum[gold], pal['guard'])
+    return Image.fromarray(np.dstack([np.clip(out, 0, 255), al]).astype(np.uint8), 'RGBA')
+
+
 # ------------------------------------------------------------------ montagem
 def shelf_pack(sizes, width=2048, pad=2):
     x = y = row_h = 0
@@ -328,7 +371,7 @@ def main():
             ax, ay, _ = body_anchor(f)
             fw, fh = max(1, round(f.width * k)), max(1, round(f.height * k))
             fs = f.resize((fw, fh), Image.LANCZOS)
-            fs = headgear(fs, None, kind, k * 0.9)
+            fs = paint_sword(fs, kind)
             scaled.append(fs)
             anchors.append((ax * k, ay * k))
         rects, total_h = shelf_pack([s.size for s in scaled])
