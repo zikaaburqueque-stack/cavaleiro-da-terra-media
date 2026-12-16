@@ -24,6 +24,8 @@ Isso substitui a regra das "quatro categorias de arma" do documento mestre.
 | Movimento (corrida com aceleração, pulo variável, *coyote time*, esquiva com invulnerabilidade, escadas, descer de plataformas) | ✅ |
 | **Espadão**: combo de 2 golpes, mergulho aéreo, golpe carregado e **4 habilidades em 4 níveis** (animações, efeitos e sons próprios) | ✅ |
 | Moedas ilimitadas | ✅ |
+| **Animação fluida**: o dobro de quadros com movimento suavizado, borrão nos golpes rápidos, rastro na esquiva/investidas/mergulho, amassar e esticar no pulo e na aterrissagem, poeira ao correr | ✅ |
+| **Loja do Mercador** (nos estandartes): 4 armaduras que mudam o visual e reduzem o dano, frasco extra, elixir, Vigor, Força, Agilidade e Foco | ✅ |
 | Inimigos: Soldado Corrompido, Arqueiro Corrompido, Saltador Cinzento (com aviso visual antes de atacar) | ✅ |
 | Chefe extra da Vila: **Sentinela do Portão** (2 fases, varredura, golpe com ondas, investida, chuva de destroços) | ✅ |
 | Região feita à mão: Vila em Ruínas (estrada, casas, porão com segredo, portão trancado, espinhos, terraço, praça/arena) | ✅ |
@@ -67,6 +69,15 @@ Golpes básicos: combo pesado de 2 golpes; no ar, **mergulho** com impacto no po
 | 2 | **Corte Devastador** | R | Investida com um corte que não pode ser interrompido. |
 | 3 | **Lâmina Giratória** | C | Gira com o espadão e acerta várias vezes dos dois lados. |
 | 4 | **Fúria do Sol Partido** | V | Salta, mergulha com a lâmina e explode em luz, com ondas douradas para os dois lados. |
+
+## Loja do Mercador
+
+Descanse num estandarte (**E**) e abra a **Loja do Mercador**:
+- **Armaduras:** Ferro (inicial), Sol Nascente (−10% de dano), Aço Negro (−18%), Real de Valdora (−28%). Cada uma muda as cores do cavaleiro.
+- **Poções:** Frasco Extra (até 6 poções) e Elixir Concentrado (poção cura 60).
+- **Melhorias:** Vigor (+20 de vida), Força (+10% de dano), Agilidade (esquiva recarrega mais rápido), Foco (habilidades recarregam mais rápido).
+
+Como as moedas são ilimitadas, tudo pode ser comprado.
 
 Cada nível também aumenta o dano (×1,15 no 2, ×1,3 no 3, ×1,5 no 4). Suba de nível na **Forja** de qualquer estandarte — é de graça, porque as moedas são ilimitadas.
 
