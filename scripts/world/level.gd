@@ -717,7 +717,7 @@ func fx(key: String, pos: Vector2, flip := false, additive := false, rot := 0.0)
 	f.position = pos
 	f.rotation = rot
 	if flip:
-		f.scale.x = -1
+		f.scale.x = -absf(f.scale.x)
 	fx_root.add_child(f)
 	return f
 

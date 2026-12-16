@@ -147,32 +147,36 @@
   "loop": false
  },
  "effects/slash_espadao": {
-  "w": 96,
-  "h": 80,
+  "w": 288,
+  "h": 240,
   "frames": 5,
   "fps": 22,
-  "loop": false
+  "loop": false,
+  "hd": 3
  },
  "effects/slash_espadao_v": {
-  "w": 96,
-  "h": 80,
+  "w": 288,
+  "h": 240,
   "frames": 5,
   "fps": 22,
-  "loop": false
+  "loop": false,
+  "hd": 3
  },
  "effects/slash_espadao_up": {
-  "w": 96,
-  "h": 80,
+  "w": 288,
+  "h": 240,
   "frames": 5,
   "fps": 22,
-  "loop": false
+  "loop": false,
+  "hd": 3
  },
  "effects/slash_spin": {
-  "w": 112,
-  "h": 72,
+  "w": 336,
+  "h": 216,
   "frames": 6,
   "fps": 24,
-  "loop": false
+  "loop": false,
+  "hd": 3
  },
  "effects/vendaval": {
   "w": 112,
@@ -553,11 +557,12 @@
   "loop": false
  },
  "effects/thrust_slime": {
-  "w": 80,
-  "h": 24,
+  "w": 240,
+  "h": 72,
   "frames": 4,
   "fps": 22,
-  "loop": false
+  "loop": false,
+  "hd": 3
  },
  "effects/colossal_slash": {
   "w": 240,
@@ -614,5 +619,13 @@
   "frames": 4,
   "fps": 14,
   "loop": true
+ },
+ "effects/spark_energy": {
+  "w": 84,
+  "h": 84,
+  "frames": 5,
+  "fps": 24,
+  "loop": false,
+  "hd": 3
  }
 }

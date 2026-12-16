@@ -47,6 +47,11 @@ func _ready() -> void:
 	hp = max_hp
 	is_boss = "phase" in self and "_poise" in self  # chefes (base e Sentinela)
 	_enemy_ready()
+	# barra de vida em cima da cabeça
+	var bar := preload("res://scripts/ui/enemy_bar.gd").new()
+	bar.name = "BarraDeVida"
+	add_child(bar)
+	queue_redraw()
 	if enemy_name != "Sentinela do Portão":
 		warn.position = Vector2(0, -hurt_size.y - 14)
 
@@ -309,3 +314,16 @@ func die(info: Dictionary) -> void:
 
 func on_death() -> void:
 	pass
+
+
+## Sombra suave embaixo dos pés (os voadores e as plantas penduradas não têm).
+func _draw() -> void:
+	if flying:
+		return
+	var w: float = clampf(hurt_size.x * 0.8, 8.0, 90.0)
+	var n := 18
+	var pts := PackedVector2Array()
+	for i in n:
+		var a := TAU * i / n
+		pts.append(Vector2(cos(a) * w, sin(a) * 2.6 + 0.5))
+	draw_colored_polygon(pts, Color(0, 0, 0, 0.25))

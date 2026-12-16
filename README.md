@@ -19,6 +19,15 @@ Feito em **Godot 4.3** com **GDScript** (projeto 2D nativo).
 - HUD novo: retrato do slime, barra vermelha de vida e barra azul de energia (Fúria).
 - Moedas ilimitadas, loja, controles de toque e as 6 regiões continuam iguais.
 
+## Slime Guerreiro com arte nova (16/12/2026)
+
+- O herói agora usa a **arte do Slime Guerreiro feita pelo Léo** (15 animações geradas no ChatGPT, em `assets/source/`).
+  `tools/import_slime_art.py` tira o fundo quadriculado, separa os quadros, alinha pelo chão e monta um atlas em
+  alta definição (3x), desenhado com filtro suave — nítido no celular. Cada manto da loja acrescenta um enfeite na cabeça.
+- Golpes com **energia verde**; faíscas verdes nos acertos.
+- **Barra de vida** em cima dos inimigos (aparece quando levam dano) e **sombra suave** embaixo dos personagens.
+- A lógica de combate não mudou: as animações têm os mesmos quadros e tempos de antes.
+
 ## Floresta nova, missão, minimapa e nível do herói (16/12/2026)
 
 - **Floresta dos Antigos** com o visual da imagem de referência (em pixel art): cachoeiras que caem de verdade, cipós pendurados nas pedras e plataformas, musgo, raios de luz e uma subida nova até uma pedra alta.

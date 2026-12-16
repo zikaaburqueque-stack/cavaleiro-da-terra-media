@@ -277,6 +277,10 @@ func _make_title_bg() -> Node2D:
 	knight.position = Vector2(330, 236)
 	knight.play("idle")
 	n.add_child(knight)
+	var hd = preload("res://scripts/actors/slime_hd.gd").new()
+	hd.setup(knight)
+	knight.add_child(hd)
+	hd.position = Vector2.ZERO
 	var ground := ColorRect.new()
 	ground.color = Color(0.11, 0.08, 0.12)
 	ground.position = Vector2(0, 236)

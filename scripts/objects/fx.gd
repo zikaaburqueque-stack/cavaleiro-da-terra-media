@@ -7,6 +7,11 @@ var follow_offset := Vector2.ZERO
 
 func setup(key: String, additive := false) -> void:
 	sprite_frames = Game.strip_frames(key)
+	# efeitos em alta definição: desenhados maiores e mostrados menores, com filtro suave
+	var hd := int(Game.Meta.SPRITES[key].get("hd", 1))
+	if hd > 1:
+		scale = Vector2.ONE / hd
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if additive:
 		var mat := CanvasItemMaterial.new()
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

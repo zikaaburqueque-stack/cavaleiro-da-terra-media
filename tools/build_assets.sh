@@ -13,6 +13,7 @@ python3 tools/gen_wolf_tree.py
 python3 tools/gen_witch.py   # Bruxa do Lamento (chefe da Floresta)
 python3 tools/gen_props.py
 python3 tools/gen_slime.py   # herói (Slime), seus efeitos e ícones — depois de gen_props
+python3 tools/import_slime_art.py  # arte do Slime Guerreiro feita pelo Léo (substitui as folhas do herói)
 python3 tools/gen_floresta.py  # Floresta no estilo da arte de referência — depois de gen_regions/gen_props
 python3 tools/gen_audio.py
 python3 tools/export_meta.py

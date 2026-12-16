@@ -4,6 +4,7 @@ extends "res://scripts/actors/actor.gd"
 
 const Combat = preload("res://scripts/combat/combat.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
+const SlimeHD = preload("res://scripts/actors/slime_hd.gd")
 const WEAPON_SCRIPTS := {
 	"espadao": preload("res://scripts/weapons/espadao.gd"),
 }
@@ -72,6 +73,11 @@ func _ready() -> void:
 	hp = max_hp
 	potions = Game.potions_max()
 	equip(String(Game.progress.weapon), true)
+	# Slime desenhado em alta definição por cima do sprite (que continua guiando a animação)
+	var hd := SlimeHD.new()
+	hd.name = "SlimeHD"
+	hd.setup(sprite, self)
+	visual.add_child(hd)
 	last_safe = global_position
 	play("idle")
 
@@ -362,7 +368,7 @@ func _trail(delta: float) -> void:
 		var mat := CanvasItemMaterial.new()
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		g.material = mat
-		g.modulate = Color(1.0, 0.75, 0.45, 0.55) if state != "dodge" else Color(0.6, 0.8, 1.0, 0.5)
+		g.modulate = Color(0.55, 1.0, 0.45, 0.45) if state != "dodge" else Color(0.6, 0.95, 0.7, 0.4)
 		g.z_index = 0
 		level().fx_root.add_child(g)
 		var tw := g.create_tween()

@@ -288,14 +288,6 @@ func update_ability(delta: float) -> void:
 			p.invuln = maxf(p.invuln, 0.08)
 			var ab2: Dictionary = data.habilidades[1]
 			var res := do_strike([30, -18, 60, 40], float(ab2.dano), Vector2(280, -200), 1.2, "corte", {"imparavel": true})
-			if not _fx_done:
-				_fx_done = true
-				if level():
-					var fx_node = level().fx("effects/slash_espadao", p.global_position + Vector2(10 * p.facing, -40), p.facing < 0, true)
-					if fx_node:
-						fx_node.follow = p
-						fx_node.follow_offset = Vector2(10 * p.facing, -40)
-						fx_node.modulate = Color(1, 0.75, 0.75)
 			if res.size() > 0 and level():
 				level().add_shake(4.0)
 		else:
@@ -325,11 +317,6 @@ func _update_spin(delta: float, f: int) -> void:
 				info.imparavel = true
 			strike_rect(Rect2(p.global_position + Vector2(0 if side > 0 else -60, -40), Vector2(60, 40)), info)
 		Sfx.play("espadao_swing", -2.0 if not final_cut else 2.0, 0.12)
-		if level() and (f == 1 or f == 5 or final_cut):
-			var fx_node = level().fx("effects/slash_spin", p.global_position + Vector2(0, -20), p.facing < 0, true)
-			if fx_node:
-				fx_node.follow = p
-				fx_node.follow_offset = Vector2(0, -20)
 		if final_cut and level():
 			level().add_shake(5.0)
 			level().hit_stop(0.05)
@@ -403,10 +390,6 @@ func _sun_impact() -> void:
 	if level():
 		level().add_shake(7.0)
 		level().hit_stop(0.07)
-		var big = level().fx("effects/colossal_slash", p.global_position + Vector2(70 * p.facing, -40), p.facing < 0, true)
-		if big:
-			big.follow = p
-			big.follow_offset = Vector2(70 * p.facing, -40)
 		level().fx("effects/shockwave", p.global_position + Vector2(20, -12), false, true)
 		level().fx("effects/shockwave", p.global_position + Vector2(-20, -12), true, true)
 		level().fx("effects/dust", p.global_position + Vector2(16, -6))

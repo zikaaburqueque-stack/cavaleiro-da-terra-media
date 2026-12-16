@@ -282,7 +282,7 @@ func on_hit(target: Node, result: String, info: Dictionary) -> void:
 			level().hit_stop(0.075 if heavy else 0.035)
 			level().add_shake(3.0 if heavy else 1.2)
 			var c: Rect2 = target.get_hurt_rect()
-			level().fx("effects/spark_hit" if info.tipo != "magia" else "effects/spark_magic", c.get_center() + Vector2(randf_range(-4, 4), randf_range(-6, 6)), false, true)
+			level().fx("effects/spark_energy" if info.tipo != "magia" else "effects/spark_magic", c.get_center() + Vector2(randf_range(-4, 4), randf_range(-6, 6)), false, true)
 	elif result == "bloqueado" and level():
 		level().fx("effects/spark_metal", target.get_hurt_rect().get_center(), false, true)
 

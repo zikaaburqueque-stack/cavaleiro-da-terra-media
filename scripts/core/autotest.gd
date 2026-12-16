@@ -154,6 +154,14 @@ func run() -> void:
 	check(nomes.size() == 10, "cada nível tem um ataque diferente")
 	check(Meta.SHEETS["characters/knight_espadao"].frame_w == 144 and Meta.SHEETS["characters/knight_espadao"].anims.has("uppercut"), "herói é o Slime (folha nova com todos os golpes)")
 	check(not Meta.SHEETS["characters/knight_espadao"].anims.has("air"), "sem animação de ataque aéreo")
+	var hd = p.visual.get_node_or_null("SlimeHD")
+	check(hd != null and p.sprite.self_modulate.a < 0.01, "Slime Guerreiro desenhado com a arte em alta definição")
+	var SlimeArt = preload("res://scripts/data/slime_art.gd")
+	var frames_ok := true
+	for an in p.sprite.sprite_frames.get_animation_names():
+		if not SlimeArt.MAP.has(an) or p.sprite.sprite_frames.get_frame_count(an) != SlimeArt.MAP[an].size():
+			frames_ok = false
+	check(frames_ok, "arte do Slime Guerreiro cobre todos os quadros de cada animação")
 	check(not InputMap.has_action("atacar") and not InputMap.has_action("secundario"), "sem botões/teclas de ataque")
 	check(Game.auto_attack, "ataque automático ligado")
 	# lugar aberto, longe das paredes (os golpes de avanço andam bastante)

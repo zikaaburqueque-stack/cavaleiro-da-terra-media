@@ -28,10 +28,10 @@ WRAP = 28                 # quadros por linha da folha (textura até 4096 px, bo
 SUB = 3
 OUTLINE = (16, 22, 34, 255)
 
-BODY = [hexc(c) for c in ('#0f3f4c', '#17606e', '#1f8590', '#2aa8ae', '#4ccfcb', '#9af2e6')]
+BODY = [hexc(c) for c in ('#164a10', '#24741a', '#38a026', '#5cc43a', '#96e868', '#e0ffc0')]  # slime verde (16/12/2026)
 EYE = hexc('#0b1220')
-MOUTH = hexc('#0b2630')
-BLUSH = hexc('#4fb8c8')
+MOUTH = hexc('#0b2a10')
+BLUSH = hexc('#8ad86a')
 STEEL = dict(d=hexc('#4a5262'), m=hexc('#9aa3b8'), l=hexc('#e8eef8'), f=hexc('#6c7488'))
 GOLD = dict(d=hexc('#8a5f22'), m=hexc('#d9a640'), l=hexc('#ffe08a'))
 GRIP = dict(d=hexc('#3e2616'), m=hexc('#6e4628'))
@@ -39,7 +39,7 @@ BELT = dict(d=hexc('#3e2818'), m=hexc('#6a4428'), l=hexc('#8e623a'))
 
 # Mantos da loja: cores bem diferentes entre si e um enfeite na cabeça.
 ARMORS = {
-    '': dict(cape=('#16305e', '#24509a', '#3f7cd0', '#79b2f0'), extra=None),                       # Andarilho
+    '': dict(cape=('#5a1418', '#a02630', '#d84a4a', '#ff9a8a'), extra=None),                       # Andarilho
     '_bronze': dict(cape=('#6a2c10', '#b0541a', '#ee8a2a', '#ffd070'), extra='circlet', scarf=('#8a5a10', '#e0a020', '#ffd050', '#fff0b0')),            # Sol Nascente
     '_negra': dict(cape=('#0c0d12', '#1e2028', '#3a3e4c', '#62ffa0'), extra='helm', scarf=('#0e4a2a', '#1fa052', '#5ae08a', '#b0ffd0')),                # Aço Negro
     '_real': dict(cape=('#8c8470', '#d8d0bc', '#f6f2e6', '#ffffff'), extra='crown', scarf=('#14286e', '#2a4cc0', '#5a86f0', '#a8c4ff')),
@@ -433,7 +433,7 @@ def draw_smear(img, p):
         p_out = (hx + math.cos(aa) * r_out, hy + math.sin(aa) * r_out)
         p_in = (hx + math.cos(aa) * (r_out - th), hy + math.sin(aa) * (r_out - th))
         if prev:
-            col = (190, 240, 255, int(50 + 130 * u)) if u < 0.85 else (235, 252, 255, 220)
+            col = (150, 255, 120, int(50 + 130 * u)) if u < 0.85 else (225, 255, 200, 220)
             poly(img, [prev[0], prev[1], p_out, p_in], col)
         prev = (p_in, p_out)
     for k in range(steps + 1):
@@ -923,14 +923,156 @@ def icons():
     # (o ícone do jogo é o logo do slime feito à parte: assets/ui/icon.png)
 
 
+# ----------------------------------------------------------------- efeitos HD em energia verde
+HD = 3      # os efeitos do herói são desenhados 3x maiores e mostrados com 1/3 do tamanho (nítidos)
+SS = 4      # superamostragem: desenha 4x maior ainda e reduz, para a borda ficar lisa
+
+
+def _ss_new(w, h):
+    return Image.new('RGBA', (w * HD * SS, h * HD * SS), (0, 0, 0, 0))
+
+
+def _ss_done(img):
+    return img.resize((img.width // SS, img.height // SS), Image.LANCZOS)
+
+
+def hd_arc(w, h, r_out, r_in, a0, a1, n, cx, cy, energy=True):
+    """Arco do golpe em energia verde: miolo transparente, faixa verde forte e borda quase branca."""
+    k = HD * SS
+    out = []
+    for i in range(n):
+        img = _ss_new(w, h)
+        t = (i + 1) / n
+        a_end = a0 + (a1 - a0) * min(1, t * 1.4)
+        a_start = a0 + (a1 - a0) * max(0, t * 1.4 - 0.7)
+        steps = 60
+        fade = 1 - max(0, t - 0.7) * 2.2
+        for layer, (col, thick_k, rad_k) in enumerate((((60, 200, 60), 1.0, 1.0), ((140, 255, 110), 0.55, 1.0), ((235, 255, 220), 0.18, 1.0))):
+            prev = None
+            for j in range(steps):
+                u = j / (steps - 1)
+                a = math.radians(a_start + (a_end - a_start) * u)
+                thick = (r_out - r_in) * (0.25 + 0.75 * u) * thick_k * max(0.0, fade)
+                if thick <= 0.3:
+                    prev = None
+                    continue
+                ro = r_out * rad_k
+                ri = ro - thick
+                p0 = ((cx + math.cos(a) * ri) * k, (cy + math.sin(a) * ri) * k)
+                p1 = ((cx + math.cos(a) * ro) * k, (cy + math.sin(a) * ro) * k)
+                alpha = int((90 + 150 * u) * (0.55 if layer == 0 else 1.0))
+                if prev is not None:
+                    poly(img, [prev[0], prev[1], p1, p0], col + (alpha,))
+                prev = (p0, p1)
+        img = _ss_done(img)
+        glow = img.filter(ImageFilter.GaussianBlur(4))
+        fin = Image.new('RGBA', img.size, (0, 0, 0, 0))
+        fin.alpha_composite(glow)
+        fin.alpha_composite(img)
+        out.append(fin)
+    return out
+
+
+def hd_spark(n=5, size=28):
+    """Faísca de impacto verde com raios."""
+    k = HD * SS
+    out = []
+    for i in range(n):
+        t = (i + 1) / n
+        img = _ss_new(size, size)
+        c = size / 2 * k
+        for r in range(8):
+            a = r / 8 * 2 * math.pi + 0.3
+            ln = size * 0.48 * (0.4 + 0.6 * min(1, t * 1.8)) * (1 if r % 2 else 0.6) * k
+            wd = 1.6 * k * (1 - t)
+            p = (c + math.cos(a) * ln, c + math.sin(a) * ln)
+            q1 = (c + math.cos(a + 1.57) * wd, c + math.sin(a + 1.57) * wd)
+            q2 = (c - math.cos(a + 1.57) * wd, c - math.sin(a + 1.57) * wd)
+            poly(img, [q1, p, q2], (200, 255, 170, int(255 * (1 - t * 0.7))))
+        rr = size * 0.18 * (1 - t) * k
+        ellipse(img, c, c, rr, rr, (255, 255, 240, 255))
+        img = _ss_done(img)
+        fin = Image.new('RGBA', img.size, (0, 0, 0, 0))
+        fin.alpha_composite(img.filter(ImageFilter.GaussianBlur(3)))
+        fin.alpha_composite(img)
+        out.append(fin)
+    return out
+
+
+def hd_thrust(n=4, w=80, h=24):
+    k = HD * SS
+    out = []
+    for i in range(n):
+        t = (i + 1) / n
+        img = _ss_new(w, h)
+        x1 = w * min(1.0, 0.45 + t * 0.7)
+        x0 = w * max(0.0, t - 0.45)
+        f = 1 - max(0.0, t - 0.6) * 2
+        poly(img, [(x0 * k, (h / 2 - 2 * f) * k), ((x1 - 8) * k, (h / 2 - 4.5 * f) * k), (x1 * k, h / 2 * k),
+                   ((x1 - 8) * k, (h / 2 + 4.5 * f) * k), (x0 * k, (h / 2 + 2 * f) * k)], (120, 240, 100, 170))
+        line(img, ((x0 + 4) * k, h / 2 * k), ((x1 - 2) * k, h / 2 * k), (240, 255, 230, 240), w=int(1.2 * k))
+        img = _ss_done(img)
+        fin = Image.new('RGBA', img.size, (0, 0, 0, 0))
+        fin.alpha_composite(img.filter(ImageFilter.GaussianBlur(3)))
+        fin.alpha_composite(img)
+        out.append(fin)
+    return out
+
+
+def hd_effects(meta):
+    """Golpes do Espadão em energia verde (substituem os cortes cinza de pixel)."""
+    for name, frames, fps in (
+            ('slash_espadao', hd_arc(96, 80, 46, 30, -110, 60, 5, 30, 44), 22),
+            ('slash_espadao_v', hd_arc(96, 80, 46, 30, -100, 80, 5, 30, 40), 22),
+            ('slash_espadao_up', hd_arc(96, 80, 46, 30, 70, -100, 5, 30, 40), 22),
+            ('slash_spin', hd_arc(112, 72, 46, 32, -180, 180, 6, 56, 36), 24),
+            ('thrust_slime', hd_thrust(), 22),
+            ('spark_energy', hd_spark(), 24)):
+        k, m = _save_strip(name, frames, fps)
+        m['hd'] = HD
+        meta[k] = m
+
+
 def effects():
     meta_path = os.path.join(ROOT, 'data', 'sprites.json')
     meta = json.load(open(meta_path))
-    for name, frames, fps in (('goo_splash', goo_splash_frames(), 18), ('thrust_slime', thrust_frames(), 22),
+    for name, frames, fps in (('goo_splash', goo_splash_frames(), 18),
                               ('colossal_slash', colossal_slash_frames(), 18), ('colossal_cut', colossal_cut_frames(), 20)):
         k, m = _save_strip(name, frames, fps)
         meta[k] = m
+    hd_effects(meta)
     json.dump(meta, open(meta_path, 'w'), indent=1, ensure_ascii=False)
+
+
+EYES = ['open', 'wide', 'angry', 'focus', 'blink', 'dead', 'happy', 'hurt']
+FIELDS = ['sx', 'sy', 'lean', 'dy', 'dx', 'hx', 'hy', 'wpn', 'cape', 'eyes', 'mouth', 'look', 'glow', 'wscale', 'wb',
+          'drops', 'hl', 'flash', 'fade', 'melt', 's0', 's1', 'potion', 'potion_dy', 't']
+
+
+def export_hd_params():
+    """Parâmetros de cada quadro de cada animação -> scripts/data/slime_anim.gd.
+    O jogo desenha o Slime em alta definição (slime_hd.gd) com esses números."""
+    A = anims()
+    out = {}
+    for name, keys in A.items():
+        sm = smooth_params(keys, name in LOOPS, sub=SUB, extra=pose_extra)
+        rows = []
+        for i, q in enumerate(sm):
+            q = dict(REST, **q)
+            hx, hy = q.get('hand', (14, -9))
+            smr = q.get('smear') or (0, 0)
+            vals = dict(q, hx=hx, hy=hy, eyes=EYES.index(q.get('eyes', 'open')), s0=smr[0], s1=smr[1],
+                        potion=1 if q.get('potion') else 0, wb=1 if q.get('wb', 0) > 0.5 else 0,
+                        t=q.get('t', 0.0) + i * 0.55)
+            rows.append([round(float(vals.get(f, 0) or 0), 3) for f in FIELDS])
+        out[name] = rows
+    lines = ['# ARQUIVO GERADO por tools/gen_slime.py — não editar à mão.',
+             '# Pose do Slime em cada quadro de cada animação (desenhado em alta definição por slime_hd.gd).',
+             'extends RefCounted', '',
+             'const FIELDS = ' + json.dumps(FIELDS), '',
+             'const EYES = ' + json.dumps(EYES), '',
+             'const ANIMS = ' + json.dumps(out, separators=(',', ':')), '']
+    open(os.path.join(ROOT, 'scripts', 'data', 'slime_anim.gd'), 'w').write('\n'.join(lines))
 
 
 def main():

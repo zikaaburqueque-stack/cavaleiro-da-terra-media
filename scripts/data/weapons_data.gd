@@ -16,17 +16,17 @@ const WEAPONS := {
 		"recurso": "",
 		"ataques": {
 			# Nv1 — Corte Leve (no Nv3 vira o começo do Combo Triplo)
-			"atk1": {"frames": [3, 4], "box": [30, -18, 52, 38], "dano": 16, "kb": [130, -60], "atordoa": 0.3, "avanco": 45, "fx": "slash_espadao", "fx_pos": [22, -16], "som": "espadao_swing", "combo": "atk2", "combo_de": 4, "cancelavel": 5},
-			"atk2": {"frames": [2, 3], "box": [28, -24, 50, 46], "dano": 20, "kb": [150, -140], "atordoa": 0.35, "avanco": 50, "fx": "slash_espadao_up", "fx_pos": [20, -18], "som": "espadao_swing", "combo": "atk3", "combo_de": 4, "cancelavel": 5},
-			"atk3": {"frames": [3, 4], "box": [34, -18, 60, 42], "dano": 32, "kb": [230, -150], "atordoa": 0.6, "avanco": 75, "fx": "slash_espadao_v", "fx_pos": [26, -4], "som": "espadao_heavy", "combo": "", "combo_de": 99, "cancelavel": 6, "finalizador": "charge_rel", "combo_de_final": 5},
+			"atk1": {"frames": [3, 4], "box": [30, -18, 52, 38], "dano": 16, "kb": [130, -60], "atordoa": 0.3, "avanco": 45, "som": "espadao_swing", "combo": "atk2", "combo_de": 4, "cancelavel": 5},
+			"atk2": {"frames": [2, 3], "box": [28, -24, 50, 46], "dano": 20, "kb": [150, -140], "atordoa": 0.35, "avanco": 50, "som": "espadao_swing", "combo": "atk3", "combo_de": 4, "cancelavel": 5},
+			"atk3": {"frames": [3, 4], "box": [34, -18, 60, 42], "dano": 32, "kb": [230, -150], "atordoa": 0.6, "avanco": 75, "som": "espadao_heavy", "combo": "", "combo_de": 99, "cancelavel": 6, "finalizador": "charge_rel", "combo_de_final": 5},
 			# Nv2 — Golpe Pesado (toque no botão secundário)
-			"heavy": {"frames": [4, 5], "box": [34, -16, 58, 40], "dano": 38, "kb": [230, -150], "atordoa": 0.8, "avanco": 55, "fx": "slash_espadao_v", "fx_pos": [26, -4], "som": "espadao_heavy", "cancelavel": 7, "pancada": true},
+			"heavy": {"frames": [4, 5], "box": [34, -16, 58, 40], "dano": 38, "kb": [230, -150], "atordoa": 0.8, "avanco": 55, "som": "espadao_heavy", "cancelavel": 7, "pancada": true},
 			# Nv4 — Contra-Golpe (atacar logo depois de esquivar)
-			"counter": {"frames": [1, 3], "box": [40, -14, 70, 26], "dano": 42, "kb": [220, -90], "atordoa": 0.9, "avanco": 230, "fx": "thrust_slime", "fx_pos": [46, -10], "som": "espadao_heavy", "cancelavel": 4},
+			"counter": {"frames": [1, 3], "box": [40, -14, 70, 26], "dano": 42, "kb": [220, -90], "atordoa": 0.9, "avanco": 230, "som": "espadao_heavy", "cancelavel": 4},
 			# Nv8 — Corte Ascendente (cima + atacar): joga o inimigo para o alto
-			"uppercut": {"frames": [2, 3], "box": [28, -36, 46, 64], "dano": 34, "kb": [70, -400], "atordoa": 1.0, "avanco": 35, "fx": "slash_espadao_up", "fx_pos": [18, -22], "som": "espadao_heavy", "cancelavel": 5},
+			"uppercut": {"frames": [2, 3], "box": [28, -36, 46, 64], "dano": 34, "kb": [70, -400], "atordoa": 1.0, "avanco": 35, "som": "espadao_heavy", "cancelavel": 5},
 			# Nv5 — Ataque Carregado (segure o botão secundário e solte)
-			"charge_rel": {"frames": [1, 3], "box": [38, -20, 70, 44], "dano": 30, "dano_max": 64, "kb": [280, -170], "atordoa": 0.7, "avanco": 100, "fx": "slash_espadao", "fx_pos": [24, -16], "som": "espadao_heavy", "cancelavel": 5},
+			"charge_rel": {"frames": [1, 3], "box": [38, -20, 70, 44], "dano": 30, "dano_max": 64, "kb": [280, -170], "atordoa": 0.7, "avanco": 100, "som": "espadao_heavy", "cancelavel": 5},
 		},
 		"habilidades": [
 			{"id": "sismico", "nome": "Impacto no Chão", "desc": "Pula e crava o espadão no chão, soltando ondas de pedra para os dois lados.", "icone": "ui/ability_sismico", "recarga": 6.0, "nivel": 6, "anim": "ab1", "dano": 34},
