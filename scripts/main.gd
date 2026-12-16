@@ -439,7 +439,10 @@ func show_shop(back: Callable, tab: String) -> void:
 	tabs.add_theme_constant_override("separation", 4)
 	for t in [["armaduras", "Armaduras"], ["pocoes", "Poções"], ["melhorias", "Melhorias"]]:
 		var tid: String = t[0]
-		var tb := UI.button(("▸ " if tid == tab else "") + String(t[1]), func(): show_shop(back, tid), 8)
+		var tb := UI.button(String(t[1]), func(): show_shop(back, tid), 8)
+		if tid == tab:
+			tb.add_theme_color_override("font_color", UI.GOLD)
+			tb.add_theme_color_override("font_focus_color", UI.GOLD)
 		tabs.add_child(tb)
 	v.add_child(tabs)
 	var scroll := ScrollContainer.new()
@@ -460,19 +463,26 @@ func show_shop(back: Callable, tab: String) -> void:
 				var prev := TextureRect.new()
 				var at := AtlasTexture.new()
 				at.atlas = Game.tex("res://assets/characters/knight_espadao%s.png" % String(a.sheet))
-				at.region = Rect2(12, 14, 40, 46)
+				at.region = Rect2(8, 16, 44, 44)
 				prev.texture = at
-				prev.custom_minimum_size = Vector2(40, 46)
+				prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				prev.custom_minimum_size = Vector2(44, 44)
+				prev.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 				prev.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				list.add_child(prev)
-				list.add_child(_shop_row(a.nome, "%s (−%d%% de dano recebido)" % [a.desc, int(round(float(a.defesa) * 100))], label, not equipped, func():
+				var defesa := int(round(float(a.defesa) * 100))
+				var desc: String = String(a.desc) + (". Reduz %d%% do dano recebido." % defesa if defesa > 0 else ".")
+				var row := _shop_row(a.nome, desc, label, not equipped, func():
 					if not owned:
 						if not _pay(int(a.preco)):
 							return
 						Game.progress.armors.append(id)
 					Game.progress.armor = id
 					_after_purchase()
-					refresh.call()))
+					refresh.call())
+				row.add_child(prev)
+				row.move_child(prev, 0)
+				list.add_child(row)
 		"pocoes":
 			for it in ShopData.POTIONS:
 				var iid: String = it.id
@@ -513,8 +523,9 @@ func _shop_row(title: String, desc: String, btn_text: String, enabled: bool, cb:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(UI.label(title, 8, UI.GOLD, true))
-	col.add_child(UI.wrap_label(desc, 240, 6))
+	col.add_child(UI.wrap_label(desc, 200, 6))
 	row.add_child(col)
 	var b := UI.button(btn_text, cb, 7)
 	b.custom_minimum_size = Vector2(100, 0)
