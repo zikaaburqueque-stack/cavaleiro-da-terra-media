@@ -781,7 +781,8 @@ func on_boss_defeated(boss_name := "O guardião") -> void:
 	get_tree().create_timer(5.0).timeout.connect(func(): Sfx.play_music(String(config().musica)))
 	if Game.main:
 		Game.main.hide_boss_bar()
-		Game.main.toast("%s foi derrotado. O caminho adiante está aberto." % boss_name)
+		var fem: bool = boss_name.begins_with("Bruxa") or boss_name.begins_with("Sentinela") or boss_name.begins_with("A ")
+		Game.main.toast("%s foi %s. O caminho adiante está aberto." % [boss_name, "derrotada" if fem else "derrotado"])
 
 
 func boss_already_defeated() -> bool:

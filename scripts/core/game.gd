@@ -31,7 +31,7 @@ var autotest := false
 var auto_attack := true  # o Slime ataca sozinho (pedido do Léo: sem botões de ataque)
 var challenge := false
 var screen_debug := ""  # medidas da tela (aparece pequeno no menu de pausa)
-const BUILD := "16/12 09h40"  # Arena de Desafio: nada é salvo, só o recorde de ondas
+const BUILD := "16/12 17h00"  # Arena de Desafio: nada é salvo, só o recorde de ondas
 var save_path := SAVE_PATH
 var progress: Dictionary = {}
 var settings: Dictionary = {}
@@ -297,6 +297,8 @@ func add_fragment(region: String, id: String) -> void:
 
 ## Texto da missão atual (painel no canto da tela).
 func mission(region: String) -> Dictionary:
+	if region == "arena":
+		return {"titulo": "Arena de Desafio", "desc": "Sobreviva às ondas e bata o seu recorde."}
 	var total := fragments_total(region)
 	if total > 0 and fragments_found(region) < total:
 		return {"titulo": "Fragmentos da Luz", "desc": "Encontre todos os fragmentos espirituais (%d/%d)" % [fragments_found(region), total]}

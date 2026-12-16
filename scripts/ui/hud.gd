@@ -133,6 +133,10 @@ func _draw() -> void:
 	if boss != null and is_instance_valid(boss):
 		var bw := 260.0
 		var br := Rect2((vs.x - bw) / 2, vs.y - 18, bw, 5)
+		if Game.main and Game.main.touch and Game.main.touch.root_node.visible:
+			# no celular a barra embaixo ficava atrás do analógico e do botão de esquiva
+			bw = 220.0
+			br = Rect2((vs.x - bw) / 2, 36, bw, 5)
 		_bar(br, boss.hp / boss.max_hp, _boss_shown_hp, Color(0.72, 0.2, 0.5))
 		_text(Vector2(br.position.x, br.position.y - 3), boss.enemy_name, 8, Color(1, 0.85, 0.9))
 
@@ -181,10 +185,13 @@ func _draw_map_and_mission(p, vs: Vector2) -> void:
 	var y0: int = clampi(pc.y - MAP_H / 2, 0, maxi(0, lvl.H - MAP_H))
 	var w: int = mini(MAP_W, lvl.W)
 	var h: int = mini(MAP_H, lvl.H)
-	var box := Rect2(vs.x - w - 8, 15, w, h)
+	# o painel tem sempre a mesma largura (mapas estreitos, como a Arena, cortavam o texto)
+	var pw := MAP_W
+	var box := Rect2(vs.x - pw - 8 + (pw - w) / 2.0, 15, w, h)
+	var px0: float = vs.x - pw - 8
 	# nome da região e dificuldade
-	_text(Vector2(box.position.x, 11), lvl.region_title(), 7, UI.PARCH)
-	_text(Vector2(box.position.x, 11), "Pesadelo" if Game.nightmare() else "Normal", 6, UI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, w)
+	_text(Vector2(px0, 11), lvl.region_title(), 7, UI.PARCH)
+	_text(Vector2(px0, 11), "Pesadelo" if Game.nightmare() else "Normal", 6, UI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, pw)
 	draw_rect(box.grow(2), Color(0.05, 0.03, 0.06, 0.85))
 	draw_rect(box.grow(1), Color(0.55, 0.62, 0.7, 0.9), false)
 	draw_rect(box, Color(0.06, 0.12, 0.14, 0.75))
@@ -207,11 +214,11 @@ func _draw_map_and_mission(p, vs: Vector2) -> void:
 	# missão atual
 	var m: Dictionary = Game.mission(lvl.region)
 	var my := box.end.y + 6
-	draw_rect(Rect2(box.position.x - 2, my, w + 4, 36), Color(0.06, 0.05, 0.1, 0.72))
-	draw_rect(Rect2(box.position.x - 2, my, w + 4, 36), Color(0.55, 0.62, 0.7, 0.5), false)
+	draw_rect(Rect2(px0 - 2, my, pw + 4, 36), Color(0.06, 0.05, 0.1, 0.72))
+	draw_rect(Rect2(px0 - 2, my, pw + 4, 36), Color(0.55, 0.62, 0.7, 0.5), false)
 	# losango dourado desenhado (a fonte do jogo não tem o símbolo ◆)
-	var dc := Vector2(box.position.x + 4, my + 5)
+	var dc := Vector2(px0 + 4, my + 5)
 	draw_colored_polygon(PackedVector2Array([dc + Vector2(0, -3), dc + Vector2(3, 0), dc + Vector2(0, 3), dc + Vector2(-3, 0)]), UI.GOLD)
-	_text(Vector2(box.position.x + 10, my + 8), "Missão Atual", 7, UI.PARCH)
-	_text(Vector2(box.position.x + 1, my + 17), String(m.titulo), 6, UI.GOLD)
-	draw_multiline_string(_font, Vector2(box.position.x + 1, my + 25), String(m.desc), HORIZONTAL_ALIGNMENT_LEFT, w + 1, 6, 2, Color(0.85, 0.85, 0.9))
+	_text(Vector2(px0 + 10, my + 8), "Missão Atual", 7, UI.PARCH)
+	_text(Vector2(px0 + 1, my + 17), String(m.titulo), 6, UI.GOLD)
+	draw_multiline_string(_font, Vector2(px0 + 1, my + 25), String(m.desc), HORIZONTAL_ALIGNMENT_LEFT, pw + 1, 6, 2, Color(0.85, 0.85, 0.9))

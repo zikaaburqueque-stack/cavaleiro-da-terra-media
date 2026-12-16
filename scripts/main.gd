@@ -11,12 +11,14 @@ const RegionData = preload("res://scripts/data/region_data.gd")
 const ShopData = preload("res://scripts/data/shop_data.gd")
 const RelicData = preload("res://scripts/data/relic_data.gd")
 const Autotest = preload("res://scripts/core/autotest.gd")
+const SlimeArt = preload("res://scripts/data/slime_art.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 
 var ui_layer: CanvasLayer
 var root: Control
 var hud: Control
 var menu_box: Control = null
+var _active_tab_btn: Button = null
 var sign_box: PanelContainer
 var sign_label: Label
 var _sign_owner: Node = null
@@ -51,7 +53,7 @@ func _ready() -> void:
 	toast_label = UI.label("", 9, Color(1, 0.93, 0.75))
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	toast_label.position = Vector2(-200, 40)
+	toast_label.position = Vector2(-200, 48)
 	toast_label.size = Vector2(400, 20)
 	toast_label.modulate.a = 0.0
 	root.add_child(toast_label)
@@ -199,6 +201,10 @@ func show_title() -> void:
 		_title_bg = _make_title_bg()
 		add_child(_title_bg)
 	_title_bg.visible = true
+	# o slime fica à direita, longe dos botões do menu (antes aparecia atrás do "Sair")
+	var ts: Node2D = _title_bg.get_node_or_null("TitleSlime")
+	if ts:
+		ts.position.x = maxf(400.0, get_viewport().get_visible_rect().size.x - 70.0)
 	Sfx.play_music("menu")
 	var box := Control.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -260,6 +266,7 @@ func _make_title_bg() -> Node2D:
 		s.region_rect = Rect2(0, 0, 1024, s.texture.get_height())
 		n.add_child(s)
 	var knight := AnimatedSprite2D.new()
+	knight.name = "TitleSlime"
 	knight.sprite_frames = Game.sheet_frames("characters/knight_espadao")
 	knight.centered = false
 	knight.offset = -Game.sheet_origin("characters/knight_espadao")
@@ -519,12 +526,14 @@ func show_shop(back: Callable, tab: String) -> void:
 	v.add_child(UI.label("Moedas: ∞ (ilimitadas)" if Game.INFINITE_COINS else "Moedas: %d" % int(Game.progress.coins), 8, UI.GOLD))
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 4)
+	_active_tab_btn = null
 	for t in [["armaduras", "Espadões"], ["pocoes", "Poções"], ["melhorias", "Melhorias"]]:
 		var tid: String = t[0]
 		var tb := UI.button(String(t[1]), func(): show_shop(back, tid), 8)
 		if tid == tab:
 			tb.add_theme_color_override("font_color", UI.GOLD)
 			tb.add_theme_color_override("font_focus_color", UI.GOLD)
+			_active_tab_btn = tb
 		tabs.add_child(tb)
 	v.add_child(tabs)
 	var scroll := ScrollContainer.new()
@@ -541,17 +550,19 @@ func show_shop(back: Callable, tab: String) -> void:
 				var id: String = a.id
 				var owned: bool = id in Game.progress.armors
 				var equipped: bool = Game.progress.armor == id
-				var label := "Equipada" if equipped else ("Equipar" if owned else "Comprar (%d)" % int(a.preco))
+				var label := "Equipado" if equipped else ("Equipar" if owned else "Comprar (%d)" % int(a.preco))
 				var prev := TextureRect.new()
+				# retrato do slime com o espadão daquela cor (arte em alta definição)
 				var at := AtlasTexture.new()
-				at.atlas = Game.tex("res://assets/characters/knight_espadao%s.png" % String(a.sheet))
-				at.region = Rect2(36, 52, 72, 52)
+				at.atlas = Game.tex("res://assets/characters/slime_art%s.png" % String(a.sheet))
+				var fr: Array = SlimeArt.FRAMES.get(String(a.sheet), SlimeArt.FRAMES[""])[0]
+				at.region = Rect2(fr[0], fr[1], fr[2], fr[3])
 				prev.texture = at
 				prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				prev.custom_minimum_size = Vector2(44, 44)
+				prev.custom_minimum_size = Vector2(52, 44)
 				prev.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-				prev.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				prev.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 				var desc: String = String(a.desc) + "."
 				if float(a.dano) > 1.0:
 					desc += " Dano +%d%%, habilidades +%d%%, recarga %d%% mais rápida." % [
@@ -602,6 +613,8 @@ func show_shop(back: Callable, tab: String) -> void:
 	_menu_stack.clear()
 	_menu_stack.append(back)
 	_open(parts[0])
+	if _active_tab_btn:
+		_active_tab_btn.call_deferred("grab_focus")  # o destaque fica na aba aberta
 
 
 func _shop_row(title: String, desc: String, btn_text: String, enabled: bool, cb: Callable) -> Control:

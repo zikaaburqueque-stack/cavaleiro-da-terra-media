@@ -282,6 +282,8 @@ func run() -> void:
 	hp0 = e.hp
 	seen = await watch(p, 3.0)
 	check(seen.has("ab4") and e.hp < hp0, "Nv10: Lâmina Colossal com vários inimigos na tela (%.0f)" % (hp0 - e.hp))
+	await wait(2.5)
+	check(p.state != "ability", "Lâmina Colossal termina (o slime não fica preso no golpe)")
 	e2.queue_free()
 	e3.queue_free()
 	# Impacto no Chão aparece na rodada

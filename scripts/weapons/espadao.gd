@@ -8,6 +8,7 @@ var charge_t := 0.0
 var _charge_full := false
 var _slam_done := false
 var _last_frame := -1
+var _fury_paused := false
 var _fury_phase := 0
 var _spin_cycle := 0
 var _rays: Array = []  # cortes pendentes da Lâmina Colossal: {"alvo", "pos", "t", "fase"}
@@ -248,6 +249,7 @@ func ability_started(i: int) -> void:
 	_slam_done = false
 	_last_frame = -1
 	_fury_phase = 0
+	_fury_paused = false
 	_spin_cycle = 0
 	_rays = []
 	_sfx_done = false
@@ -375,8 +377,13 @@ func _update_fury(delta: float) -> void:
 	elif _fury_phase == 1:
 		_update_rays(delta)
 		if f >= 9 and not _rays.is_empty():
-			p.sprite.pause()
-		elif not p.sprite.is_playing() and _rays.is_empty():
+			if p.sprite.is_playing():
+				p.sprite.pause()
+				_fury_paused = true
+		elif _fury_paused and _rays.is_empty():
+			# só retoma se fomos nós que pausamos (antes, ao terminar, a animação recomeçava
+			# do início e a Lâmina Colossal ficava presa para sempre)
+			_fury_paused = false
 			p.sprite.play()
 		if _rays.is_empty() and p.anim_done():
 			end_action()
