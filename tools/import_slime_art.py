@@ -1,6 +1,6 @@
 """Importa a arte do Slime Guerreiro feita pelo Léo (gerada no ChatGPT, 16/12/2026) para o jogo.
 
-Entrada: assets/source/slime_guerreiro_animacoes.png — uma folha com 15 animações em painéis,
+Entrada: assets/source/slime_perfil_1..3.png — três folhas do slime de perfil (fundo branco, uma animação por linha).
 com fundo quadriculado desenhado (não transparente), títulos e linhas divisórias.
 
 O que este script faz:
@@ -24,48 +24,44 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
-SRC = os.path.join(ROOT, 'assets', 'source', 'slime_guerreiro_animacoes.png')
+# Três folhas do Slime Guerreiro DE PERFIL (olhando para a direita), fundo branco,
+# uma animação por linha. Cada linha: (nome do painel, quadros).
+SHEETS = [
+    ('slime_perfil_1.png', [('parado', 3), ('correr', 7), ('leve', 6), ('dano', 2), ('derrotado', 6)]),
+    ('slime_perfil_2.png', [('pular', 4), ('esquiva', 4), ('pesado', 6), ('combo', 6), ('carregado', 5)]),
+    ('slime_perfil_3.png', [('cima', 4), ('impacto', 5), ('investida', 4), ('redemoinho', 6), ('colossal', 5)]),
+]
 HD = 3                 # o atlas é 3x maior que o jogo (fica nítido no celular)
 BODY_W = 30.0          # largura do corpo do slime no jogo (unidades do jogo)
-
-PANELS = [  # nome, x0, x1, y0, y1, quadros
-    ('parado', 0, 590, 0, 141, 4), ('correr', 590, 1536, 0, 141, 6),
-    ('pular', 0, 698, 143, 282, 4), ('leve', 698, 1536, 143, 282, 5),
-    ('pesado', 0, 829, 284, 414, 5), ('dano', 829, 1536, 284, 414, 3),
-    ('derrotado', 0, 801, 415, 527, 5), ('esquiva', 801, 1536, 415, 527, 4),
-    ('combo', 0, 869, 528, 652, 6), ('carregado', 869, 1536, 528, 652, 4),
-    ('cima', 0, 626, 654, 784, 4), ('impacto', 626, 1536, 654, 784, 5),
-    ('investida', 0, 655, 785, 894, 3), ('redemoinho', 655, 1536, 785, 894, 6),
-    ('colossal', 0, 1536, 896, 1024, 6)]
 
 # Cada animação do jogo: quadro da arte para cada quadro-chave (a lógica conta quadros-chave).
 # Os golpes caem nos quadros-chave ativos de weapons_data.gd / espadao.gd.
 KEYMAP = {
-    'idle': [('parado', i) for i in (0, 0, 1, 1, 2, 2, 3, 3)],
-    'run': [('correr', i) for i in (0, 1, 2, 3, 3, 4, 5, 5)],
+    'idle': [('parado', i) for i in (0, 0, 1, 1, 2, 2, 1, 1)],
+    'run': [('correr', i) for i in (0, 1, 2, 3, 4, 5, 6, 6)],
     'run_start': [('correr', 0), ('correr', 1), ('correr', 2)],
-    'run_stop': [('correr', 5), ('parado', 0), ('parado', 0)],
+    'run_stop': [('correr', 6), ('parado', 0), ('parado', 0)],
     'jump': [('pular', 0), ('pular', 1)],
     'fall': [('pular', 2), ('pular', 2)],
     'land': [('pular', 3), ('parado', 0), ('parado', 0)],
-    'hurt': [('dano', 0), ('dano', 1), ('dano', 2)],
-    'death': [('derrotado', i) for i in (0, 0, 1, 2, 3, 4, 4, 4)],
+    'hurt': [('dano', 0), ('dano', 1), ('dano', 1)],
+    'death': [('derrotado', i) for i in (0, 1, 2, 3, 4, 5, 5, 5)],
     'interact': [('parado', 1), ('parado', 2), ('parado', 2), ('parado', 0)],
     'use_item': [('parado', 0), ('pular', 0), ('pular', 1), ('pular', 3), ('parado', 0)],
     'climb': [('pular', 1), ('pular', 2), ('pular', 1), ('pular', 2)],
-    'atk1': [('leve', i) for i in (0, 1, 1, 2, 3, 4, 4)],          # acerta nos quadros-chave 3-4
+    'atk1': [('leve', i) for i in (0, 1, 1, 2, 3, 4, 5)],          # acerta nos quadros-chave 3-4
     'atk2': [('combo', i) for i in (0, 1, 1, 2, 2, 3, 3)],         # acerta nos 2-3
     'atk3': [('combo', i) for i in (3, 3, 4, 4, 4, 5, 5, 5)],      # acerta nos 3-4
-    'heavy': [('pesado', i) for i in (0, 0, 1, 1, 2, 3, 3, 4, 4)],  # pancada nos 4-5
-    'counter': [('investida', 0), ('investida', 1), ('investida', 1), ('investida', 1), ('investida', 2), ('parado', 0)],
+    'heavy': [('pesado', i) for i in (0, 1, 2, 3, 4, 4, 5, 5, 5)],  # pancada nos 4-5
+    'counter': [('investida', 0), ('investida', 1), ('investida', 1), ('investida', 2), ('investida', 3), ('parado', 0)],
     'uppercut': [('cima', i) for i in (0, 0, 1, 2, 2, 3, 3)],      # acerta nos 2-3
-    'charge': [('carregado', 0), ('carregado', 0), ('carregado', 1), ('carregado', 1)],
-    'charge_rel': [('carregado', i) for i in (1, 2, 2, 3, 3, 3, 3)],
+    'charge': [('carregado', 0), ('carregado', 0), ('carregado', 1), ('carregado', 2)],
+    'charge_rel': [('carregado', i) for i in (2, 3, 3, 3, 4, 4, 4)],
     'ab1': [('impacto', i) for i in (0, 0, 1, 1, 2, 3, 3, 4, 4)],  # pancada no quadro-chave 4
-    'ab2': [('investida', i) for i in (0, 0, 0, 1, 1, 1, 2, 2, 2, 2)],
+    'ab2': [('investida', i) for i in (0, 0, 1, 1, 1, 2, 2, 3, 3, 3)],
     'ab3': [('redemoinho', i) for i in (0, 1, 2, 3, 4, 1, 2, 3, 4, 5)],
-    'ab4': [('colossal', i) for i in (0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5)],
-    'dodge': [('esquiva', i) for i in (0, 1, 1, 1, 2, 3, 3)],
+    'ab4': [('colossal', i) for i in (0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4)],
+    'dodge': [('esquiva', i) for i in (0, 1, 1, 2, 2, 3, 3)],
 }
 
 # Enfeite na cabeça de cada manto da loja (o slime da arte não tem capa nem cachecol).
@@ -251,18 +247,68 @@ def shelf_pack(sizes, width=2048, pad=2):
     return rects, y + row_h
 
 
+def _sem_letras(path):
+    """Apaga os nomes das animações (letras pretas soltas, longe de qualquer cor)."""
+    im = np.asarray(Image.open(path).convert('RGB')).astype(int)
+    mx, mn = im.max(2), im.min(2)
+    dark = mx < 110
+    colour = (mx - mn) > 60
+    near_colour = ndimage.binary_dilation(colour, iterations=4)
+    lab, k = ndimage.label(ndimage.binary_dilation(dark, iterations=2))
+    hit = set(np.unique(lab[near_colour & (lab > 0)]))
+    letters = (lab > 0) & ~np.isin(lab, list(hit))
+    letters = ndimage.binary_dilation(letters, iterations=2)
+    out = im.copy()
+    out[letters] = 255
+    tmp = os.path.join('/tmp', 'limpo_' + os.path.basename(path))
+    Image.fromarray(out.astype(np.uint8)).save(tmp)
+    return tmp
+
+
+def portrait(f):
+    """Retrato do HUD (78x78 = 3x de 26x26): o rosto do slime de perfil numa moldura."""
+    a = np.asarray(f)
+    ax, ay, bw = body_anchor(f)
+    # o rosto fica na parte da frente (direita) do corpo
+    x1 = int(min(f.width, ax + bw * 0.52))
+    x0 = int(max(0, x1 - bw * 0.62))
+    y1 = int(ay + 2)
+    y0 = int(max(0, y1 - bw * 0.62))
+    face = f.crop((x0, y0, x1, y1))
+    S = 78
+    out = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    d.rounded_rectangle([0, 0, S - 1, S - 1], radius=10, fill=(16, 22, 28, 255), outline=(218, 168, 67, 255), width=4)
+    d.rounded_rectangle([6, 6, S - 7, S - 7], radius=7, fill=(30, 52, 66, 255))
+    fw = S - 10
+    fh = int(face.height * fw / face.width)
+    face = face.resize((fw, fh), Image.LANCZOS)
+    inner = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    inner.alpha_composite(face, (5, S - 6 - fh))
+    mask = Image.new('L', (S, S), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([6, 6, S - 7, S - 7], radius=7, fill=255)
+    inner.putalpha(Image.fromarray(np.minimum(np.asarray(inner)[..., 3], np.asarray(mask))))
+    out.alpha_composite(inner)
+    out.save(os.path.join(ROOT, 'assets', 'ui', 'slime_portrait_hd.png'))
+
+
 def main():
-    im = np.asarray(Image.open(SRC).convert('RGB'))
-    art = {}   # painel -> lista de (imagem, ancora)
-    for name, x0, x1, y0, y1, n in PANELS:
-        frs = cut_panel(im, x0, x1, y0, y1, n)
-        art[name] = [defringe(f) for f in frs]
-        print(name, len(art[name]))
+    sys.path.insert(0, os.path.dirname(__file__))
+    from import_enemy_art import cut_sheet   # mesmo recorte das folhas dos inimigos
+    art = {}   # painel -> lista de quadros
+    PANELS = []
+    for fname, rows in SHEETS:
+        clean = _sem_letras(os.path.join(ROOT, 'assets', 'source', fname))
+        cut, _ = cut_sheet(clean, [n for _, n in rows])
+        for (name, n), frs in zip(rows, cut):
+            art[name] = [defringe(f) for f in frs]
+            PANELS.append((name, n))
+            print(name, len(art[name]))
     # escala: o corpo parado tem BODY_W unidades de largura no jogo
     _, _, w0 = body_anchor(art['parado'][0])
     k = BODY_W * HD / w0
     print('escala', round(k, 3), 'largura do corpo na arte', w0)
-    order = [(p, i) for p, _, _, _, _, n in PANELS for i in range(len(art[p]))]
+    order = [(p, i) for p, n in PANELS for i in range(len(art[p]))]
     index = {key: j for j, key in enumerate(order)}
     meta = json.load(open(os.path.join(ROOT, 'assets', 'characters', 'knight_espadao.json')))
     game_anims = meta['anims']
@@ -324,6 +370,7 @@ def main():
              'const FRAMES = ' + json.dumps(frames_out), '',
              'const MAP = ' + json.dumps(amap, separators=(',', ':')), '']
     open(os.path.join(ROOT, 'scripts', 'data', 'slime_art.gd'), 'w').write('\n'.join(lines))
+    portrait(art['parado'][0])
     print('ok', len(order), 'quadros da arte')
 
 

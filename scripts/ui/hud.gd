@@ -15,6 +15,8 @@ var _map_region := ""
 const MAP_W := 100   # minimapa: 100 x 30 células do mapa, 1 pixel por célula
 const MAP_H := 30
 
+var _portrait: TextureRect
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -24,10 +26,22 @@ func _ready() -> void:
 		_tex[k] = load("res://assets/ui/%s.png" % k)
 	for w in Game.WEAPON_ORDER:
 		_tex["w_" + w] = load("res://assets/ui/weapon_%s.png" % w)
+	# retrato em alta definição (3x), suavizado
+	_portrait = TextureRect.new()
+	_portrait.texture = load("res://assets/ui/slime_portrait_hd.png")
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.position = Vector2(6, 5)
+	_portrait.size = Vector2(26, 26)
+	_portrait.show_behind_parent = true
+	add_child(_portrait)
 
 
 func _process(delta: float) -> void:
 	var p = Game.player
+	if _portrait:
+		_portrait.visible = p != null and visible
 	if p != null:
 		_hp_shown = move_toward(_hp_shown, p.hp / p.max_hp, delta * 1.5)
 	if boss != null and is_instance_valid(boss):
@@ -59,7 +73,7 @@ func _draw() -> void:
 	# retrato do slime (pisca de vermelho com pouca vida)
 	var low: bool = p.hp < p.max_hp * 0.3
 	var pc := Color(1, 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() * 0.008)), 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() * 0.008))) if low else Color.WHITE
-	draw_texture(_tex.slime_portrait, Vector2(6, 5), pc)
+	_portrait.modulate = pc
 	_bar(Rect2(36, 7, hp_w, 7), p.hp / p.max_hp, _hp_shown, Color(0.78, 0.18, 0.24))
 	_text(Vector2(36, 14), "%d / %d" % [int(ceil(p.hp)), int(p.max_hp)], 6, UI.PARCH, HORIZONTAL_ALIGNMENT_CENTER, hp_w)
 	# ---- fúria (enche acertando; cheia, deixa o herói mais forte por alguns segundos)
