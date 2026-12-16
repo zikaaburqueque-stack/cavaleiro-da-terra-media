@@ -24,7 +24,7 @@ def check(name, gates_open=True):
     def solid(x, y): return c(x, y) in SOLID or c(x, y) == '#'
     def floor(x, y): return c(x, y + 1) in '#=G' or (c(x, y + 1) == 'H' and c(x, y) != 'H') or (x, y) in vfloor
     def free(x, y): return not solid(x, y) and not solid(x, y - 1)
-    def stand(x, y): return free(x, y) and (floor(x, y) or c(x, y) == 'H' or c(x, y + 1) == 'H')
+    def stand(x, y): return free(x, y) and c(x, y) != '^' and (floor(x, y) or c(x, y) == 'H' or c(x, y + 1) == 'H')
     elev = {}
     vfloor = set()
     for y in range(H):
@@ -51,7 +51,9 @@ def check(name, gates_open=True):
         x, y = q.popleft()
         nxt = []
         for dx in (-1, 1):
-            if free(x + dx, y): nxt.append(fall(x + dx, y))
+            if free(x + dx, y):
+                f = fall(x + dx, y)
+                if c(*f) != '^': nxt.append(f)  # cair nos espinhos não vale
         if c(x, y) == 'H' or c(x, y + 1) == 'H':
             if free(x, y - 1) or c(x, y - 1) == 'H': nxt.append((x, y - 1))
             if c(x, y + 1) == 'H': nxt.append((x, y + 1))
@@ -79,7 +81,8 @@ def check(name, gates_open=True):
                     if ok and stand(tx, ty2):
                         nxt.append((tx, ty2))
                     if ok and h == 0:
-                        nxt.append(fall(tx, ty2))
+                        f = fall(tx, ty2)
+                        if c(*f) != '^': nxt.append(f)
         for n in nxt:
             if 0 <= n[0] < W and 0 <= n[1] < H and n not in seen and free(*n):
                 seen.add(n); q.append(n)

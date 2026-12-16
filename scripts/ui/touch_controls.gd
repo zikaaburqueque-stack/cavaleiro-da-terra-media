@@ -4,8 +4,8 @@ extends CanvasLayer
 
 const T := "res://assets/ui/touch/"
 const UI := preload("res://scripts/ui/ui_kit.gd")
-const STICK_CENTER := Vector2(70, 204)   # lugar de descanso do analógico
-const STICK_RADIUS := 34.0
+const STICK_CENTER := Vector2(64, 206)   # o analógico fica sempre aqui (fixo)
+const STICK_RADIUS := 30.0
 const POTION_POS := Vector2(26, 118)
 const BTN_ALPHA := 0.78
 
@@ -13,7 +13,7 @@ var stick_base: Sprite2D
 var stick_knob: Sprite2D
 var _stick_index := -1
 var _stick_vec := Vector2.ZERO
-var _stick_origin := STICK_CENTER  # o analógico aparece onde o dedo encostou
+var _stick_origin := STICK_CENTER  # centro do analógico (fixo, não segue o dedo)
 var buttons: Array = []
 var key_tags: Array = []  # [ação, Label]: letra do teclado no canto de cada botão
 var _tag_t := 0.0
@@ -36,8 +36,11 @@ func _ready() -> void:
 	root_node.add_child(right_node)
 	center_node = Node2D.new()
 	root_node.add_child(center_node)
-	stick_base = _sprite(T + "stick_base.png", STICK_CENTER, 1.0)
-	stick_knob = _sprite(T + "stick_knob.png", STICK_CENTER, 1.0)
+	# analógico desenhado em alta definição (3x) e suavizado
+	stick_base = _sprite(T + "stick_base.png", STICK_CENTER, 1.0 / 3.0)
+	stick_knob = _sprite(T + "stick_knob.png", STICK_CENTER, 1.0 / 3.0)
+	stick_base.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	stick_knob.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	# botões principais (direita), maiores e bem separados para o dedo não pegar o vizinho
 	# sem botões de ataque: o Slime ataca sozinho quando um inimigo chega perto
 	_button("pular", T + "ic_pular.png", Vector2(432, 214), 30.0)
@@ -45,8 +48,8 @@ func _ready() -> void:
 	_button("interagir", T + "ic_interagir.png", Vector2(372, 174), 19.0)
 	_button("pocao", "res://assets/ui/potion.png", POTION_POS, 16.0)
 	_button("pausar", T + "ic_pausa.png", Vector2(240, 14), 11.0)
-	stick_base.modulate.a = 0.45
-	stick_knob.modulate.a = 0.55
+	stick_base.modulate.a = 0.7
+	stick_knob.modulate.a = 0.85
 	refresh_visibility()
 
 
@@ -126,9 +129,12 @@ func _holder(pos: Vector2) -> Node2D:
 
 
 func _layout() -> void:
-	var extra := get_viewport().get_visible_rect().size.x - 480.0
-	right_node.position.x = extra
+	var vs := get_viewport().get_visible_rect().size
+	var extra := vs.x - 480.0
+	var extra_h := maxf(0.0, vs.y - 270.0)  # telas mais altas (tablet): botões descem junto
+	right_node.position = Vector2(extra, extra_h)
 	center_node.position.x = extra * 0.5
+	_stick_origin = STICK_CENTER + Vector2(0, extra_h)
 
 
 func is_wanted() -> bool:
@@ -164,8 +170,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and _stick_index == -1 and _in_stick_zone(event.position):
 			_stick_index = event.index
-			_stick_origin = event.position
-			stick_base.modulate.a = 0.9
+			stick_base.modulate.a = 0.95
 			stick_knob.modulate.a = 1.0
 			_update_stick(event.position)
 			get_viewport().set_input_as_handled()
@@ -176,23 +181,18 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Área do analógico: perto do círculo ou na parte de baixo à esquerda. Fica longe do botão
+## Área do analógico: o círculo fixo e um pouco em volta. Fica longe do botão
 ## da poção (F), senão o analógico "rouba" o toque e a poção não funciona.
 func _in_stick_zone(pos: Vector2) -> bool:
 	var pot: Vector2 = ents.pocao.center if ents.has("pocao") else POTION_POS
 	if pos.distance_to(pot) < 24.0:
 		return false
-	# analógico móvel: qualquer ponto da metade esquerda, abaixo do painel da vida
-	var vw: float = get_viewport().get_visible_rect().size.x
-	return pos.x < vw * 0.42 and pos.y > 64.0
+	# analógico fixo: vale tocar no círculo ou um pouco em volta dele
+	return pos.distance_to(_stick_origin) < 72.0
 
 
 func _update_stick(pos: Vector2) -> void:
 	var v := (pos - _stick_origin) / STICK_RADIUS
-	# se o dedo vai longe, o analógico acompanha
-	if v.length() > 1.4:
-		_stick_origin = pos - v.normalized() * STICK_RADIUS * 1.4
-		v = (pos - _stick_origin) / STICK_RADIUS
 	if v.length() > 1.0:
 		v = v.normalized()
 	_stick_vec = v
@@ -212,9 +212,8 @@ func _set_axis(action: String, val: float) -> void:
 func _release_stick() -> void:
 	_stick_index = -1
 	_stick_vec = Vector2.ZERO
-	_stick_origin = STICK_CENTER
-	stick_base.modulate.a = 0.45
-	stick_knob.modulate.a = 0.55
+	stick_base.modulate.a = 0.7
+	stick_knob.modulate.a = 0.85
 	for a in ["mover_direita", "mover_esquerda", "cima", "baixo"]:
 		if Input.is_action_pressed(a):
 			Input.action_release(a)

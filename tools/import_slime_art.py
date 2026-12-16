@@ -149,6 +149,15 @@ def defringe(img):
     """Tira a franja branca da borda (resto do fundo branco) e suaviza o contorno."""
     a = np.asarray(img).astype(np.float32)
     al = a[..., 3] > 0
+    # gotinhas soltas em volta do slime (pareciam um "olho" do lado): pedaços pequenos
+    # separados do corpo saem; rastros grandes dos golpes ficam
+    solid = a[..., 3] > 100
+    lab, k = ndimage.label(solid)
+    if k > 1:
+        sizes = ndimage.sum(solid, lab, range(1, k + 1))
+        keep = np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz >= sizes.max() * 0.06])
+        al = al & ndimage.binary_dilation(keep, iterations=2)
+        a[..., 3] = np.where(al, a[..., 3], 0)
     inner = ndimage.binary_erosion(al, iterations=2)
     edge = al & ~inner
     white = np.clip((a[..., :3].min(2) - 170) / 70.0, 0, 1)

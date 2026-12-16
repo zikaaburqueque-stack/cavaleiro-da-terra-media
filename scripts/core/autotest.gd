@@ -360,14 +360,14 @@ func run() -> void:
 	var t_ev := InputEventScreenTouch.new()
 	t_ev.index = 3
 	# posição na tela real (o jogo é desenhado em 480x270 e esticado para a janela)
-	t_ev.position = get_viewport().get_final_transform() * main.touch.STICK_CENTER
+	t_ev.position = get_viewport().get_final_transform() * main.touch._stick_origin
 	t_ev.pressed = true
 	Input.parse_input_event(t_ev)
 	await wait(0.05)
-	# analógico móvel: nasce onde o dedo encostou e anda arrastando
+	# analógico fixo: arrastar o dedo para a direita anda
 	var dr_ev := InputEventScreenDrag.new()
 	dr_ev.index = 3
-	dr_ev.position = get_viewport().get_final_transform() * (main.touch.STICK_CENTER + Vector2(30, 0))
+	dr_ev.position = get_viewport().get_final_transform() * (main.touch._stick_origin + Vector2(30, 0))
 	Input.parse_input_event(dr_ev)
 	await wait(0.5)
 	check(p.global_position.x > tx0 + 20.0, "analógico de toque anda (%.0f px)" % (p.global_position.x - tx0))

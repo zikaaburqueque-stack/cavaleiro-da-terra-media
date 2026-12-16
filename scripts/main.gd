@@ -208,17 +208,6 @@ func show_title() -> void:
 	v.custom_minimum_size = Vector2(220, 0)
 	v.add_theme_constant_override("separation", 4)
 	box.add_child(v)
-	var logo := TextureRect.new()
-	logo.texture = load("res://assets/ui/logo_slime.png")
-	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	logo.custom_minimum_size = Vector2(80, 74)
-	logo.size = Vector2(80, 74)
-	logo.position = Vector2(-96, 14)
-	box.add_child(logo)
 	var t1 := _title_label("Cavaleiro", 22)
 	var t2 := _title_label("da Terra Média", 14)
 	t2.add_theme_color_override("font_color", UI.PARCH)

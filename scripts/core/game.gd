@@ -428,10 +428,15 @@ func fit_screen() -> void:
 				screen_debug = "janela %dx%d  página %dx%d  tela %dx%d  canvas %dx%d  %s" % [sz.x, sz.y, int(pw), int(ph),
 						int(float(d.get("sw", 0))), int(float(d.get("sh", 0))), int(float(d.get("cw", 0))), int(float(d.get("ch", 0))),
 						"cheia" if bool(d.get("fs", false)) else "normal"]
-	var view_w := clampi(int(round(270.0 * ratio)), 480, MAX_VIEW_W)
-	if win.content_scale_size != Vector2i(view_w, 270):
-		win.content_scale_size = Vector2i(view_w, 270)
-	screen_debug = screen_debug.split("  jogo")[0] + "  jogo %dx270" % view_w
+	# A tela do jogo tem altura fixa de 270 e a largura acompanha o formato da tela
+	# (modo "expand" do projeto): o próprio Godot ajusta no mesmo instante em que a tela
+	# muda, então não sobram faixas pretas ao girar o celular ou entrar em tela cheia.
+	if win.content_scale_size != Vector2i(480, 270):
+		win.content_scale_size = Vector2i(480, 270)
+	if win.content_scale_aspect != Window.CONTENT_SCALE_ASPECT_EXPAND:
+		win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	var view_w := int(round(win.get_visible_rect().size.x))
+	screen_debug = screen_debug.split("  jogo")[0] + "  jogo %dx%d" % [view_w, int(round(win.get_visible_rect().size.y))]
 
 
 ## No navegador, a tela cheia só pode ser pedida durante um toque/clique do jogador,
