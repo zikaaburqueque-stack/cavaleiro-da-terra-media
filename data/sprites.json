@@ -1,0 +1,436 @@
+{
+ "props/banner": {
+  "w": 24,
+  "h": 48,
+  "frames": 9,
+  "fps": 10,
+  "loop": true
+ },
+ "props/chest": {
+  "w": 24,
+  "h": 20,
+  "frames": 5,
+  "fps": 12,
+  "loop": false
+ },
+ "props/gate": {
+  "w": 16,
+  "h": 48,
+  "frames": 6,
+  "fps": 10,
+  "loop": false
+ },
+ "props/arena_gate": {
+  "w": 16,
+  "h": 64,
+  "frames": 6,
+  "fps": 12,
+  "loop": false
+ },
+ "props/coin": {
+  "w": 10,
+  "h": 10,
+  "frames": 6,
+  "fps": 10,
+  "loop": true
+ },
+ "props/key": {
+  "w": 16,
+  "h": 16,
+  "frames": 6,
+  "fps": 8,
+  "loop": true
+ },
+ "props/heart_piece": {
+  "w": 16,
+  "h": 16,
+  "frames": 6,
+  "fps": 8,
+  "loop": true
+ },
+ "props/sign": {
+  "w": 16,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "props/lore_stone": {
+  "w": 20,
+  "h": 28,
+  "frames": 6,
+  "fps": 6,
+  "loop": true
+ },
+ "props/exit_arch": {
+  "w": 48,
+  "h": 64,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "props/torch_flame": {
+  "w": 12,
+  "h": 16,
+  "frames": 6,
+  "fps": 12,
+  "loop": true
+ },
+ "props/debris": {
+  "w": 16,
+  "h": 16,
+  "frames": 4,
+  "fps": 12,
+  "loop": true
+ },
+ "effects/glow_warm": {
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "effects/glow_magic": {
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "effects/glow_corrupt": {
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "effects/orb": {
+  "w": 16,
+  "h": 16,
+  "frames": 8,
+  "fps": 12,
+  "loop": true
+ },
+ "effects/bolt": {
+  "w": 16,
+  "h": 10,
+  "frames": 4,
+  "fps": 16,
+  "loop": true
+ },
+ "effects/sphere": {
+  "w": 24,
+  "h": 24,
+  "frames": 4,
+  "fps": 12,
+  "loop": true
+ },
+ "effects/rune": {
+  "w": 12,
+  "h": 12,
+  "frames": 4,
+  "fps": 12,
+  "loop": true
+ },
+ "effects/arrow": {
+  "w": 14,
+  "h": 5,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "effects/explosion_magic": {
+  "w": 48,
+  "h": 48,
+  "frames": 7,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/explosion_corrupt": {
+  "w": 64,
+  "h": 64,
+  "frames": 7,
+  "fps": 16,
+  "loop": false
+ },
+ "effects/slash_espadao": {
+  "w": 96,
+  "h": 80,
+  "frames": 5,
+  "fps": 22,
+  "loop": false
+ },
+ "effects/slash_espadao_v": {
+  "w": 96,
+  "h": 80,
+  "frames": 5,
+  "fps": 22,
+  "loop": false
+ },
+ "effects/slash_espadao_up": {
+  "w": 96,
+  "h": 80,
+  "frames": 5,
+  "fps": 22,
+  "loop": false
+ },
+ "effects/slash_adaga": {
+  "w": 48,
+  "h": 40,
+  "frames": 3,
+  "fps": 30,
+  "loop": false
+ },
+ "effects/slash_adaga_up": {
+  "w": 48,
+  "h": 48,
+  "frames": 3,
+  "fps": 30,
+  "loop": false
+ },
+ "effects/thrust_adaga": {
+  "w": 48,
+  "h": 12,
+  "frames": 3,
+  "fps": 24,
+  "loop": false
+ },
+ "effects/thrust_espadao": {
+  "w": 80,
+  "h": 16,
+  "frames": 4,
+  "fps": 24,
+  "loop": false
+ },
+ "effects/bash": {
+  "w": 40,
+  "h": 48,
+  "frames": 4,
+  "fps": 24,
+  "loop": false
+ },
+ "effects/shockwave": {
+  "w": 48,
+  "h": 28,
+  "frames": 6,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/shockwave_stone": {
+  "w": 48,
+  "h": 28,
+  "frames": 6,
+  "fps": 18,
+  "loop": false
+ },
+ "effects/pulse_ring": {
+  "w": 112,
+  "h": 112,
+  "frames": 6,
+  "fps": 20,
+  "loop": false
+ },
+ "effects/parry_ring": {
+  "w": 48,
+  "h": 48,
+  "frames": 6,
+  "fps": 24,
+  "loop": false
+ },
+ "effects/spark_hit": {
+  "w": 24,
+  "h": 24,
+  "frames": 4,
+  "fps": 24,
+  "loop": false
+ },
+ "effects/spark_metal": {
+  "w": 20,
+  "h": 20,
+  "frames": 4,
+  "fps": 24,
+  "loop": false
+ },
+ "effects/spark_magic": {
+  "w": 24,
+  "h": 24,
+  "frames": 4,
+  "fps": 24,
+  "loop": false
+ },
+ "effects/dust": {
+  "w": 16,
+  "h": 16,
+  "frames": 5,
+  "fps": 16,
+  "loop": false
+ },
+ "effects/corruption_burst": {
+  "w": 48,
+  "h": 48,
+  "frames": 8,
+  "fps": 16,
+  "loop": false
+ },
+ "effects/flare": {
+  "w": 48,
+  "h": 64,
+  "frames": 7,
+  "fps": 14,
+  "loop": false
+ },
+ "effects/warn": {
+  "w": 8,
+  "h": 14,
+  "frames": 2,
+  "fps": 8,
+  "loop": true
+ },
+ "effects/telegraph": {
+  "w": 32,
+  "h": 8,
+  "frames": 4,
+  "fps": 10,
+  "loop": true
+ },
+ "ui/weapon_espadao": {
+  "w": 32,
+  "h": 32,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/weapon_orbe": {
+  "w": 32,
+  "h": 32,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/weapon_adaga": {
+  "w": 32,
+  "h": 32,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/weapon_escudo": {
+  "w": 32,
+  "h": 32,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/ability_sismico": {
+  "w": 20,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/ability_devastador": {
+  "w": 20,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/ability_pulso": {
+  "w": 20,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/ability_chuva": {
+  "w": 20,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/ability_investida": {
+  "w": 20,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/ability_tempestade": {
+  "w": 20,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/ability_carga": {
+  "w": 20,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/ability_onda": {
+  "w": 20,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/heart_full": {
+  "w": 9,
+  "h": 8,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/heart_empty": {
+  "w": 9,
+  "h": 8,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/coin": {
+  "w": 10,
+  "h": 10,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/potion": {
+  "w": 10,
+  "h": 14,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/potion_empty": {
+  "w": 10,
+  "h": 14,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/key": {
+  "w": 14,
+  "h": 8,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/panel": {
+  "w": 24,
+  "h": 24,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "ui/select": {
+  "w": 24,
+  "h": 24,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ }
+}

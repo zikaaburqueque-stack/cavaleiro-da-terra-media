@@ -1,0 +1,529 @@
+extends Node2D
+## Monta uma região a partir do mapa ASCII feito à mão: arte, colisões, objetos e inimigos.
+
+const Meta = preload("res://scripts/data/meta.gd")
+const Player = preload("res://scripts/actors/player.gd")
+const Soldier = preload("res://scripts/actors/soldier.gd")
+const Archer = preload("res://scripts/actors/archer.gd")
+const Jumper = preload("res://scripts/actors/jumper.gd")
+const Sentinel = preload("res://scripts/actors/boss_sentinel.gd")
+const Checkpoint = preload("res://scripts/objects/checkpoint.gd")
+const Chest = preload("res://scripts/objects/chest.gd")
+const Pickup = preload("res://scripts/objects/pickup.gd")
+const Gate = preload("res://scripts/objects/gate.gd")
+const SignPost = preload("res://scripts/objects/sign_post.gd")
+const ExitArch = preload("res://scripts/objects/exit_arch.gd")
+const Fx = preload("res://scripts/objects/fx.gd")
+const RegionText = preload("res://scripts/data/region_text.gd")
+
+const T := 16
+
+var region := ""
+var rows: Array = []
+var W := 0
+var H := 0
+var player: CharacterBody2D
+var camera: Camera2D
+var entities: Node2D
+var enemies_root: Node2D
+var fx_root: Node2D
+var parallax: CanvasLayer
+var _par_layers: Array = []
+var checkpoints := {}
+var spawn_point := Vector2.ZERO
+var enemy_spawns: Array = []
+var arena_rect := Rect2()
+var arena_gates: Array = []
+var boss: Node = null
+var boss_spawn := Vector2.ZERO
+var arena_trigger_x := 0.0
+var arena_active := false
+var secret_sprite: Sprite2D
+var secret_rect := Rect2()
+var secret_found := false
+var shake := 0.0
+var _cam_limits_default := Rect2()
+var hit_stop_t := 0.0
+
+
+func build(region_name: String) -> void:
+	region = region_name
+	rows = Meta.LEVELS[region]
+	H = rows.size()
+	W = String(rows[0]).length()
+	name = "Regiao_" + region
+	_build_parallax()
+	var back := Sprite2D.new()
+	back.texture = Game.tex("res://assets/tilesets/%s_back.png" % region)
+	back.centered = false
+	back.z_index = -3
+	add_child(back)
+	var front := Sprite2D.new()
+	front.texture = Game.tex("res://assets/tilesets/%s_front.png" % region)
+	front.centered = false
+	front.z_index = -1
+	add_child(front)
+	entities = Node2D.new()
+	entities.name = "Objetos"
+	entities.z_index = -2
+	add_child(entities)
+	enemies_root = Node2D.new()
+	enemies_root.name = "Inimigos"
+	add_child(enemies_root)
+	fx_root = Node2D.new()
+	fx_root.name = "Efeitos"
+	fx_root.z_index = 5
+	add_child(fx_root)
+	secret_sprite = Sprite2D.new()
+	secret_sprite.texture = Game.tex("res://assets/tilesets/%s_secret.png" % region)
+	secret_sprite.centered = false
+	secret_sprite.z_index = 3
+	add_child(secret_sprite)
+	_build_collision()
+	_spawn_objects()
+	_spawn_player()
+	_build_camera()
+	respawn_enemies()
+
+
+# ------------------------------------------------------------------ consultas de tile
+func cell(c: int, r: int) -> String:
+	if r < 0:
+		return " "
+	if r >= H or c < 0 or c >= W:
+		return "#"
+	return String(rows[r])[c]
+
+
+func cell_at(p: Vector2) -> String:
+	return cell(int(floor(p.x / T)), int(floor(p.y / T)))
+
+
+func is_solid_cell(c: int, r: int) -> bool:
+	return cell(c, r) == "#"
+
+
+func is_solid_at(p: Vector2) -> bool:
+	if cell_at(p) == "#":
+		return true
+	for g in get_tree().get_nodes_in_group("gates"):
+		if g.is_closed() and g.get_rect().has_point(p):
+			return true
+	return false
+
+
+func is_ladder_at(p: Vector2) -> bool:
+	return cell_at(p) == "H"
+
+
+func is_spike_at(p: Vector2) -> bool:
+	return cell_at(p) == "^"
+
+
+func ground_y_below(x: float, from_y: float) -> float:
+	var c := int(floor(x / T))
+	var r := int(floor(from_y / T))
+	while r < H:
+		var ch := cell(c, r)
+		if ch == "#" or ch == "=":
+			return r * T
+		r += 1
+	return H * T
+
+
+# ------------------------------------------------------------------ colisão
+func _build_collision() -> void:
+	var solid := StaticBody2D.new()
+	solid.name = "Terreno"
+	solid.collision_layer = 1 << (Game.L_WORLD - 1)
+	solid.collision_mask = 0
+	add_child(solid)
+	var oneway := StaticBody2D.new()
+	oneway.name = "Plataformas"
+	oneway.collision_layer = 1 << (Game.L_ONEWAY - 1)
+	oneway.collision_mask = 0
+	add_child(oneway)
+	# junta células sólidas em retângulos (linhas horizontais, depois mescla verticalmente)
+	var used := {}
+	for r in H:
+		var c := 0
+		while c < W:
+			if cell(c, r) == "#" and not used.has(Vector2i(c, r)):
+				var c2 := c
+				while c2 + 1 < W and cell(c2 + 1, r) == "#" and not used.has(Vector2i(c2 + 1, r)):
+					c2 += 1
+				var r2 := r
+				var ok := true
+				while ok and r2 + 1 < H:
+					for k in range(c, c2 + 1):
+						if cell(k, r2 + 1) != "#" or used.has(Vector2i(k, r2 + 1)):
+							ok = false
+							break
+					if ok:
+						r2 += 1
+				for rr in range(r, r2 + 1):
+					for k in range(c, c2 + 1):
+						used[Vector2i(k, rr)] = true
+				_add_rect(solid, Rect2(c * T, r * T, (c2 - c + 1) * T, (r2 - r + 1) * T), false)
+				c = c2 + 1
+			else:
+				c += 1
+	# paredes invisíveis nas bordas do mapa
+	_add_rect(solid, Rect2(-T, -T * 4, T, (H + 4) * T), false)
+	_add_rect(solid, Rect2(W * T, -T * 4, T, (H + 4) * T), false)
+	for r in H:
+		var c := 0
+		while c < W:
+			if cell(c, r) == "=":
+				var c2 := c
+				while c2 + 1 < W and cell(c2 + 1, r) == "=":
+					c2 += 1
+				_add_rect(oneway, Rect2(c * T, r * T, (c2 - c + 1) * T, 5), true)
+				c = c2 + 1
+			else:
+				c += 1
+
+
+func _add_rect(body: StaticBody2D, rect: Rect2, one_way: bool) -> void:
+	var cs := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = rect.size
+	cs.shape = shape
+	cs.position = rect.position + rect.size / 2
+	cs.one_way_collision = one_way
+	body.add_child(cs)
+
+
+# ------------------------------------------------------------------ objetos
+func _spawn_objects() -> void:
+	var counts := {}
+	var texts: Array = RegionText.SIGNS.get(region, [])
+	var lore: Array = RegionText.LORE.get(region, [])
+	var secret_cells: Array = []
+	for r in H:
+		for c in W:
+			var ch := cell(c, r)
+			if ch == " " or ch == "#":
+				continue
+			var idx: int = counts.get(ch, 0)
+			counts[ch] = idx + 1
+			var id := "%s_%s%d" % [region, ch, idx]
+			var foot := Vector2(c * T + T / 2.0, (r + 1) * T)
+			match ch:
+				"P":
+					spawn_point = foot
+				"C":
+					var cp := Checkpoint.new()
+					cp.setup(id, idx)
+					cp.position = foot
+					entities.add_child(cp)
+					checkpoints[id] = cp
+				"T":
+					var ch_node := Chest.new()
+					ch_node.setup(id, 40 + idx * 15)
+					ch_node.position = foot
+					entities.add_child(ch_node)
+				"$":
+					if not Game.is_marked("collected", id):
+						_add_pickup("coin", id, foot - Vector2(0, 6))
+				"k":
+					if not Game.is_marked("collected", id):
+						_add_pickup("key", id, foot - Vector2(0, 8))
+				"h":
+					if not Game.is_marked("collected", id):
+						_add_pickup("heart", id, foot - Vector2(0, 8))
+				"G":
+					if cell(c, r - 1) != "G":
+						var g := Gate.new()
+						var hh := 0
+						while cell(c, r + hh) == "G":
+							hh += 1
+						g.setup(id, "locked", hh * T)
+						g.position = Vector2(c * T, r * T)
+						entities.add_child(g)
+				"D":
+					if cell(c, r - 1) != "D":
+						var d := Gate.new()
+						var hh2 := 0
+						while cell(c, r + hh2) == "D":
+							hh2 += 1
+						d.setup(id, "arena", hh2 * T)
+						d.position = Vector2(c * T, r * T)
+						entities.add_child(d)
+						arena_gates.append(d)
+				"i":
+					var s := SignPost.new()
+					s.setup(id, "sign", texts[idx] if idx < texts.size() else "...")
+					s.position = foot
+					entities.add_child(s)
+				"L":
+					var l := SignPost.new()
+					l.setup(id, "lore", lore[idx] if idx < lore.size() else {"titulo": "?", "texto": "..."})
+					l.position = foot
+					entities.add_child(l)
+				"X":
+					var x := ExitArch.new()
+					x.setup(id)
+					x.position = foot
+					entities.add_child(x)
+				"t":
+					_add_torch(Vector2(c * T + 8, r * T + 6))
+				"S", "A", "J":
+					enemy_spawns.append({"tipo": ch, "pos": foot, "id": id})
+				"B":
+					boss_spawn = foot
+				"R":
+					arena_trigger_x = c * T
+				"z":
+					secret_cells.append(Vector2i(c, r))
+	# arena: entre os dois portões D
+	if arena_gates.size() >= 2:
+		var a: Node2D = arena_gates[0]
+		var b: Node2D = arena_gates[arena_gates.size() - 1]
+		arena_rect = Rect2(a.position.x, 0, b.position.x - a.position.x + T, H * T)
+	# segredo: retângulo das paredes falsas + o nicho atrás delas
+	if secret_cells.size() > 0:
+		var minc := 9999
+		var maxc := -1
+		var minr := 9999
+		var maxr := -1
+		for v in secret_cells:
+			minc = mini(minc, v.x)
+			maxc = maxi(maxc, v.x)
+			minr = mini(minr, v.y)
+			maxr = maxi(maxr, v.y)
+		var lc := minc
+		while lc > 0 and cell(lc - 1, minr) != "#":
+			lc -= 1
+		secret_rect = Rect2(lc * T, minr * T, (maxc - lc + 1) * T, (maxr - minr + 1) * T)
+
+
+func _add_pickup(kind: String, id: String, pos: Vector2) -> void:
+	var p := Pickup.new()
+	p.setup(kind, id)
+	p.position = pos
+	entities.add_child(p)
+
+
+func spawn_coin_burst(pos: Vector2, n: int) -> void:
+	for i in n:
+		var p := Pickup.new()
+		p.setup("coin", "")
+		p.position = pos
+		p.velocity = Vector2(randf_range(-90, 90), randf_range(-260, -160))
+		p.physical = true
+		entities.add_child(p)
+
+
+func _add_torch(pos: Vector2) -> void:
+	var g := Sprite2D.new()
+	g.texture = Game.tex("res://assets/effects/glow_warm.png")
+	g.position = pos
+	g.scale = Vector2(2.2, 2.2)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	g.material = mat
+	g.modulate = Color(1, 1, 1, 0.55)
+	g.z_index = 4
+	add_child(g)
+	var f := AnimatedSprite2D.new()
+	f.sprite_frames = Game.strip_frames("props/torch_flame")
+	f.position = pos + Vector2(0, -4)
+	f.play("default")
+	f.frame = randi() % 6
+	f.z_index = -2
+	add_child(f)
+	var tw := g.create_tween().set_loops()
+	tw.tween_property(g, "modulate:a", 0.4, randf_range(0.3, 0.6))
+	tw.tween_property(g, "modulate:a", 0.6, randf_range(0.3, 0.6))
+
+
+func respawn_enemies() -> void:
+	for e in enemies_root.get_children():
+		e.queue_free()
+	for s in enemy_spawns:
+		var e: Node2D
+		match s.tipo:
+			"S":
+				e = Soldier.new()
+			"A":
+				e = Archer.new()
+			_:
+				e = Jumper.new()
+		e.position = s.pos
+		enemies_root.add_child(e)
+	if boss != null and is_instance_valid(boss):
+		boss.queue_free()
+	boss = null
+	arena_active = false
+	for g in arena_gates:
+		g.open(true)
+	if camera:
+		_set_cam_limits(_cam_limits_default)
+
+
+# ------------------------------------------------------------------ jogador e câmera
+func _spawn_player() -> void:
+	player = Player.new()
+	var cp_id: String = Game.progress.checkpoint
+	if cp_id != "" and checkpoints.has(cp_id):
+		player.position = checkpoints[cp_id].position + Vector2(14, 0)
+		checkpoints[cp_id].set_lit(true, false)
+	else:
+		player.position = spawn_point
+	add_child(player)
+	Game.player = player
+
+
+func respawn_player() -> void:
+	var cp_id: String = Game.progress.checkpoint
+	if cp_id != "" and checkpoints.has(cp_id):
+		player.global_position = checkpoints[cp_id].global_position + Vector2(14, 0)
+	else:
+		player.global_position = spawn_point
+	player.revive()
+	camera.global_position = player.global_position
+	camera.reset_smoothing()
+
+
+func _build_camera() -> void:
+	camera = Camera2D.new()
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 7.0
+	_cam_limits_default = Rect2(0, 0, W * T, H * T)
+	_set_cam_limits(_cam_limits_default)
+	add_child(camera)
+	camera.global_position = player.global_position
+	camera.make_current()
+	camera.reset_smoothing()
+
+
+func _set_cam_limits(r: Rect2) -> void:
+	camera.limit_left = int(r.position.x)
+	camera.limit_top = int(r.position.y)
+	camera.limit_right = int(r.end.x)
+	camera.limit_bottom = int(r.end.y)
+
+
+func add_shake(amount: float) -> void:
+	if Game.settings.screen_shake:
+		shake = maxf(shake, amount)
+
+
+func hit_stop(duration: float) -> void:
+	if hit_stop_t > 0.0:
+		return
+	hit_stop_t = duration
+	Engine.time_scale = 0.08
+	get_tree().create_timer(duration, true, false, true).timeout.connect(func():
+		Engine.time_scale = 1.0
+		hit_stop_t = 0.0)
+
+
+func fx(key: String, pos: Vector2, flip := false, additive := false, rot := 0.0) -> Node2D:
+	var f := Fx.new()
+	f.setup(key, additive)
+	f.position = pos
+	f.rotation = rot
+	if flip:
+		f.scale.x = -1
+	fx_root.add_child(f)
+	return f
+
+
+func _physics_process(delta: float) -> void:
+	if player == null:
+		return
+	# câmera: segue o jogador olhando um pouco à frente
+	var target := player.global_position + Vector2(player.facing * 36, -28)
+	camera.global_position = target
+	if shake > 0.0:
+		camera.offset = Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
+		shake = maxf(0.0, shake - delta * 30.0)
+	else:
+		camera.offset = Vector2.ZERO
+	_update_parallax()
+	# segredo
+	if secret_rect.size.x > 0:
+		var inside := secret_rect.grow(2).has_point(player.global_position + Vector2(0, -8))
+		var target_a := 0.0 if inside else 1.0
+		secret_sprite.modulate.a = move_toward(secret_sprite.modulate.a, target_a, delta * 4.0)
+		if inside and not secret_found:
+			secret_found = true
+			Sfx.play("secret")
+	# arena do chefe
+	if not arena_active and arena_trigger_x > 0 and player.global_position.x > arena_trigger_x \
+			and not Game.is_marked("bosses", region + "_sentinela") and arena_rect.has_point(player.global_position):
+		_start_boss()
+
+
+# ------------------------------------------------------------------ chefe
+func _start_boss() -> void:
+	arena_active = true
+	for g in arena_gates:
+		g.close()
+	boss = Sentinel.new()
+	boss.position = boss_spawn
+	enemies_root.add_child(boss)
+	_set_cam_limits(Rect2(arena_rect.position.x - 8, 0, arena_rect.size.x + 16, H * T))
+	if Game.main:
+		Game.main.show_boss_bar(boss)
+	Sfx.play_music("chefe")
+
+
+func on_boss_defeated() -> void:
+	Game.mark("bosses", region + "_sentinela")
+	Game.save_progress()
+	arena_active = false
+	_set_cam_limits(_cam_limits_default)
+	for g in arena_gates:
+		g.open()
+	Sfx.play_music("vitoria")
+	get_tree().create_timer(5.0).timeout.connect(func(): Sfx.play_music(region))
+	if Game.main:
+		Game.main.hide_boss_bar()
+		Game.main.toast("A Sentinela do Portão caiu. O caminho para a Floresta está aberto.")
+
+
+func boss_already_defeated() -> bool:
+	return Game.is_marked("bosses", region + "_sentinela")
+
+
+# ------------------------------------------------------------------ parallax
+func _build_parallax() -> void:
+	parallax = CanvasLayer.new()
+	parallax.layer = -10
+	parallax.follow_viewport_enabled = false
+	add_child(parallax)
+	var specs := [["sky", 0.05, 0], ["far", 0.15, 10], ["mid", 0.35, 30]]
+	for s in specs:
+		var spr := Sprite2D.new()
+		var t := Game.tex("res://assets/backgrounds/%s_%s.png" % [region, s[0]])
+		spr.texture = t
+		spr.centered = false
+		spr.region_enabled = true
+		spr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		spr.region_rect = Rect2(0, 0, t.get_width() * 3, t.get_height())
+		parallax.add_child(spr)
+		_par_layers.append({"node": spr, "f": s[1], "w": t.get_width(), "dy": s[2]})
+	var fog := Sprite2D.new()
+	var ft := Game.tex("res://assets/backgrounds/%s_fog.png" % region)
+	fog.texture = ft
+	fog.centered = false
+	fog.region_enabled = true
+	fog.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	fog.region_rect = Rect2(0, 0, ft.get_width() * 3, ft.get_height())
+	parallax.add_child(fog)
+	_par_layers.append({"node": fog, "f": 0.6, "w": ft.get_width(), "dy": 210, "fog": true})
+
+
+func _update_parallax() -> void:
+	var cam_pos := camera.get_screen_center_position()
+	var view := get_viewport_rect().size
+	var top := cam_pos.y - view.y / 2
+	for l in _par_layers:
+		var n: Sprite2D = l.node
+		var off := fmod(cam_pos.x * float(l.f) + (Time.get_ticks_msec() * 0.004 if l.has("fog") else 0.0), float(l.w))
+		n.position.x = -off
+		# leve deslocamento vertical conforme a altura da câmera
+		n.position.y = float(l.dy) - (top - (H * T - view.y)) * float(l.f) * 0.3 - 18

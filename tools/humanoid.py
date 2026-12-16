@@ -1,0 +1,331 @@
+"""Renderizador de humanoides em pixel art a partir de poses (esqueleto 2D).
+
+Cada quadro de animação é uma pose: ângulos de pernas, braços, tronco,
+capa e arma. O personagem olha para a direita; o jogo espelha quando precisa.
+Ângulos: 0 = apontando para baixo, 90 = para frente, 180 = para cima, -90 = para trás.
+"""
+import math
+from pixel import *
+
+BASE = dict(hip=(31.0, 42.0), lean=4.0, lf=(8.0, 4.0), lb=(-6.0, 4.0),
+            af=(12.0, 30.0), ab=(-8.0, 25.0), cape=15.0, wpn=150.0,
+            shield=0.0, glow=0.0, head=0.0, crouch=0.0)
+
+
+def P(**kw):
+    p = dict(BASE)
+    p.update(kw)
+    return p
+
+
+def lerp_pose(a, b, t):
+    out = {}
+    for k in a:
+        va, vb = a[k], b.get(k, a[k])
+        if isinstance(va, tuple):
+            out[k] = tuple(lerp(va[i], vb[i], t) for i in range(len(va)))
+        else:
+            out[k] = lerp(va, vb, t)
+    return out
+
+
+def tween(keys, n):
+    """keys: lista de poses; gera n quadros distribuídos de forma linear."""
+    if n == 1:
+        return [keys[0]]
+    frames = []
+    seg = len(keys) - 1
+    for i in range(n):
+        t = i / (n - 1) * seg
+        k = min(int(t), seg - 1)
+        frames.append(lerp_pose(keys[k], keys[k + 1], t - k))
+    return frames
+
+
+class Humanoid:
+    def __init__(self, pal, s=1.0, fw=64, fh=64, helmet='knight', cape=True, plume=True,
+                 weapon='none', shield_kind=None, bulk=1.0, eyes=None, hood=False):
+        self.pal = {k: hexc(v) for k, v in pal.items()}
+        self.s = s
+        self.fw, self.fh = fw, fh
+        self.helmet = helmet
+        self.has_cape = cape
+        self.plume = plume
+        self.weapon = weapon
+        self.shield_kind = shield_kind
+        self.bulk = bulk
+        self.eyes = eyes
+        self.hood = hood
+
+    # ---------------------------------------------------------------- joints
+    def joints(self, p):
+        s = self.s
+        hip = (p['hip'][0] * s / 1.0 if False else p['hip'][0], p['hip'][1])
+        up = (math.sin(math.radians(p['lean'])), -math.cos(math.radians(p['lean'])))
+        torso = 11 * s
+        neck = add(hip, up, torso)
+        sh = add(hip, up, torso - 2 * s)
+        j = dict(hip=hip, neck=neck, sh=sh, up=up)
+        for side in ('f', 'b'):
+            th, kn = p['l' + side]
+            off = (1.0 * s if side == 'f' else -1.0 * s, 0)
+            h = add(hip, off)
+            knee = add(h, vec(th, 7 * s))
+            foot = add(knee, vec(th - kn, 7 * s))
+            j['hip' + side] = h
+            j['knee' + side] = knee
+            j['foot' + side] = foot
+            a, e = p['a' + side]
+            s0 = add(sh, (0.5 * s if side == 'f' else -1.5 * s, 0))
+            elbow = add(s0, vec(a, 6 * s))
+            hand = add(elbow, vec(a + e, 6 * s))
+            j['sh' + side] = s0
+            j['elbow' + side] = elbow
+            j['hand' + side] = hand
+        return j
+
+    # ----------------------------------------------------------------- parts
+    def draw_leg(self, img, j, side):
+        pal, s = self.pal, self.s
+        dark = side == 'b'
+        c_m = pal['armor_d'] if dark else pal['armor_m']
+        c_l = pal['armor_m'] if dark else pal['armor_l']
+        boot = pal['leather_d'] if dark else pal['leather']
+        b = self.bulk
+        limb(img, j['hip' + side], j['knee' + side], 4.2 * s * b, 3.6 * s * b, c_m)
+        limb(img, j['knee' + side], j['foot' + side], 3.6 * s * b, 3.2 * s * b, c_l)
+        # bota
+        f = j['foot' + side]
+        poly(img, [(f[0] - 1.5 * s, f[1] - 2 * s), (f[0] + 2.8 * s, f[1] - 1 * s),
+                   (f[0] + 3.0 * s, f[1] + 0.9 * s), (f[0] - 1.6 * s, f[1] + 0.9 * s)], boot)
+        # joelheira
+        k = j['knee' + side]
+        ellipse(img, k[0] + 0.5 * s, k[1], 1.6 * s * b, 1.6 * s * b, pal['armor_l'] if not dark else pal['armor_m'])
+
+    def draw_arm(self, img, j, side):
+        pal, s = self.pal, self.s
+        dark = side == 'b'
+        c_m = pal['armor_d'] if dark else pal['armor_m']
+        c_l = pal['armor_m'] if dark else pal['armor_l']
+        b = self.bulk
+        limb(img, j['sh' + side], j['elbow' + side], 3.4 * s * b, 3.0 * s * b, c_m)
+        limb(img, j['elbow' + side], j['hand' + side], 3.0 * s * b, 3.0 * s * b, c_l)
+        # ombreira
+        sp = j['sh' + side]
+        ellipse(img, sp[0], sp[1] + 0.5 * s, 2.6 * s * b, 2.2 * s * b, pal['armor_l'] if not dark else pal['armor_m'])
+        h = j['hand' + side]
+        ellipse(img, h[0], h[1], 1.6 * s * b, 1.6 * s * b, pal['leather_d'] if dark else pal['leather'])
+
+    def draw_torso(self, img, j, p):
+        pal, s, b = self.pal, self.s, self.bulk
+        hip, neck, up = j['hip'], j['neck'], j['up']
+        rt = (-up[1], up[0])  # perpendicular (frente)
+        w_hip, w_chest = 3.2 * s * b, 4.0 * s * b
+        chest = add(hip, up, 8 * s)
+        pts = [add(hip, rt, w_hip), add(chest, rt, w_chest + 0.3), add(neck, rt, 2.5 * s),
+               add(neck, rt, -2.5 * s), add(chest, rt, -w_chest), add(hip, rt, -w_hip)]
+        poly(img, pts, pal['armor_m'])
+        # peito iluminado (lado da frente)
+        pts2 = [add(add(hip, up, 3 * s), rt, 0.5), add(chest, rt, w_chest - 0.5), add(neck, rt, 2 * s),
+                add(add(neck, up, -1.5 * s), rt, 0)]
+        poly(img, pts2, pal['armor_l'])
+        # cinto
+        b0 = add(hip, up, 1.5 * s)
+        limb(img, add(b0, rt, -w_hip), add(b0, rt, w_hip), 1.6 * s, 1.6 * s, pal['leather'])
+        px(img, *add(b0, rt, 0.8 * s), pal['gold'])
+        # tabardo / saiote
+        sk = [add(hip, rt, -w_hip - 0.5), add(hip, rt, w_hip + 0.5),
+              add(add(hip, rt, w_hip + 1), up, -4 * s), add(add(hip, rt, -w_hip - 1), up, -4 * s)]
+        poly(img, sk, pal['cloth'])
+        if 'emblem' in pal:
+            e = add(chest, up, -1.5 * s)
+            px(img, *e, pal['emblem'])
+            px(img, e[0], e[1] - 1, pal['emblem'])
+            px(img, e[0], e[1] + 1, pal['emblem'])
+
+    def draw_head(self, img, j, p):
+        pal, s = self.pal, self.s
+        neck, up = j['neck'], j['up']
+        c = add(neck, up, 4.2 * s)
+        c = (c[0] + p['head'], c[1])
+        r = 4.2 * s
+        if self.hood:
+            poly(img, [(c[0] - r - 1, c[1] + r), (c[0] - r, c[1] - r + 1), (c[0] - 1, c[1] - r - 1.5),
+                       (c[0] + r, c[1] - r + 1), (c[0] + r + 1, c[1] + r * 0.3), (c[0] + r - 1, c[1] + r)],
+                 pal['cloth'])
+            ellipse(img, c[0] + 1.6 * s, c[1] + 0.5, 2.2 * s, 2.6 * s, pal['visor'])
+        elif self.helmet == 'knight':
+            ellipse(img, c[0], c[1], r, r, pal['armor_m'])
+            ellipse(img, c[0] - 0.6, c[1] - 0.8, r - 1.2, r - 1.4, pal['armor_l'])
+            # viseira em T
+            rect(img, c[0] - 0.5 * s, c[1] - 0.6 * s, c[0] + r, c[1] + 0.3 * s, pal['visor'])
+            rect(img, c[0] + 1.6 * s, c[1] - 0.6 * s, c[0] + 2.4 * s, c[1] + 2.6 * s, pal['visor'])
+            # crista
+            if self.plume:
+                sw = p['cape'] * 0.15
+                for i in range(int(6 * s)):
+                    px(img, c[0] - 1 - i * 0.9, c[1] - r - 0.5 + i * 0.45 + abs(math.sin(i + sw)) * 0.6, pal['plume'])
+                    px(img, c[0] - 1 - i * 0.9, c[1] - r + 0.5 + i * 0.45, pal['plume_d'])
+            rect(img, c[0] - 0.5, c[1] - r - 0.5, c[0] + 0.5, c[1] - r + 1, pal['gold'])
+        elif self.helmet == 'open':
+            ellipse(img, c[0], c[1], r, r, pal['armor_m'])
+            ellipse(img, c[0] - 0.6, c[1] - 1, r - 1.3, r - 1.8, pal['armor_l'])
+            rect(img, c[0] - 0.2, c[1] - 1 * s, c[0] + r, c[1] + 2 * s, pal['skin'])
+            # chifres quebrados
+            poly(img, [(c[0] - 2 * s, c[1] - r + 1), (c[0] - 4 * s, c[1] - r - 3 * s), (c[0] - 1 * s, c[1] - r)], pal['armor_d'])
+        elif self.helmet == 'great':
+            rect(img, c[0] - r, c[1] - r, c[0] + r, c[1] + r, pal['armor_m'])
+            rect(img, c[0] - r + 1, c[1] - r + 1, c[0] + r - 2, c[1] - 1, pal['armor_l'])
+            rect(img, c[0] - 0.5, c[1] - 0.5 * s, c[0] + r, c[1] + 0.8 * s, pal['visor'])
+            poly(img, [(c[0] - r, c[1] - r), (c[0] - r - 3 * s, c[1] - r - 5 * s), (c[0] - r + 3 * s, c[1] - r)], pal['armor_d'])
+            poly(img, [(c[0] + r - 2, c[1] - r), (c[0] + r + 1 * s, c[1] - r - 5 * s), (c[0] + r + 1, c[1] - r)], pal['armor_d'])
+        if self.eyes:
+            e = hexc(self.eyes)
+            px(img, c[0] + 2 * s, c[1], e)
+            px(img, c[0] + 3 * s, c[1], e)
+            if s > 1.5:
+                px(img, c[0] + 2 * s, c[1] + 1, e)
+        return c
+
+    def draw_cape(self, img, j, p):
+        if not self.has_cape:
+            return
+        pal, s = self.pal, self.s
+        sh, up = j['sh'], j['up']
+        a = p['cape']
+        top_f = add(sh, (1.0 * s, -1 * s))
+        top_b = add(sh, (-3.0 * s, -0.5 * s))
+        bot_f = add(top_f, vec(-a * 0.6, 15 * s))
+        bot_b = add(top_b, vec(-a - 10, 14 * s))
+        mid = ((bot_f[0] + bot_b[0]) / 2 - 1, (bot_f[1] + bot_b[1]) / 2 - 2 * s)
+        poly(img, [top_f, top_b, bot_b, mid, bot_f], pal['cape_m'])
+        poly(img, [top_f, add(top_b, (1, 1)), add(bot_b, (1.5, -2)), mid], pal['cape_d'])
+        line(img, top_b, bot_b, pal['cape_l'])
+        line(img, bot_b, (bot_b[0] + 1, bot_b[1]), pal['gold'])
+
+    # --------------------------------------------------------------- armas
+    def draw_weapon(self, img, j, p):
+        w = self.weapon
+        s = self.s
+        pal = self.pal
+        hand = j['handf']
+        ang = p['wpn']
+        if w == 'greatsword':
+            self._blade(img, hand, ang, 25 * s, 3.4 * s, 5 * s, guard=8 * s)
+        elif w == 'dagger':
+            self._blade(img, hand, ang, 8 * s, 2.2 * s, 2 * s, guard=4 * s)
+        elif w == 'dagger2':
+            self._blade(img, hand, ang, 8 * s, 2.2 * s, 2 * s, guard=4 * s)
+            self._blade(img, j['handb'], ang - 20, 7 * s, 2.0 * s, 2 * s, guard=3 * s, dark=True)
+        elif w == 'saber':
+            self._blade(img, hand, ang, 13 * s, 2.6 * s, 3 * s, guard=5 * s, curve=2.0, rust=True)
+        elif w == 'halberd':
+            d = vec(ang, 1)
+            back = add(hand, d, -14 * s)
+            tip = add(hand, d, 30 * s)
+            limb(img, back, tip, 2.0 * s, 2.0 * s, pal['leather_d'])
+            n = (-d[1], d[0])
+            head = add(hand, d, 22 * s)
+            blade = [add(head, n, 1 * s), add(add(head, n, 7 * s), d, -2 * s), add(add(head, n, 8 * s), d, 5 * s),
+                     add(add(head, n, 1 * s), d, 7 * s)]
+            poly(img, blade, pal['steel_m'])
+            line(img, add(add(head, n, 7 * s), d, -1 * s), add(add(head, n, 8 * s), d, 4 * s), pal['steel_l'], max(1, int(s)))
+            poly(img, [add(tip, n, -1.5 * s), add(tip, d, 5 * s), add(tip, n, 1.5 * s)], pal['steel_l'])
+            poly(img, [add(head, n, -1 * s), add(add(head, n, -5 * s), d, 3 * s), add(head, d, 4 * s)], pal['steel_m'])
+        elif w == 'bow':
+            d = vec(ang, 1)
+            n = (-d[1], d[0])
+            pts = []
+            for i in range(13):
+                t = (i - 6) / 6
+                pts.append(add(add(hand, n, t * 8 * s), d, (1 - t * t) * 3.5 * s - 1))
+            for a0, b0 in zip(pts, pts[1:]):
+                line(img, a0, b0, pal['leather'], 2 if s > 1 else 1)
+            pull = p.get('draw', 0.0)
+            mid = add(hand, d, -pull * 6 * s - 1)
+            line(img, pts[0], mid, pal['plume'])
+            line(img, mid, pts[-1], pal['plume'])
+            if pull > 0.3:
+                line(img, mid, add(hand, d, 5 * s), pal['steel_l'])
+
+    def _blade(self, img, hand, ang, length, width, grip, guard, curve=0.0, dark=False, rust=False):
+        pal, s = self.pal, self.s
+        d = vec(ang, 1)
+        n = (-d[1], d[0])
+        steel_l = pal['steel_l'] if not rust else pal['rust_l']
+        steel_m = pal['steel_m'] if not rust else pal['rust_m']
+        if dark:
+            steel_l, steel_m = steel_m, pal['armor_d']
+        pom = add(hand, d, -grip)
+        limb(img, pom, add(hand, d, 1), 1.8 * s, 1.8 * s, pal['leather_d'])
+        ellipse(img, pom[0], pom[1], 1.2 * s, 1.2 * s, pal['gold'])
+        base = add(hand, d, 1.5 * s)
+        tip = add(add(base, d, length), n, curve)
+        mid = add(add(base, d, length * 0.6), n, curve * 0.7)
+        pts = [add(base, n, width / 2), add(mid, n, width / 2), tip, add(mid, n, -width / 2), add(base, n, -width / 2)]
+        poly(img, pts, steel_m)
+        line(img, add(base, n, width / 2 - 0.6), add(mid, n, width / 2 - 0.6), steel_l)
+        line(img, add(mid, n, width / 2 - 0.6), tip, steel_l)
+        if length > 15:
+            line(img, add(base, d, 2), add(base, d, length * 0.55), pal['armor_d'])
+        g0, g1 = add(base, n, guard / 2), add(base, n, -guard / 2)
+        limb(img, g0, g1, 1.8 * s, 1.8 * s, pal['gold_d'])
+        px(img, *g0, pal['gold'])
+
+    def draw_shield(self, img, j, p):
+        if not self.shield_kind:
+            return
+        pal, s = self.pal, self.s
+        up_amt = p['shield']
+        e, h = j['elbowf'], j['handf']
+        c = ((e[0] + h[0]) / 2 + 2.5 * s + up_amt * 1.5, (e[1] + h[1]) / 2 - up_amt * 1.0)
+        w, hh = 4.5 * s, 8 * s
+        pts = [(c[0] - w, c[1] - hh), (c[0] + w, c[1] - hh), (c[0] + w, c[1] + hh * 0.3), (c[0], c[1] + hh * 1.05),
+               (c[0] - w, c[1] + hh * 0.3)]
+        poly(img, pts, pal['shield_m'])
+        pts2 = [(c[0] - w + 1.2, c[1] - hh + 1.2), (c[0] + w - 1.2, c[1] - hh + 1.2), (c[0] + w - 1.2, c[1] + hh * 0.25),
+                (c[0], c[1] + hh * 0.9), (c[0] - w + 1.2, c[1] + hh * 0.25)]
+        poly(img, pts2, pal['shield_f'])
+        # emblema: sol de Valdora (losango com raio)
+        ellipse(img, c[0], c[1] - 1.5 * s, 1.6 * s, 2.2 * s, pal['gold'])
+        px(img, c[0], c[1] - 5 * s, pal['gold'])
+        px(img, c[0], c[1] + 2.5 * s, pal['gold'])
+        line(img, (c[0] - w + 0.5, c[1] - hh), (c[0] + w - 0.5, c[1] - hh), pal['steel_l'])
+
+    def draw_glow(self, img, j, p):
+        g = p['glow']
+        if g <= 0.05:
+            return
+        pal = self.pal
+        h = j['handf']
+        r = 1.5 + g * 3
+        ellipse(img, h[0] + 1.5, h[1] - 0.5, r, r, pal['magic_d'])
+        ellipse(img, h[0] + 1.5, h[1] - 0.5, r * 0.6, r * 0.6, pal['magic_l'])
+        px(img, h[0] + 1.5, h[1] - 0.5, (255, 255, 255, 255))
+
+    # --------------------------------------------------------------- frame
+    def render(self, p, weapon_behind=False):
+        img = new(self.fw, self.fh)
+        j = self.joints(p)
+        self.draw_cape(img, j, p)
+        if self.weapon == 'dagger2':
+            pass
+        self.draw_leg(img, j, 'b')
+        self.draw_arm(img, j, 'b')
+        self.draw_torso(img, j, p)
+        self.draw_leg(img, j, 'f')
+        self.draw_head(img, j, p)
+        if weapon_behind or p.get('wb', 0) > 0.5:
+            self.draw_weapon(img, j, p)
+        self.draw_arm(img, j, 'f')
+        if not (weapon_behind or p.get('wb', 0) > 0.5):
+            self.draw_weapon(img, j, p)
+        self.draw_shield(img, j, p)
+        self.draw_glow(img, j, p)
+        if p.get('flask', 0) > 0.5:
+            h = j['handf']
+            rect(img, h[0] - 1, h[1] - 4, h[0] + 1, h[1] - 1, hexc('#d8364a'))
+            rect(img, h[0] - 0.5, h[1] - 5.5, h[0] + 0.5, h[1] - 4.5, hexc('#c9b08a'))
+            px(img, h[0] - 1, h[1] - 3, hexc('#ff8a8a'))
+        img = outline(img, self.pal.get('outline', (22, 17, 28, 255)))
+        return img

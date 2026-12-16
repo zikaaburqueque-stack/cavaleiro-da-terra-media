@@ -1,0 +1,251 @@
+extends RefCounted
+## Base das categorias de arma. Cada categoria (espadao.gd, orbe.gd, adaga.gd, escudo.gd)
+## herda daqui e define seus próprios golpes, habilidades e reações a dano.
+## O cavaleiro chama: on_attack, on_secondary, on_ability, update, filter_hit, on_landed, on_cancel.
+
+const Combat = preload("res://scripts/combat/combat.gd")
+const WeaponsData = preload("res://scripts/data/weapons_data.gd")
+const Projectile = preload("res://scripts/objects/projectile.gd")
+
+var p  # o cavaleiro (player.gd)
+var id := ""
+var data: Dictionary
+var cur := ""
+var atk: Dictionary = {}
+var hit_list: Array = []
+var queued := ""
+var _fx_done := false
+var _sfx_done := false
+
+
+func _init(player, weapon_id: String) -> void:
+	p = player
+	id = weapon_id
+	data = WeaponsData.WEAPONS[id]
+
+
+func lv() -> int:
+	return Game.weapon_level(id)
+
+
+func level() -> Node:
+	return Game.level
+
+
+# ------------------------------------------------------------------ ganchos
+func on_equip() -> void:
+	pass
+
+
+func on_unequip() -> void:
+	on_cancel()
+
+
+func on_cancel() -> void:
+	cur = ""
+	queued = ""
+
+
+func on_landed() -> void:
+	pass
+
+
+func idle_update(_delta: float) -> void:
+	pass
+
+
+func filter_hit(_info: Dictionary) -> String:
+	return ""
+
+
+func on_attack() -> void:
+	if p.is_on_floor():
+		start_attack("atk1")
+	else:
+		start_attack("air")
+
+
+func on_secondary() -> void:
+	pass
+
+
+func on_ability(i: int) -> void:
+	var ab: Dictionary = data.habilidades[i]
+	if lv() < int(ab.nivel):
+		if Game.main:
+			Game.main.toast("%s: melhore a arma na forja (nível %d) para liberar." % [ab.nome, int(ab.nivel)])
+		Sfx.play("ui_back")
+		return
+	if not p.ability_ready(i):
+		Sfx.play("ui_back", -6.0)
+		return
+	p.start_cooldown(i)
+	cur = "ab%d" % (i + 1)
+	hit_list = []
+	_fx_done = false
+	p.set_state("ability")
+	p.play(cur, true)
+	ability_started(i)
+
+
+func ability_started(_i: int) -> void:
+	pass
+
+
+func update(delta: float) -> void:
+	match p.state:
+		"attack":
+			update_attack(delta)
+		"ability":
+			update_ability(delta)
+		_:
+			update_custom(delta)
+
+
+func update_custom(_delta: float) -> void:
+	end_action()
+
+
+func update_ability(delta: float) -> void:
+	p.apply_gravity(delta)
+	p.velocity.x = move_toward(p.velocity.x, 0, 1200 * delta)
+	if p.anim_done():
+		end_action()
+
+
+# ------------------------------------------------------------------ ataques comuns
+func start_attack(atk_name: String) -> void:
+	if not data.ataques.has(atk_name):
+		return
+	atk = data.ataques[atk_name]
+	cur = atk_name
+	hit_list = []
+	queued = ""
+	_fx_done = false
+	_sfx_done = false
+	p.set_state("attack")
+	p.play(atk_name, true)
+	attack_started(atk_name)
+
+
+func attack_started(_n: String) -> void:
+	pass
+
+
+func frame() -> int:
+	return p.sprite.frame
+
+
+func in_active() -> bool:
+	if not atk.has("frames"):
+		return false
+	var f := frame()
+	return f >= int(atk.frames[0]) and f <= int(atk.frames[1])
+
+
+func update_attack(delta: float) -> void:
+	var f := frame()
+	var air := not p.is_on_floor()
+	p.apply_gravity(delta, 0.45 if (air and cur == "air") else 1.0)
+	# avanço do golpe até o fim dos quadros ativos
+	if atk.has("avanco") and atk.has("frames") and f <= int(atk.frames[1]) and f >= int(atk.frames[0]) - 1:
+		p.velocity.x = p.facing * float(atk.avanco) * (1.0 if f < int(atk.frames[1]) else 0.4)
+	else:
+		p.velocity.x = move_toward(p.velocity.x, 0, (900 if air else 1600) * delta)
+	if air and absf(p.axis_x()) > 0.1:
+		p.velocity.x = move_toward(p.velocity.x, p.axis_x() * 90.0, 600 * delta)
+	if not _sfx_done and atk.has("som") and atk.has("frames") and f >= int(atk.frames[0]) - 1:
+		_sfx_done = true
+		Sfx.play(String(atk.som), -2.0)
+	if p.pressed("atacar"):
+		queued = String(atk.get("combo", ""))
+	if in_active():
+		if not _fx_done and atk.has("fx"):
+			_fx_done = true
+			spawn_attack_fx()
+		do_strike(atk.box, float(atk.dano), Vector2(atk.kb[0], atk.kb[1]), float(atk.atordoa))
+	if queued != "" and f >= int(atk.get("combo_de", 99)):
+		var nxt := queued
+		if nxt == "air" and p.is_on_floor():
+			nxt = "atk1"
+		if nxt != "air" and not p.is_on_floor():
+			nxt = "air"
+		start_attack(nxt)
+		return
+	if f >= int(atk.get("cancelavel", 99)) and p.pressed("esquivar") and p.dodge_cd <= 0.0:
+		on_cancel()
+		p._start_dodge()
+		return
+	if p.anim_done():
+		end_action()
+
+
+func spawn_attack_fx() -> void:
+	if level() == null:
+		return
+	var fp: Array = atk.get("fx_pos", [0, -30])
+	var pos: Vector2 = p.global_position + Vector2(float(fp[0]) * p.facing, float(fp[1]))
+	var key := "effects/" + String(atk.fx)
+	var f = level().fx(key, pos, p.facing < 0)
+	# o efeito acompanha o cavaleiro durante o golpe
+	if f:
+		f.follow = p
+		f.follow_offset = pos - p.global_position
+
+
+func make_info(dano: float, kb: Vector2, atordoa: float, tipo := "corte") -> Dictionary:
+	var info := Combat.make(p, dano * p.damage_mult(), kb, atordoa, tipo)
+	return info
+
+
+func do_strike(box: Array, dano: float, kb: Vector2, atordoa: float, tipo := "corte", extra := {}) -> Array:
+	var info := make_info(dano, kb, atordoa, tipo)
+	for k in extra.keys():
+		info[k] = extra[k]
+	return strike_rect(p.box_rect(box), info)
+
+
+func strike_rect(rect: Rect2, info: Dictionary) -> Array:
+	var res := Combat.strike(p, rect, info, hit_list, "enemies")
+	for r in res:
+		on_hit(r[0], String(r[1]), info)
+	return res
+
+
+func on_hit(target: Node, result: String, info: Dictionary) -> void:
+	if result == "acerto" or result == "morto" or result == "quebrou":
+		p.stats.golpes += 1
+		var heavy: bool = info.dano >= 25.0 or info.get("critico", false)
+		if level():
+			level().hit_stop(0.075 if heavy else 0.035)
+			level().add_shake(3.0 if heavy else 1.2)
+			var c: Rect2 = target.get_hurt_rect()
+			level().fx("effects/spark_hit" if info.tipo != "magia" else "effects/spark_magic", c.get_center() + Vector2(randf_range(-4, 4), randf_range(-6, 6)), false, true)
+	elif result == "bloqueado" and level():
+		level().fx("effects/spark_metal", target.get_hurt_rect().get_center(), false, true)
+
+
+func end_action() -> void:
+	cur = ""
+	queued = ""
+	p.set_state("normal")
+	p.play("idle")
+
+
+func shoot(kind: String, pos: Vector2, vel: Vector2, info: Dictionary, extra := {}) -> Node:
+	var pr := Projectile.new()
+	pr.setup(kind, "player", vel, info)
+	for k in extra.keys():
+		pr.set(k, extra[k])
+	pr.global_position = pos
+	if level():
+		level().fx_root.add_child(pr)
+	return pr
+
+
+func ground_waves(kind: String, dano: float, speed := 220.0, dist := 150.0) -> void:
+	for d in [-1, 1]:
+		var info := make_info(dano, Vector2(170, -200), 0.6, "impacto")
+		info.kb = Vector2(170 * d, -200)
+		info.dir = d
+		shoot(kind, p.global_position + Vector2(10 * d, 0), Vector2(speed * d, 0), info, {"max_dist": dist})
