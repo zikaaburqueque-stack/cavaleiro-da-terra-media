@@ -27,8 +27,10 @@ func check(cond: bool, msg: String) -> void:
 		print("[FALHA] ", msg)
 
 
+## Espera em quadros de física (tempo de jogo), para o teste não depender da velocidade da máquina.
 func wait(sec: float) -> void:
-	await get_tree().create_timer(sec, true, true, true).timeout
+	for i in maxi(1, int(round(sec * 60.0))):
+		await get_tree().physics_frame
 
 
 func hold(action: String, sec: float) -> void:
@@ -87,19 +89,12 @@ func run() -> void:
 
 	# ---- movimento
 	var x0: float = p.global_position.x
-	Input.action_press("mover_direita")
-	for k in 4:
-		await wait(0.15)
-		print("  diag andar: pos=%s vel=%s estado=%s escala=%.2f pausado=%s colisoes=%d proc=%s" % [p.global_position, p.velocity, p.state, Engine.time_scale, get_tree().paused, p.get_slide_collision_count(), p.can_process()])
-	Input.action_release("mover_direita")
-	await wait(0.05)
+	await hold("mover_direita", 0.6)
 	check(p.global_position.x > x0 + 40.0, "andar para a direita")
 	await wait(0.3)
 	var y0: float = p.global_position.y
 	Input.action_press("pular")
-	await wait(0.05)
-	print("  diag pulo: estado=%s vel=%s chao=%s anim=%s" % [p.state, p.velocity, p.is_on_floor(), p.sprite.animation])
-	await wait(0.23)
+	await wait(0.28)
 	check(p.global_position.y < y0 - 30.0, "pular (subiu %.0f px)" % (y0 - p.global_position.y))
 	Input.action_release("pular")
 	await wait(0.9)
