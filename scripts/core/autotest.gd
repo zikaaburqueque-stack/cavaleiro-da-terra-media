@@ -229,6 +229,17 @@ func run() -> void:
 		if b.action == "atacar":
 			btn = b
 	check(btn != null, "botão de atacar na tela")
+	var pot_ev := InputEventScreenTouch.new()
+	pot_ev.index = 3
+	pot_ev.pressed = true
+	pot_ev.position = get_viewport().get_final_transform() * main.touch.POTION_POS
+	Input.parse_input_event(pot_ev)
+	await wait(0.05)
+	check(main.touch._stick_index == -1, "toque no botão da poção (F) não vira analógico")
+	pot_ev = pot_ev.duplicate()
+	pot_ev.pressed = false
+	Input.parse_input_event(pot_ev)
+	await wait(0.05)
 	var tag_ok := false
 	for t in main.touch.key_tags:
 		if t[0] == "interagir" and t[1].text == Game.primary_key_name("interagir"):

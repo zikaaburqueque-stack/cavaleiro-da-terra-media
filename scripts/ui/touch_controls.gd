@@ -6,6 +6,7 @@ const T := "res://assets/ui/touch/"
 const UI := preload("res://scripts/ui/ui_kit.gd")
 const STICK_CENTER := Vector2(62, 206)
 const STICK_RADIUS := 34.0
+const POTION_POS := Vector2(24, 134)
 
 var stick_base: Sprite2D
 var stick_knob: Sprite2D
@@ -41,7 +42,7 @@ func _ready() -> void:
 	for i in 4:
 		_button("habilidade%d" % (i + 1), "res://assets/ui/%s.png" % hab_icons[i], hab_pos[i], 13.0)
 	_button("interagir", T + "ic_interagir.png", Vector2(334, 246), 14.0)
-	_button("pocao", "res://assets/ui/potion.png", Vector2(22, 136), 13.0)
+	_button("pocao", "res://assets/ui/potion.png", POTION_POS, 15.0)
 	_button("pausar", T + "ic_pausa.png", Vector2(240, 14), 11.0)
 	refresh_visibility()
 
@@ -144,7 +145,7 @@ func _input(event: InputEvent) -> void:
 	if not root_node.visible:
 		return
 	if event is InputEventScreenTouch:
-		if event.pressed and _stick_index == -1 and event.position.x < 200 and event.position.y > 110:
+		if event.pressed and _stick_index == -1 and _in_stick_zone(event.position):
 			_stick_index = event.index
 			_update_stick(event.position)
 			get_viewport().set_input_as_handled()
@@ -153,6 +154,14 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and event.index == _stick_index:
 		_update_stick(event.position)
 		get_viewport().set_input_as_handled()
+
+
+## Área do analógico: perto do círculo ou na parte de baixo à esquerda. Fica longe do botão
+## da poção (F), senão o analógico "rouba" o toque e a poção não funciona.
+func _in_stick_zone(pos: Vector2) -> bool:
+	if pos.distance_to(POTION_POS) < 26.0:
+		return false
+	return pos.distance_to(STICK_CENTER) < STICK_RADIUS * 2.0 or (pos.x < 200.0 and pos.y > 160.0)
 
 
 func _update_stick(pos: Vector2) -> void:
