@@ -10,6 +10,7 @@ const Bruto = preload("res://scripts/actors/bruto.gd")
 const Flyer = preload("res://scripts/actors/flyer.gd")
 const ShieldGuard = preload("res://scripts/actors/shield_guard.gd")
 const Worm = preload("res://scripts/actors/worm.gd")
+const Arvore = preload("res://scripts/actors/arvore.gd")
 const Elevator = preload("res://scripts/objects/elevator.gd")
 const RegionData = preload("res://scripts/data/region_data.gd")
 const Checkpoint = preload("res://scripts/objects/checkpoint.gd")
@@ -281,7 +282,7 @@ func _spawn_objects() -> void:
 					entities.add_child(x)
 				"t":
 					_add_torch(Vector2(c * T + 8, r * T + 6))
-				"S", "A", "J", "W", "V", "K", "M":
+				"S", "A", "J", "W", "V", "K", "M", "Y":
 					enemy_spawns.append({"tipo": ch, "pos": foot, "id": id})
 				"B":
 					boss_spawn = foot
@@ -566,6 +567,8 @@ func make_enemy(tipo: String) -> Node2D:
 			return ShieldGuard.new()
 		"M":
 			return Worm.new()
+		"Y":
+			return Arvore.new()
 	return Jumper.new()
 
 
@@ -724,7 +727,7 @@ func on_boss_defeated(boss_name := "O guardião") -> void:
 		Game.progress.double_jump = true
 		get_tree().create_timer(2.5).timeout.connect(func():
 			if Game.main:
-				Game.main.show_unlock("Pulo Duplo", "A seiva da Fera corre em suas botas. Aperte [%s] no ar para pular de novo." % Game.primary_key_name("pular")))
+				Game.main.show_unlock("Pulo Duplo", "A força do Lobo corre em suas botas. Aperte [%s] no ar para pular de novo." % Game.primary_key_name("pular")))
 	Game.save_progress()
 	arena_active = false
 	_set_cam_limits(_cam_limits_default)

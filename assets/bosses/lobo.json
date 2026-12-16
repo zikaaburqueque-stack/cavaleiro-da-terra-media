@@ -1,0 +1,77 @@
+{
+ "frame_w": 176,
+ "frame_h": 128,
+ "origin": [
+  84,
+  120
+ ],
+ "sub": 3,
+ "anims": {
+  "idle": {
+   "row": 0,
+   "frames": 18,
+   "fps": 18,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "frames": 18,
+   "fps": 27,
+   "loop": true
+  },
+  "charge_wind": {
+   "row": 2,
+   "frames": 9,
+   "fps": 21,
+   "loop": false
+  },
+  "charge": {
+   "row": 3,
+   "frames": 12,
+   "fps": 39,
+   "loop": true
+  },
+  "leap_wind": {
+   "row": 4,
+   "frames": 9,
+   "fps": 21,
+   "loop": false
+  },
+  "leap": {
+   "row": 5,
+   "frames": 12,
+   "fps": 30,
+   "loop": false
+  },
+  "claw_wind": {
+   "row": 6,
+   "frames": 9,
+   "fps": 24,
+   "loop": false
+  },
+  "claw": {
+   "row": 7,
+   "frames": 12,
+   "fps": 36,
+   "loop": false
+  },
+  "howl": {
+   "row": 8,
+   "frames": 18,
+   "fps": 21,
+   "loop": false
+  },
+  "stagger": {
+   "row": 9,
+   "frames": 9,
+   "fps": 24,
+   "loop": false
+  },
+  "death": {
+   "row": 10,
+   "frames": 24,
+   "fps": 21,
+   "loop": false
+  }
+ }
+}

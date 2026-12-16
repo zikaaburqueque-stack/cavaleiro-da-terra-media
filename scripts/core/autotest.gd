@@ -16,6 +16,8 @@ const ENEMY_SCRIPTS := {
 	"Soldado": preload("res://scripts/actors/soldier.gd"),
 	"Arqueiro": preload("res://scripts/actors/archer.gd"),
 	"Saltador": preload("res://scripts/actors/jumper.gd"),
+	"Árvore": preload("res://scripts/actors/arvore.gd"),
+	"Lobinho": preload("res://scripts/actors/lobinho.gd"),
 }
 const Combat = preload("res://scripts/combat/combat.gd")
 

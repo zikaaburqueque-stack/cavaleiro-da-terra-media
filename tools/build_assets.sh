@@ -9,6 +9,7 @@ python3 tools/build_maps.py
 python3 tools/check_maps.py
 python3 tools/gen_regions.py
 python3 tools/gen_enemies2.py
+python3 tools/gen_wolf_tree.py
 python3 tools/gen_props.py
 python3 tools/gen_audio.py
 python3 tools/export_meta.py

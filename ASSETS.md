@@ -54,6 +54,22 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | roar | 18 | 24 | não |
 | death | 24 | 21 | não |
 
+### `assets/bosses/lobo.png` — quadro 176×128 px, pivô [84, 120]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 18 | 18 | sim |
+| walk | 18 | 27 | sim |
+| charge_wind | 9 | 21 | não |
+| charge | 12 | 39 | sim |
+| leap_wind | 9 | 21 | não |
+| leap | 12 | 30 | não |
+| claw_wind | 9 | 24 | não |
+| claw | 12 | 36 | não |
+| howl | 18 | 21 | não |
+| stagger | 9 | 24 | não |
+| death | 24 | 21 | não |
+
 ### `assets/bosses/sentinela.png` — quadro 176×144 px, pivô [84, 136]
 
 | Animação | Quadros | fps | Repete |
@@ -190,6 +206,18 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | hurt | 6 | 30 | não |
 | death | 21 | 30 | não |
 
+### `assets/enemies/arvore.png` — quadro 72×72 px, pivô [35, 66]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 12 | 12 | sim |
+| walk | 18 | 18 | sim |
+| windup | 6 | 18 | não |
+| attack | 12 | 36 | não |
+| cast | 12 | 24 | não |
+| hurt | 6 | 30 | não |
+| death | 18 | 21 | não |
+
 ### `assets/enemies/bruto.png` — quadro 96×88 px, pivô [46, 80]
 
 | Animação | Quadros | fps | Repete |
@@ -212,6 +240,17 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | block | 3 | 12 | não |
 | hurt | 6 | 30 | não |
 | death | 21 | 27 | não |
+
+### `assets/enemies/lobinho.png` — quadro 48×32 px, pivô [22, 29]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 12 | 18 | sim |
+| hop | 12 | 36 | sim |
+| crouch | 9 | 24 | não |
+| leap | 9 | 30 | não |
+| hurt | 6 | 30 | não |
+| death | 12 | 27 | não |
 
 ### `assets/enemies/saltador.png` — quadro 40×32 px, pivô [19, 29]
 

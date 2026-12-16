@@ -45,14 +45,14 @@ floresta = [
         "        wwwww======          ======wwwww    ",
         "        wwwww                      wwwww    ",
         "    i   wwwww   t       g          wwwww    ",
-        " P   g  wwwww  m   J        a      wwwww  g ",
+        " P   g  wwwww  m   J     Y  a      wwwww  g ",
     ]),
     # F2 — túnel de raízes (desce pelo buraco, sobe pela escada)
     S(E8 + [
         "        t                            t     ",
         "",
         "    g          m          g                ",
-        "  a      J                       W     m   ",
+        "  a      J            Y                m   ",
         "#########      ##################H##########",
         "#########      ##################H##########",
         "#####            J          $    H     #####",
@@ -72,7 +72,7 @@ floresta = [
         "           wwwwwwwww          ====    wwwww     ",
         "   ====    wwwwwwwww                  wwwww  ===",
         "           wwwwwwwww                  wwwww     ",
-        "  g     m  wwwwwwwww    g      J      wwwww  m  ",
+        "  g     m  wwwwwwwww    g  Y   J      wwwww  m  ",
         "           wwwwwwwww    i             wwwww     ",
     ], top=12),
     # F4 — ruínas cobertas de raízes, estandarte, pedra de memória e segredo
@@ -80,7 +80,7 @@ floresta = [
         "                 ###########             ",
         "  t      ###     z         #      t      ",
         "         ###     z    $    #             ",
-        "  C   L  ###  W  z     h   #   g   m  S  ",
+        "  C   L  ###  Y  z     h   #   g   m  S  ",
     ]),
     # F5 — clareira da Fera das Raízes
     S([
