@@ -572,5 +572,47 @@
   "frames": 6,
   "fps": 20,
   "loop": false
+ },
+ "props/waterfall": {
+  "w": 28,
+  "h": 64,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "props/waterfall_foam": {
+  "w": 56,
+  "h": 22,
+  "frames": 6,
+  "fps": 12,
+  "loop": true
+ },
+ "effects/light_ray": {
+  "w": 48,
+  "h": 220,
+  "frames": 1,
+  "fps": 1,
+  "loop": true
+ },
+ "props/fragment": {
+  "w": 16,
+  "h": 20,
+  "frames": 8,
+  "fps": 12,
+  "loop": true
+ },
+ "props/fada": {
+  "w": 16,
+  "h": 16,
+  "frames": 4,
+  "fps": 16,
+  "loop": true
+ },
+ "effects/seed": {
+  "w": 10,
+  "h": 10,
+  "frames": 4,
+  "fps": 14,
+  "loop": true
  }
 }

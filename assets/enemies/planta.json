@@ -1,0 +1,41 @@
+{
+ "frame_w": 40,
+ "frame_h": 56,
+ "origin": [
+  20,
+  50
+ ],
+ "sub": 3,
+ "anims": {
+  "idle": {
+   "row": 0,
+   "frames": 18,
+   "fps": 18,
+   "loop": true
+  },
+  "windup": {
+   "row": 1,
+   "frames": 9,
+   "fps": 24,
+   "loop": false
+  },
+  "shoot": {
+   "row": 2,
+   "frames": 9,
+   "fps": 36,
+   "loop": false
+  },
+  "hurt": {
+   "row": 3,
+   "frames": 6,
+   "fps": 36,
+   "loop": false
+  },
+  "death": {
+   "row": 4,
+   "frames": 21,
+   "fps": 24,
+   "loop": false
+  }
+ }
+}

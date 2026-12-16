@@ -25,6 +25,8 @@ func _ready() -> void:
 		key = "props/key"
 	elif kind == "heart":
 		key = "props/heart_piece"
+	elif kind == "fragment":
+		key = "props/fragment"
 	if kind == "relic":
 		key = "ui/relic_" + id
 	spr.sprite_frames = Game.strip_frames(key)
@@ -34,7 +36,7 @@ func _ready() -> void:
 	_base_y = position.y
 	if kind != "coin":
 		var g := Sprite2D.new()
-		g.texture = Game.tex("res://assets/effects/glow_warm.png")
+		g.texture = Game.tex("res://assets/effects/glow_magic.png" if kind == "fragment" else "res://assets/effects/glow_warm.png")
 		var mat := CanvasItemMaterial.new()
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		g.material = mat
@@ -96,6 +98,11 @@ func _collect() -> void:
 				Game.main.show_unlock("Relíquia: " + String(rd.nome), String(rd.desc) + "\nTroque as relíquias equipadas descansando num estandarte.")
 			queue_free()
 			return
+		"fragment":
+			Sfx.play("heart")
+			if Game.level:
+				Game.level.fx("effects/spark_magic", global_position, false, true)
+				Game.add_fragment(Game.level.region, id)
 		"heart":
 			Game.progress.max_hp = int(Game.progress.max_hp) + 20
 			if Game.player:

@@ -593,6 +593,8 @@ func run() -> void:
 		lvl = Game.level
 		p = Game.player
 		check(lvl != null and lvl.region == rname, "%s: região carregada" % RegionText.REGION_NAMES[rname])
+		if rname == "floresta":
+			await _floresta_nova(lvl)
 		check(p != null and not p.dead, "%s: herói entra na região" % rname)
 		check(lvl.enemy_spawns.size() >= 6, "%s: %d inimigos posicionados à mão" % [rname, lvl.enemy_spawns.size()])
 		check(lvl.checkpoints.size() >= 1, "%s: tem estandarte" % rname)
@@ -715,3 +717,64 @@ func run() -> void:
 	else:
 		print("AUTOTEST FALHOU")
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+
+## Floresta no estilo da arte de referência: cachoeiras, fragmentos (missão), plantas, fadinha,
+## minimapa e nível do herói.
+func _floresta_nova(lvl) -> void:
+	var p = Game.player
+	var wfs := 0
+	var fairies := 0
+	for n in lvl.get_children():
+		if n.get_script() == preload("res://scripts/objects/waterfall.gd"):
+			wfs += 1
+		if n.get_script() == preload("res://scripts/objects/fairy.gd"):
+			fairies += 1
+	check(wfs >= 4, "Floresta: cachoeiras animadas (%d)" % wfs)
+	check(fairies == 1, "fadinha companheira acompanha o Slime")
+	var plants := 0
+	for sp in lvl.enemy_spawns:
+		if sp.tipo == "Q":
+			plants += 1
+	check(plants >= 4, "Floresta: plantas cuspideiras posicionadas (%d)" % plants)
+	check(Game.fragments_total("floresta") == 4 and lvl.fragment_cells.size() == 4, "Floresta: 4 Fragmentos da Luz no mapa")
+	var m: Dictionary = Game.mission("floresta")
+	check(String(m.titulo) == "Fragmentos da Luz", "painel de missão: Fragmentos da Luz (%s)" % m.desc)
+	await wait(0.1)
+	check(Game.main.hud._map_region == "floresta" and Game.main.hud._map_tex != null, "HUD desenha o minimapa da Floresta")
+	# pegar os 4 fragmentos completa a missão e dá vida máxima
+	var mhp: float = Game.max_hp()
+	var got := 0
+	for pk in lvl.entities.get_children():
+		if pk.get("kind") == "fragment":
+			p.global_position = pk.global_position + Vector2(0, 14)
+			p.velocity = Vector2.ZERO
+			await wait(0.15)
+			got += 1
+	await wait(0.2)
+	check(Game.fragments_found("floresta") == 4, "pegar os fragmentos (%d/4)" % Game.fragments_found("floresta"))
+	check(Game.max_hp() >= mhp + 25.0, "missão cumprida: +25 de vida máxima")
+	if Game.main:
+		Game.main.close_menu()
+	# planta cospe semente
+	var Plant = preload("res://scripts/actors/plant.gd")
+	var pl = Plant.new()
+	pl.position = p.global_position + Vector2(90, -30)
+	lvl.enemies_root.add_child(pl)
+	var seeds := false
+	for i in 60:
+		await wait(0.05)
+		for pr in lvl.fx_root.get_children():
+			if pr.get("kind") == "seed":
+				seeds = true
+		if seeds:
+			break
+	check(seeds, "planta cospe sementes no herói")
+	pl.queue_free()
+	# nível do herói
+	var lv0: int = Game.hero_level()
+	var hp0: float = Game.max_hp()
+	Game.add_xp(Game.xp_needed(lv0))
+	check(Game.hero_level() == lv0 + 1 and Game.max_hp() > hp0, "nível do herói sobe com experiência (Nv %d)" % Game.hero_level())
+

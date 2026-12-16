@@ -397,8 +397,34 @@ def write(name, rows):
     print(name, w, 'x', len(rows))
 
 
+def floresta_extras(rows):
+    """Floresta no estilo da arte de referência (16/12/2026): cachoeiras (~), raios de luz (l),
+    subida nova até uma pedra alta, 4 Fragmentos da Luz (1) e plantas penduradas (Q)."""
+    rows = [list(r) for r in rows]
+
+    def put(x, y, ch):
+        assert rows[y][x] == ' ', (x, y, rows[y][x])
+        rows[y][x] = ch
+
+    for x in (27, 66, 92, 135, 176):
+        put(x, 6, '~')
+    for x in (8, 48, 84, 122, 150, 190):
+        put(x, 0, 'l')
+    for i, c in enumerate('===='):
+        put(68 + i, 18, c)
+    for i, c in enumerate('====='):
+        put(74 + i, 15, c)
+    for i, c in enumerate('####'):
+        put(80 + i, 12, c)
+    for (x, y) in ((81, 11), (116, 11), (70, 27), (165, 21)):
+        put(x, y, '1')
+    for (x, y) in ((15, 21), (31, 21), (98, 15), (76, 16)):
+        put(x, y, 'Q')
+    return [''.join(r) for r in rows]
+
+
 if __name__ == '__main__':
-    write('floresta', assemble(floresta))
+    write('floresta', floresta_extras(assemble(floresta)))
     rows = assemble(minas)
     rows = ['#' * len(rows[0]) if r < 12 else rows[r] for r in range(len(rows))]
     write('minas', rows)

@@ -49,6 +49,10 @@ func _ready() -> void:
 			key = "effects/dark_orb"
 			size = Vector2(12, 12)
 			life = 4.0
+		"seed":
+			key = "effects/seed"
+			size = Vector2(8, 8)
+			life = 3.0
 		"arrow":
 			key = "effects/arrow"
 			size = Vector2(12, 4)

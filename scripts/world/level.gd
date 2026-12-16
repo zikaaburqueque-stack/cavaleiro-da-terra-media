@@ -5,6 +5,9 @@ const Meta = preload("res://scripts/data/meta.gd")
 const Player = preload("res://scripts/actors/player.gd")
 const Soldier = preload("res://scripts/actors/soldier.gd")
 const Archer = preload("res://scripts/actors/archer.gd")
+const Plant = preload("res://scripts/actors/plant.gd")
+const Waterfall = preload("res://scripts/objects/waterfall.gd")
+const Fairy = preload("res://scripts/objects/fairy.gd")
 const Jumper = preload("res://scripts/actors/jumper.gd")
 const Bruto = preload("res://scripts/actors/bruto.gd")
 const Flyer = preload("res://scripts/actors/flyer.gd")
@@ -45,6 +48,7 @@ var challenge: Node = null  # controlador das ondas na Arena de Desafio
 var arena_gates: Array = []
 var boss: Node = null
 var boss_spawn := Vector2.ZERO
+var fragment_cells: Array = []  # Fragmentos da Luz desta região (posições no mapa, para o minimapa)
 var arena_trigger_x := 0.0
 var arena_active := false
 var secret_sprite: Sprite2D
@@ -282,7 +286,22 @@ func _spawn_objects() -> void:
 					entities.add_child(x)
 				"t":
 					_add_torch(Vector2(c * T + 8, r * T + 6))
-				"S", "A", "J", "W", "V", "K", "M", "Y":
+				"~":
+					# cachoeira: desce do marcador até o chão (passa por trás das plataformas)
+					var bot := r
+					while bot < H - 1 and cell(c, bot + 1) != "#":
+						bot += 1
+					var wf := Waterfall.new()
+					wf.setup((bot - r + 1) * T)
+					wf.position = Vector2(c * T + T / 2.0, r * T)
+					add_child(wf)
+				"l":
+					_add_light_ray(Vector2(c * T, 0))
+				"1":
+					fragment_cells.append(Vector2i(c, r))
+					if not Game.is_marked("collected", id):
+						_add_pickup("fragment", id, foot - Vector2(0, 10))
+				"S", "A", "J", "W", "V", "K", "M", "Y", "Q":
 					enemy_spawns.append({"tipo": ch, "pos": foot, "id": id})
 				"B":
 					boss_spawn = foot
@@ -384,6 +403,25 @@ func _add_torch(pos: Vector2) -> void:
 	var tw := g.create_tween().set_loops()
 	tw.tween_property(g, "modulate:a", 0.24, randf_range(0.3, 0.6))
 	tw.tween_property(g, "modulate:a", 0.36, randf_range(0.3, 0.6))
+
+
+func region_title() -> String:
+	return String(RegionText.REGION_NAMES.get(region, region))
+
+
+## Raio de luz entrando pela copa das árvores.
+func _add_light_ray(pos: Vector2) -> void:
+	var g := Sprite2D.new()
+	g.texture = Game.tex("res://assets/effects/light_ray.png")
+	g.centered = false
+	g.position = pos
+	g.scale = Vector2(1.6, 1.9)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	g.material = mat
+	g.modulate = Color(1, 1, 0.9, 0.55)
+	g.z_index = 4
+	add_child(g)
 
 
 func _add_glow(pos: Vector2, col: Color, sc: float) -> void:
@@ -569,6 +607,8 @@ func make_enemy(tipo: String) -> Node2D:
 			return Worm.new()
 		"Y":
 			return Arvore.new()
+		"Q":
+			return Plant.new()
 	return Jumper.new()
 
 
@@ -616,6 +656,8 @@ func _spawn_player() -> void:
 		player.position = spawn_point
 	add_child(player)
 	Game.player = player
+	var fairy := Fairy.new()  # fadinha companheira
+	add_child(fairy)
 
 
 func respawn_player() -> void:

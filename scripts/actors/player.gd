@@ -571,6 +571,7 @@ func _bell_wave() -> void:
 
 
 func on_enemy_killed(_e) -> void:
+	Game.add_xp(15 if _e != null and _e.get("is_elite") == true else 6)
 	if Game.has_relic("presa"):
 		hp = minf(max_hp, hp + 6.0)
 		hp_changed.emit()

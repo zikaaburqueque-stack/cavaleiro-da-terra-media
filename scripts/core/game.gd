@@ -6,6 +6,7 @@ const Meta = preload("res://scripts/data/meta.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
 const ShopData = preload("res://scripts/data/shop_data.gd")
 const RelicData = preload("res://scripts/data/relic_data.gd")
+const RegionData = preload("res://scripts/data/region_data.gd")
 
 const SAVE_PATH := "user://salvamento.json"
 const SETTINGS_PATH := "user://configuracoes.json"
@@ -101,6 +102,9 @@ func default_progress() -> Dictionary:
 		"shop": {"frasco": 0, "elixir": 0, "vigor": 0, "forca": 0, "agilidade": 0},
 		"deaths": 0,
 		"playtime": 0.0,
+		"hero_level": 1.0,   # nível do herói (sobe com experiência de inimigos derrotados)
+		"hero_xp": 0.0,
+		"fragments": {},     # Fragmentos da Luz por região (missão): região -> [ids]
 	}
 
 
@@ -154,7 +158,7 @@ func nightmare() -> bool:
 ## melhorias; os inimigos ficam bem mais fortes.
 func start_nightmare() -> void:
 	var keep := {}
-	for k in ["weapon_levels", "armors", "armor", "relics", "relics_on", "shop", "max_hp", "potions_max", "double_jump", "deaths", "playtime"]:
+	for k in ["weapon_levels", "armors", "armor", "relics", "relics_on", "shop", "max_hp", "potions_max", "double_jump", "deaths", "playtime", "hero_level", "hero_xp"]:
 		keep[k] = progress[k]
 	progress = default_progress()
 	for k in keep.keys():
@@ -225,7 +229,84 @@ func shop_level(id: String) -> int:
 
 
 func max_hp() -> float:
-	return float(progress.max_hp) + 20.0 * shop_level("vigor") + (20.0 if armor_passive() == "real" else 0.0)
+	return float(progress.max_hp) + 20.0 * shop_level("vigor") + (20.0 if armor_passive() == "real" else 0.0) \
+			+ 5.0 * (hero_level() - 1)
+
+
+# ------------------------------------------------------------------ nível do herói
+func hero_level() -> int:
+	return int(progress.get("hero_level", 1))
+
+
+func xp_needed(lvl: int) -> int:
+	return 20 + lvl * 12
+
+
+## Experiência por inimigo derrotado. Cada nível dá +5 de vida máxima e cura tudo.
+func add_xp(n: int) -> void:
+	progress.hero_xp = float(progress.get("hero_xp", 0.0)) + n
+	var subiu := false
+	while float(progress.hero_xp) >= xp_needed(hero_level()) and hero_level() < 99:
+		progress.hero_xp = float(progress.hero_xp) - xp_needed(hero_level())
+		progress.hero_level = float(hero_level() + 1)
+		subiu = true
+	if subiu:
+		Sfx.play("level_up")
+		if player:
+			player.max_hp = max_hp()
+			player.hp = player.max_hp
+			player.hp_changed.emit()
+			if main:
+				main.popup_text("Nível %d!" % hero_level(), player.global_position + Vector2(0, -50), Color(0.6, 0.95, 1.0), 11)
+		save_progress()
+
+
+# ------------------------------------------------------------------ missão da região
+func fragments_found(region: String) -> int:
+	return (progress.fragments.get(region, []) as Array).size()
+
+
+func fragments_total(region: String) -> int:
+	var n := 0
+	if Meta.LEVELS.has(region):
+		for r in Meta.LEVELS[region]:
+			n += String(r).count("1")
+	return n
+
+
+## Pega um Fragmento da Luz. Com todos da região, a missão termina com recompensa.
+func add_fragment(region: String, id: String) -> void:
+	if not progress.fragments.has(region):
+		progress.fragments[region] = []
+	if id in progress.fragments[region]:
+		return
+	progress.fragments[region].append(id)
+	var got := fragments_found(region)
+	var total := fragments_total(region)
+	if main:
+		main.toast("Fragmento da Luz (%d/%d)" % [got, total])
+	if got >= total:
+		progress.max_hp = int(progress.max_hp) + 25
+		if player:
+			player.max_hp = max_hp()
+			player.hp = player.max_hp
+			player.hp_changed.emit()
+		if main:
+			main.show_unlock("Missão cumprida: Fragmentos da Luz", "Os fragmentos espirituais se juntam e iluminam a floresta.\n+25 de vida máxima para sempre.")
+
+
+## Texto da missão atual (painel no canto da tela).
+func mission(region: String) -> Dictionary:
+	var total := fragments_total(region)
+	if total > 0 and fragments_found(region) < total:
+		return {"titulo": "Fragmentos da Luz", "desc": "Encontre todos os fragmentos espirituais (%d/%d)" % [fragments_found(region), total]}
+	var cfg: Dictionary = RegionData.REGIONS.get(region, {})
+	var boss: Dictionary = cfg.get("chefe", {})
+	if not boss.is_empty() and not String(boss.flag) in progress.bosses:
+		return {"titulo": "Guardião da região", "desc": "Atravesse a região e vença o chefe."}
+	if String(cfg.get("proxima", "")) != "":
+		return {"titulo": "Seguir viagem", "desc": "Encontre a saída para a próxima região."}
+	return {"titulo": "Valdora", "desc": "Explore e descubra os segredos do reino."}
 
 
 func potions_max() -> int:

@@ -19,6 +19,15 @@ Feito em **Godot 4.3** com **GDScript** (projeto 2D nativo).
 - HUD novo: retrato do slime, barra vermelha de vida e barra azul de energia (Fúria).
 - Moedas ilimitadas, loja, controles de toque e as 6 regiões continuam iguais.
 
+## Floresta nova, missão, minimapa e nível do herói (16/12/2026)
+
+- **Floresta dos Antigos** com o visual da imagem de referência (em pixel art): cachoeiras que caem de verdade, cipós pendurados nas pedras e plataformas, musgo, raios de luz e uma subida nova até uma pedra alta.
+- **Missão Atual** (painel no canto): *Fragmentos da Luz* — ache os 4 fragmentos espirituais escondidos na Floresta (+25 de vida máxima). Nas outras regiões o painel mostra o objetivo (vencer o chefe / achar a saída).
+- **Minimapa** no canto de cima: chão, plataformas, cachoeiras, estandartes, fragmentos que faltam e o Slime.
+- **Nível do herói** embaixo do retrato: inimigos dão experiência; cada nível dá +5 de vida máxima e cura tudo.
+- **Fadinha companheira** que voa ao lado do Slime e ilumina em volta.
+- **Planta Cuspideira**: bulbo pendurado embaixo das plataformas que cospe sementes em arco.
+
 ## Estado atual: as 6 regiões estão jogáveis
 
 Vila em Ruínas → Floresta dos Antigos → Minas Profundas → Fortaleza Caída → Terras Cinzentas → Santuário Final (com final da história).
@@ -26,7 +35,7 @@ Vila em Ruínas → Floresta dos Antigos → Minas Profundas → Fortaleza Caíd
 | Região | Destaques | Chefe |
 |---|---|---|
 | Vila em Ruínas | casas, porão secreto, portão com chave | Sentinela do Portão |
-| Floresta dos Antigos | árvores colossais, copa, túnel de raízes, folhas caindo | **Bruxa do Lamento** (flutua, leque de lamentos, chuva de almas, grito e passo sombrio) |
+| Floresta dos Antigos | refeita no estilo da arte de referência: céu claro, penhascos com cachoeiras animadas, copa e cipós, raios de luz, pedras com musgo; 4 Fragmentos da Luz e plantas cuspideiras | **Bruxa do Lamento** (flutua, leque de lamentos, chuva de almas, grito e passo sombrio) |
 | Minas Profundas | elevadores, pontes sobre espinhos, túnel com a chave, poeira | — |
 | Fortaleza Caída | muralhas, salão de pilares, torres, sala secreta, chuva | **Guardião da Fortaleza Caída** |
 | Terras Cinzentas | planície queimada, crateras de espinhos, cinzas no vento | — |

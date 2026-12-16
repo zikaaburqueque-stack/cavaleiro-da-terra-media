@@ -265,6 +265,7 @@ func die(_info: Dictionary) -> void:
 		lvl.spawn_coin_burst(global_position + Vector2(0, -30), 30)
 		lvl.spawn_relic(global_position + Vector2(0, -40))
 		lvl.on_boss_defeated(display_name)
+	Game.add_xp(60)
 
 
 func _physics_process(delta: float) -> void:

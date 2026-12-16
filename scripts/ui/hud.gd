@@ -1,6 +1,6 @@
 extends Control
-## HUD: retrato do slime, vida, energia (fúria), poções, moedas (ilimitadas), chave, Espadão com nível,
-## aviso de interação e barra do chefe.
+## HUD: retrato do slime com o nível do herói, vida, energia (fúria), experiência, poções, moedas
+## (ilimitadas), chave, Espadão com nível, minimapa, painel da missão, aviso de interação e barra do chefe.
 
 const UI = preload("res://scripts/ui/ui_kit.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
@@ -10,6 +10,10 @@ var _boss_shown_hp := 1.0
 var _hp_shown := 1.0
 var _tex := {}
 var _font: Font
+var _map_tex: ImageTexture = null
+var _map_region := ""
+const MAP_W := 100   # minimapa: 100 x 30 células do mapa, 1 pixel por célula
+const MAP_H := 30
 
 
 func _ready() -> void:
@@ -64,25 +68,38 @@ func _draw() -> void:
 		_bar(Rect2(36, 18, hp_w, 4), p.fury_t / p.FURY_TIME, 0.0, Color(0.4 * pulse + 0.4, 0.85, 1.0))
 	else:
 		_bar(Rect2(36, 18, hp_w, 4), p.fury / 100.0, 0.0, Color(0.25, 0.5, 0.95))
+	# ---- experiência (linha fina) e nível do herói embaixo do retrato
+	var need := float(Game.xp_needed(Game.hero_level()))
+	_bar(Rect2(36, 25, hp_w, 1), float(Game.progress.get("hero_xp", 0.0)) / need, 0.0, Color(0.6, 0.95, 1.0))
+	draw_circle(Vector2(19, 33), 7.5, Color(0.05, 0.03, 0.06))
+	draw_circle(Vector2(19, 33), 6.5, Color(0.14, 0.2, 0.3))
+	_text(Vector2(9, 36), str(Game.hero_level()), 7, Color(0.85, 0.95, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 20)
 	var y := 31.0
 	if Game.challenge and Game.level and Game.level.challenge:
 		var txt := "Onda %d   •   Recorde %d" % [int(Game.level.challenge.wave), int(Game.settings.get("arena_best", 0))]
 		_text(Vector2(vs.x / 2.0 - 40.0, 40), txt, 8, UI.GOLD)
 	# ---- poções
+	var px0 := 30.0
 	for i in Game.potions_max():
-		draw_texture(_tex.potion if i < p.potions else _tex.potion_empty, Vector2(8 + i * 11, y + 2))
-	_text(Vector2(12 + Game.potions_max() * 11, y + 11), Game.primary_key_name("pocao"), 6, UI.DIM)
-	# ---- relíquias equipadas
+		draw_texture(_tex.potion if i < p.potions else _tex.potion_empty, Vector2(px0 + i * 11, y + 2))
+	var xx := px0 + Game.potions_max() * 11 + 2
+	_text(Vector2(xx, y + 11), Game.primary_key_name("pocao"), 6, UI.DIM)
+	# ---- moedas, chave e relíquias (ao lado das poções)
+	xx += 12
+	draw_texture(_tex.coin, Vector2(xx, y + 2))
+	_text(Vector2(xx + 12, y + 10), "∞" if Game.INFINITE_COINS else str(int(Game.progress.coins)), 9 if Game.INFINITE_COINS else 8, UI.GOLD)
+	xx += 26
+	if int(Game.progress.keys) > 0:
+		draw_texture(_tex.key, Vector2(xx, y + 1))
+		xx += 14
 	for i in Game.progress.relics_on.size():
 		var rid: String = Game.progress.relics_on[i]
 		if not _tex.has("r_" + rid):
 			_tex["r_" + rid] = load("res://assets/ui/relic_%s.png" % rid)
-		draw_texture(_tex["r_" + rid], Vector2(vs.x - 50 - (i + 1) * 20, 6))
-	# ---- moedas e chave
-	draw_texture(_tex.coin, Vector2(vs.x - 50, 8))
-	_text(Vector2(vs.x - 38, 16), "∞" if Game.INFINITE_COINS else str(int(Game.progress.coins)), 9 if Game.INFINITE_COINS else 8, UI.GOLD)
-	if int(Game.progress.keys) > 0:
-		draw_texture(_tex.key, Vector2(vs.x - 50, 21))
+		draw_texture_rect(_tex["r_" + rid], Rect2(xx + i * 14, y, 13, 13), false)
+	# ---- minimapa e missão (canto de cima, à direita)
+	if Game.level and not Game.challenge:
+		_draw_map_and_mission(p, vs)
 	# ---- espadão
 	var base := Vector2(8, vs.y - 38)
 	if Game.main and Game.main.touch and Game.main.touch.root_node.visible:
@@ -102,3 +119,80 @@ func _draw() -> void:
 		var br := Rect2((vs.x - bw) / 2, vs.y - 18, bw, 5)
 		_bar(br, boss.hp / boss.max_hp, _boss_shown_hp, Color(0.72, 0.2, 0.5))
 		_text(Vector2(br.position.x, br.position.y - 3), boss.enemy_name, 8, Color(1, 0.85, 0.9))
+
+
+# ------------------------------------------------------------------ minimapa e missão
+## Imagem do mapa da região: 1 pixel por célula (pedra, plataforma, escada, espinhos).
+func _build_map_tex(lvl) -> void:
+	var img := Image.create(lvl.W, lvl.H, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for r in lvl.H:
+		for c in lvl.W:
+			var ch: String = lvl.cell(c, r)
+			var col := Color(0, 0, 0, 0)
+			if ch == "#" or ch == "z":
+				col = Color(0.42, 0.52, 0.46, 1)
+				if r > 0 and lvl.cell(c, r - 1) != "#" and lvl.cell(c, r - 1) != "z":
+					col = Color(0.62, 0.8, 0.52, 1)  # chão com grama
+			elif ch == "=":
+				col = Color(0.72, 0.58, 0.38, 1)
+			elif ch == "H":
+				col = Color(0.6, 0.5, 0.35, 0.8)
+			elif ch == "^":
+				col = Color(0.85, 0.3, 0.3, 1)
+			elif ch == "~":
+				col = Color(0.6, 0.85, 1.0, 0.8)
+			img.set_pixel(c, r, col)
+	# cachoeiras descendo
+	for r in lvl.H:
+		for c in lvl.W:
+			if lvl.cell(c, r) == "~":
+				var rr: int = r + 1
+				while rr < lvl.H and lvl.cell(c, rr) != "#":
+					img.set_pixel(c, rr, Color(0.55, 0.8, 1.0, 0.45))
+					rr += 1
+	_map_tex = ImageTexture.create_from_image(img)
+	_map_region = lvl.region
+
+
+func _draw_map_and_mission(p, vs: Vector2) -> void:
+	var lvl = Game.level
+	if _map_region != lvl.region or _map_tex == null:
+		_build_map_tex(lvl)
+	var T := 16.0
+	var pc := Vector2i(int(p.global_position.x / T), int(p.global_position.y / T) - 1)
+	var x0: int = clampi(pc.x - MAP_W / 2, 0, maxi(0, lvl.W - MAP_W))
+	var y0: int = clampi(pc.y - MAP_H / 2, 0, maxi(0, lvl.H - MAP_H))
+	var w: int = mini(MAP_W, lvl.W)
+	var h: int = mini(MAP_H, lvl.H)
+	var box := Rect2(vs.x - w - 8, 15, w, h)
+	# nome da região e dificuldade
+	_text(Vector2(box.position.x, 11), lvl.region_title(), 7, UI.PARCH)
+	_text(Vector2(box.position.x, 11), "Pesadelo" if Game.nightmare() else "Normal", 6, UI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, w)
+	draw_rect(box.grow(2), Color(0.05, 0.03, 0.06, 0.85))
+	draw_rect(box.grow(1), Color(0.55, 0.62, 0.7, 0.9), false)
+	draw_rect(box, Color(0.06, 0.12, 0.14, 0.75))
+	draw_texture_rect_region(_map_tex, box, Rect2(x0, y0, w, h))
+	var blink := int(Time.get_ticks_msec() / 300) % 2 == 0
+	# fragmentos que faltam (azul), estandartes (laranja), herói (branco)
+	for fc in lvl.fragment_cells:
+		var fid := "%s_1%d" % [lvl.region, lvl.fragment_cells.find(fc)]
+		if Game.is_marked("collected", fid):
+			continue
+		var q := Vector2(fc.x - x0, fc.y - y0)
+		if q.x >= 0 and q.y >= 0 and q.x < w and q.y < h and blink:
+			draw_rect(Rect2(box.position + q - Vector2(1, 1), Vector2(3, 3)), Color(0.5, 0.85, 1.0))
+	for cp in lvl.checkpoints.values():
+		var q2 := Vector2(int(cp.global_position.x / T) - x0, int(cp.global_position.y / T) - 1 - y0)
+		if q2.x >= 0 and q2.y >= 0 and q2.x < w and q2.y < h:
+			draw_rect(Rect2(box.position + q2 - Vector2(0, 1), Vector2(2, 2)), Color(1.0, 0.6, 0.2))
+	var hp_ := Vector2(pc.x - x0, pc.y - y0)
+	draw_rect(Rect2(box.position + hp_ - Vector2(1, 1), Vector2(3, 3)), Color(1, 1, 1) if blink else Color(0.6, 1.0, 0.95))
+	# missão atual
+	var m: Dictionary = Game.mission(lvl.region)
+	var my := box.end.y + 6
+	draw_rect(Rect2(box.position.x - 2, my, w + 4, 36), Color(0.06, 0.05, 0.1, 0.72))
+	draw_rect(Rect2(box.position.x - 2, my, w + 4, 36), Color(0.55, 0.62, 0.7, 0.5), false)
+	_text(Vector2(box.position.x + 1, my + 8), "◆ Missão Atual", 7, UI.PARCH)
+	_text(Vector2(box.position.x + 1, my + 17), String(m.titulo), 6, UI.GOLD)
+	draw_multiline_string(_font, Vector2(box.position.x + 1, my + 25), String(m.desc), HORIZONTAL_ALIGNMENT_LEFT, w + 1, 6, 2, Color(0.85, 0.85, 0.9))
