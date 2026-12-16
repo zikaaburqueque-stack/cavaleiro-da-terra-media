@@ -622,6 +622,18 @@ func run() -> void:
 		check(lvl != null and lvl.region == rname, "%s: região carregada" % RegionText.REGION_NAMES[rname])
 		if rname == "floresta":
 			await _floresta_nova(lvl)
+		if rname == "terras":
+			var spikes := 0
+			for r in lvl.H:
+				for c in lvl.W:
+					if lvl.cell(c, r) == "^":
+						spikes += 1
+			var chests := 0
+			for en in lvl.entities.get_children():
+				if en.has_method("get_prompt") and en.get("coins") != null:
+					chests += 1
+			check(spikes <= 16 and chests >= 4, "Terras Cinzentas nova: poucos espinhos (%d) e vários baús (%d)" % [spikes, chests])
+			check(Game.tex("res://assets/backgrounds/terras_sky.png").get_width() == 1024, "Terras Cinzentas: céu largo, um sol só")
 		check(p != null and not p.dead, "%s: herói entra na região" % rname)
 		check(lvl.enemy_spawns.size() >= 6, "%s: %d inimigos posicionados à mão" % [rname, lvl.enemy_spawns.size()])
 		check(lvl.checkpoints.size() >= 1, "%s: tem estandarte" % rname)

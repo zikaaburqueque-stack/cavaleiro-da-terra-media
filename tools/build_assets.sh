@@ -16,6 +16,7 @@ python3 tools/gen_slime.py   # herói (Slime), seus efeitos e ícones — depois
 python3 tools/import_slime_art.py  # arte do Slime Guerreiro feita pelo Léo (substitui as folhas do herói)
 python3 tools/import_enemy_art.py  # arte dos inimigos feita pelo Léo
 python3 tools/gen_floresta.py  # Floresta no estilo da arte de referência — depois de gen_regions/gen_props
+python3 tools/gen_terras.py  # Terras Cinzentas refeitas — depois de build_maps e gen_regions
 python3 tools/gen_audio.py
 python3 tools/export_meta.py
 python3 tools/gen_assets_doc.py
