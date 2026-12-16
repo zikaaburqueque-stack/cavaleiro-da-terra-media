@@ -48,7 +48,6 @@ func _ready() -> void:
 	_button("pausar", T + "ic_pausa.png", Vector2(240, 14), 11.0)
 	stick_base.modulate.a = 0.45
 	stick_knob.modulate.a = 0.55
-	_show_abilities(false)
 	refresh_visibility()
 
 
@@ -229,7 +228,6 @@ func start_edit() -> void:
 	get_tree().paused = true
 	for a in ents.keys():
 		ents[a].b.action = ""  # não aperta nada enquanto edita
-	_show_abilities(true)
 	if edit_ui == null:
 		edit_ui = Control.new()
 		edit_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -254,7 +252,6 @@ func stop_edit() -> void:
 	_drag = ""
 	for a in ents.keys():
 		ents[a].b.action = a if not a.begins_with("_") else ""
-	_show_abilities(false)
 	if edit_ui:
 		edit_ui.visible = false
 	Game.save_settings()
