@@ -400,7 +400,8 @@ func _find_interactable() -> void:
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if not n.can_interact():
 			continue
-		var d: float = n.global_position.distance_to(global_position)
+		var ip: Vector2 = n.interact_pos() if n.has_method("interact_pos") else n.global_position
+		var d: float = ip.distance_to(global_position)
 		if d < bd:
 			bd = d
 			best = n

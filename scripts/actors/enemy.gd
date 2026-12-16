@@ -38,6 +38,8 @@ func _ready() -> void:
 	add_child(warn)
 	hp = max_hp
 	_enemy_ready()
+	if enemy_name != "Sentinela do Portão":
+		warn.position = Vector2(0, -hurt_size.y - 14)
 
 
 func _enemy_ready() -> void:

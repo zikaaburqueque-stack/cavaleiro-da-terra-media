@@ -1,0 +1,98 @@
+extends Node2D
+## Itens coletáveis: moeda, chave e fragmento de vida (aumenta a vida máxima para sempre).
+
+var kind := "coin"
+var id := ""
+var velocity := Vector2.ZERO
+var physical := false
+var _t := 0.0
+var _base_y := 0.0
+var spr: AnimatedSprite2D
+var _magnet := false
+
+
+func setup(k: String, pick_id: String) -> void:
+	kind = k
+	id = pick_id
+
+
+func _ready() -> void:
+	spr = AnimatedSprite2D.new()
+	var key := "props/coin"
+	if kind == "key":
+		key = "props/key"
+	elif kind == "heart":
+		key = "props/heart_piece"
+	spr.sprite_frames = Game.strip_frames(key)
+	spr.play("default")
+	spr.frame = randi() % 4
+	add_child(spr)
+	_base_y = position.y
+	if kind != "coin":
+		var g := Sprite2D.new()
+		g.texture = Game.tex("res://assets/effects/glow_warm.png")
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		g.material = mat
+		g.modulate.a = 0.45
+		g.scale = Vector2(0.8, 0.8)
+		add_child(g)
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	var p = Game.player
+	if physical:
+		velocity.y += 700 * delta
+		var lvl = Game.level
+		var nxt := position + velocity * delta
+		if lvl and (lvl.is_solid_at(nxt + Vector2(0, 4)) or (velocity.y > 0 and lvl.cell_at(nxt + Vector2(0, 4)) == "=" and lvl.cell_at(position + Vector2(0, 4)) != "=")):
+			velocity.y = -velocity.y * 0.35
+			velocity.x *= 0.6
+			if absf(velocity.y) < 30:
+				velocity = Vector2.ZERO
+				physical = false
+				_base_y = position.y
+		else:
+			if lvl and lvl.is_solid_at(nxt + Vector2(sign(velocity.x) * 4, 0)):
+				velocity.x = -velocity.x * 0.5
+			position = nxt
+	else:
+		position.y = _base_y + sin(_t * 3.0) * 1.5
+	if p == null or p.dead:
+		return
+	var center: Vector2 = p.global_position + Vector2(0, -14)
+	var d := global_position.distance_to(center)
+	if kind == "coin" and (d < 40.0 or _magnet) and _t > 0.4:
+		_magnet = true
+		physical = false
+		global_position = global_position.move_toward(center, 260 * delta)
+	if d < 12.0 and _t > 0.2:
+		_collect()
+
+
+func _collect() -> void:
+	match kind:
+		"coin":
+			Game.add_coins(1)
+			Sfx.play("coin", -6.0, 0.15)
+		"key":
+			Game.progress.keys = int(Game.progress.keys) + 1
+			Sfx.play("key")
+			if Game.main:
+				Game.main.toast("Você encontrou a Chave do Guarda.")
+		"heart":
+			Game.progress.max_hp = int(Game.progress.max_hp) + 20
+			if Game.player:
+				Game.player.max_hp = float(Game.progress.max_hp)
+				Game.player.hp = Game.player.max_hp
+				Game.player.hp_changed.emit()
+			Sfx.play("heart")
+			if Game.main:
+				Game.main.toast("Fragmento de Vida! Sua vida máxima aumentou para sempre.")
+	if id != "":
+		Game.mark("collected", id)
+		Game.save_progress()
+	if Game.level and kind != "coin":
+		Game.level.fx("effects/flare", global_position + Vector2(0, 10), false, true)
+	queue_free()

@@ -145,7 +145,7 @@ func in_active() -> bool:
 
 func update_attack(delta: float) -> void:
 	var f := frame()
-	var air := not p.is_on_floor()
+	var air: bool = not p.is_on_floor()
 	p.apply_gravity(delta, 0.45 if (air and cur == "air") else 1.0)
 	# avanço do golpe até o fim dos quadros ativos
 	if atk.has("avanco") and atk.has("frames") and f <= int(atk.frames[1]) and f >= int(atk.frames[0]) - 1:

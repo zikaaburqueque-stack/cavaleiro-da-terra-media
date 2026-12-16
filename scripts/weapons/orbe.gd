@@ -13,7 +13,7 @@ func _cost(a: Dictionary) -> float:
 
 
 func on_attack() -> void:
-	var atk_name := "atk1" if p.is_on_floor() else "air"
+	var atk_name: String = "atk1" if p.is_on_floor() else "air"
 	if p.state == "attack" and cur == "atk1":
 		atk_name = "atk2"
 	var a: Dictionary = data.ataques[atk_name]
@@ -36,7 +36,7 @@ func attack_started(_n: String) -> void:
 
 func update_attack(delta: float) -> void:
 	var f := frame()
-	var air := not p.is_on_floor()
+	var air: bool = not p.is_on_floor()
 	p.apply_gravity(delta, 0.35 if air else 1.0)
 	p.velocity.x = move_toward(p.velocity.x, 0, (700 if air else 1500) * delta)
 	if not _shot and f >= int(atk.disparo):
