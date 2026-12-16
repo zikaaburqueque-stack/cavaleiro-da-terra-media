@@ -465,6 +465,7 @@ func show_forge(back: Callable, can_buy: bool) -> void:
 	info.add_child(UI.label("Moedas: ∞ (ilimitadas)" if Game.INFINITE_COINS else "Moedas: %d" % int(Game.progress.coins), 7, UI.GOLD))
 	top.add_child(info)
 	v.add_child(top)
+	v.add_child(UI.label("O Slime ataca sozinho e alterna entre os golpes liberados.", 6, UI.DIM))
 	# os 10 níveis: cada um libera um ataque novo do Espadão
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(350, 130)
@@ -485,10 +486,8 @@ func show_forge(back: Callable, can_buy: bool) -> void:
 		ic.modulate.a = 1.0 if unlocked else 0.35
 		row.add_child(ic)
 		var col := VBoxContainer.new()
-		var key := Game.primary_key_name(String(n.tecla))
-		var how := String(n.get("teclas", "%s")) % key
 		var cor := UI.PARCH if unlocked else UI.DIM
-		col.add_child(UI.label("Nv %d — %s [%s]%s" % [nv, n.nome, how, "" if unlocked else "  (bloqueado)"], 8, UI.GOLD if nv == lvl else cor, true))
+		col.add_child(UI.label("Nv %d — %s%s" % [nv, n.nome, "" if unlocked else "  (bloqueado)"], 8, UI.GOLD if nv == lvl else cor, true))
 		col.add_child(UI.wrap_label(String(n.desc), 280, 6, cor))
 		if n.has("bonus"):
 			col.add_child(UI.wrap_label("+ " + String(n.bonus), 280, 6, Color(0.6, 0.95, 0.9) if unlocked else UI.DIM))

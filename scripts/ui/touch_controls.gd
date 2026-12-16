@@ -39,11 +39,10 @@ func _ready() -> void:
 	stick_base = _sprite(T + "stick_base.png", STICK_CENTER, 1.0)
 	stick_knob = _sprite(T + "stick_knob.png", STICK_CENTER, 1.0)
 	# botões principais (direita), maiores e bem separados para o dedo não pegar o vizinho
-	_button("atacar", T + "ic_atacar.png", Vector2(432, 214), 30.0)
-	_button("pular", T + "ic_pular.png", Vector2(370, 240), 23.0)
-	_button("esquivar", T + "ic_esquivar.png", Vector2(448, 150), 20.0)
-	_button("secundario", T + "ic_carregar.png", Vector2(366, 180), 20.0)
-	_button("interagir", T + "ic_interagir.png", Vector2(306, 184), 17.0)
+	# sem botões de ataque: o Slime ataca sozinho quando um inimigo chega perto
+	_button("pular", T + "ic_pular.png", Vector2(432, 214), 30.0)
+	_button("esquivar", T + "ic_esquivar.png", Vector2(366, 238), 21.0)
+	_button("interagir", T + "ic_interagir.png", Vector2(372, 174), 19.0)
 	_button("pocao", "res://assets/ui/potion.png", POTION_POS, 16.0)
 	_button("pausar", T + "ic_pausa.png", Vector2(240, 14), 11.0)
 	stick_base.modulate.a = 0.45

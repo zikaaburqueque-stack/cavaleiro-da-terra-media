@@ -73,12 +73,7 @@ Todos podem ser trocados em **Configurações → Controles**. Controle/gamepad 
 | Descer de plataforma de madeira | ↓ + Espaço | ↓ + A |
 | Subir/descer escada | W / S | ↑ / ↓ |
 | Esquivar | Shift | B |
-| Atacar (W/↑ + atacar: Corte Ascendente) | J ou clique esquerdo | X |
-| Golpe Pesado (toque) / Carregado (segure e solte) | K ou clique direito | Y |
-| Habilidade 1 — Impacto no Chão | Q | RB |
-| Habilidade 2 — Investida Gelatinosa | R | RT |
-| Habilidade 3 — Redemoinho | C | LB |
-| Habilidade 4 — Lâmina Colossal | V | clique do analógico direito |
+| Atacar | automático (o Slime ataca sozinho) | — |
 | Interagir (estandarte, baú, portão, pedra) | E | ↑ no direcional |
 | Poção | F | LT |
 | Pausar | Esc ou P | Start |
@@ -87,20 +82,22 @@ Todos podem ser trocados em **Configurações → Controles**. Controle/gamepad 
 
 Suba de nível na **Forja** de qualquer estandarte (de graça: moedas ilimitadas). Cada nível também aumenta o dano (até ×1,6 no nível 10).
 
-| Nível | Ataque | Como usar | Melhoria junto |
+| Nível | Ataque | Quando sai | Melhoria junto |
 |---|---|---|---|
-| 1 | **Corte Leve** | J | — |
-| 2 | **Golpe Pesado** | toque K | — |
-| 3 | **Combo Triplo** | J, J, J | Gume Afiado: +15% de dano no combo |
-| 4 | **Contra-Golpe** | J logo depois de esquivar | Vontade Inabalável: esquiva recarrega 20% mais rápido |
-| 5 | **Ataque Carregado** | segure K e solte | Lâmina Pesada: carregado 15% mais forte |
-| 6 | **Impacto no Chão** | Q | Ondas Crescentes: carregado completo solta ondas |
-| 7 | **Investida Gelatinosa** | R | Corte Devastador: +20% no Golpe Pesado |
-| 8 | **Corte Ascendente** | W/↑ + J | Força do Gigante: golpes atordoam mais |
-| 9 | **Redemoinho** | C | ondas do Impacto no Chão vão mais longe |
-| 10 | **Lâmina Colossal** | V | — |
+| 1 | **Corte Leve** | inimigo perto | — |
+| 2 | **Golpe Pesado** | na rodada | — |
+| 3 | **Combo Triplo** | na rodada | Gume Afiado: +15% de dano no combo |
+| 4 | **Contra-Golpe** | logo depois de esquivar | Vontade Inabalável: esquiva recarrega 20% mais rápido |
+| 5 | **Ataque Carregado** | na rodada | Lâmina Pesada: carregado 15% mais forte |
+| 6 | **Impacto no Chão** | vários inimigos perto | Ondas Crescentes: carregado completo solta ondas |
+| 7 | **Investida Gelatinosa** | inimigo um pouco longe | Corte Devastador: +20% no Golpe Pesado |
+| 8 | **Corte Ascendente** | na rodada / inimigo no alto | Força do Gigante: golpes atordoam mais |
+| 9 | **Redemoinho** | dois ou mais em volta | ondas do Impacto no Chão vão mais longe |
+| 10 | **Lâmina Colossal** | tela cheia ou chefe | — |
 
-Bônus: depois do 3º golpe do combo, aperte K para o **golpe final** (a partir do nível 5).
+**Ataque automático (celular e computador):** não há botão de bater. Quando um inimigo chega perto, o Slime vira para ele e ataca sozinho, alternando entre todos os golpes que o nível já liberou. A Investida busca inimigos um pouco longe, o Redemoinho e o Impacto no Chão saem quando há vários em volta, e a Lâmina Colossal quando a tela está cheia ou contra chefes. No ar ele não ataca. Depois de esquivar sai o Contra-Golpe.
+
+No celular ficam só: **joystick** (andar), **pular**, **esquivar**, **interagir** (portas, baús, estandartes) e **poção**.
 
 ## Loja do Mercador
 

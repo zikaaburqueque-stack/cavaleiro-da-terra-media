@@ -16,6 +16,8 @@ var hit_list: Array = []
 var queued := ""
 var _fx_done := false
 var _sfx_done := false
+var auto_chain := false     # ataque automático: emenda o próximo golpe do combo sozinho
+var auto_finisher := false  # ...e termina com o golpe final
 
 
 func _init(player, weapon_id: String) -> void:
@@ -61,6 +63,11 @@ func filter_hit(_info: Dictionary) -> String:
 func on_attack() -> void:
 	if p.is_on_floor():
 		start_attack("atk1")
+
+
+## Ataque automático (chamado no estado normal). Devolve true se começou um golpe.
+func auto_update(_delta: float) -> bool:
+	return false
 
 
 ## Próximo golpe do combo (a arma pode trocar, ex.: combo só a partir de um nível).
@@ -151,6 +158,7 @@ func attack_started(_n: String) -> void:
 
 ## Golpe final do combo (atacar, atacar, secundário): mais forte, atordoa e solta ondas.
 func start_finisher() -> void:
+	auto_finisher = false
 	var nome: String = String(atk.finalizador)
 	start_attack(nome)
 	atk = atk.duplicate()
@@ -189,7 +197,7 @@ func update_attack(delta: float) -> void:
 	if not _sfx_done and atk.has("som") and atk.has("frames") and f >= int(atk.frames[0]) - 1:
 		_sfx_done = true
 		Sfx.play(String(atk.som), -2.0)
-	if p.pressed("atacar") and String(atk.get("combo", "")) != "":
+	if auto_chain and String(atk.get("combo", "")) != "":
 		queued = combo_next(String(atk.combo))
 	if in_active():
 		if not _fx_done:
@@ -199,7 +207,7 @@ func update_attack(delta: float) -> void:
 			on_active_frame()
 		do_strike(atk.box, float(atk.dano), Vector2(atk.kb[0], atk.kb[1]), float(atk.atordoa))
 	# combo: atacar, atacar e o golpe secundário logo em seguida = golpe final
-	if atk.has("finalizador") and lv() >= 5 and f >= int(atk.get("combo_de_final", 99)) and p.pressed("secundario"):
+	if atk.has("finalizador") and lv() >= 5 and f >= int(atk.get("combo_de_final", 99)) and auto_finisher:
 		start_finisher()
 		return
 	if queued != "" and f >= int(atk.get("combo_de", 99)):

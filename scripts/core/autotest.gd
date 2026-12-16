@@ -66,6 +66,22 @@ func dummy(p, offset: float, kind := "soldier") -> Node:
 	return e
 
 
+## Observa os golpes que o Slime usa sozinho durante um tempo.
+func watch(p, sec: float, e: Node = null) -> Dictionary:
+	var seen := {}
+	for i in int(sec / 0.03):
+		# o empurrão dos golpes afasta o boneco de treino: traz de volta para perto
+		if e != null and is_instance_valid(e) and p.state == "normal" and absf(e.global_position.x - p.global_position.x) > 44.0:
+			e.global_position = p.global_position + Vector2(34.0 * p.facing, -2)
+			e.velocity = Vector2.ZERO
+		if p.weapon.cur != "":
+			seen[p.weapon.cur] = true
+		if p.state == "charge":
+			seen["charge"] = true
+		await wait(0.03)
+	return seen
+
+
 func idle(p) -> void:
 	for i in 60:
 		if p.state == "normal":
@@ -138,125 +154,120 @@ func run() -> void:
 	check(nomes.size() == 10, "cada nível tem um ataque diferente")
 	check(Meta.SHEETS["characters/knight_espadao"].frame_w == 144 and Meta.SHEETS["characters/knight_espadao"].anims.has("uppercut"), "herói é o Slime (folha nova com todos os golpes)")
 	check(not Meta.SHEETS["characters/knight_espadao"].anims.has("air"), "sem animação de ataque aéreo")
+	check(not InputMap.has_action("atacar") and not InputMap.has_action("secundario"), "sem botões/teclas de ataque")
+	check(Game.auto_attack, "ataque automático ligado")
+	# lugar aberto, longe das paredes (os golpes de avanço andam bastante)
+	p.global_position = Game.level.spawn_point + Vector2(120, -4)
+	p.velocity = Vector2.ZERO
+	await wait(0.3)
 	p.set_facing(1)
-	var e = dummy(p, 26.0)
+	var e = dummy(p, 200.0)
 	await wait(0.15)
 	e.max_hp = 99999.0
 	e.hp = 99999.0
 	var hp0: float = e.hp
-	# Nv1 — Corte Leve
+	# longe: não ataca o vento
 	Game.progress.weapon_levels[w] = 1
-	await place(p, e, 34.0)
-	await tap("atacar")
+	e.global_position = p.global_position + Vector2(200, -2)
 	await wait(0.6)
-	check(e.hp < hp0, "Nv1 Corte Leve acerta (%.0f de dano)" % (hp0 - e.hp))
-	await idle(p)
-	Input.action_press("secundario")
-	await wait(0.05)
-	check(p.state == "normal", "Nv1: Golpe Pesado ainda bloqueado")
-	Input.action_release("secundario")
-	await wait(0.1)
+	check(p.state == "normal" and e.hp == hp0, "sem inimigo perto, não ataca")
+	# Nv1 — Corte Leve automático (e vira para o inimigo atrás dele)
+	p.set_facing(1)
+	await place(p, e, -34.0)
+	var seen := await watch(p, 1.4)
+	check(e.hp < hp0, "Nv1: ataca sozinho quando o inimigo chega perto (%.0f de dano)" % (hp0 - e.hp))
+	check(p.facing == -1, "vira para o inimigo que está atrás")
+	check(seen.has("atk1") and not seen.has("heavy") and not seen.has("atk2"), "Nv1 só usa o Corte Leve (%s)" % str(seen.keys()))
 	# sem ataque aéreo
-	await tap("pular")
-	await wait(0.12)
-	await tap("atacar")
-	check(p.state == "normal" and not p.is_on_floor(), "sem ataque aéreo (atacar no ar não faz nada)")
+	await idle(p)
+	await place(p, e, 34.0 * p.facing)
+	Input.action_press("pular")
+	await wait(0.15)
+	Input.action_release("pular")
+	await wait(0.05)
+	check(p.state == "normal" and not p.is_on_floor(), "sem ataque aéreo (no ar não ataca)")
 	await wait(0.9)
-	# Nv2 — Golpe Pesado (toque)
+	# Nv2 — Golpe Pesado entra na rodada
 	Game.progress.weapon_levels[w] = 2
 	await idle(p)
-	await place(p, e, 36.0)
-	hp0 = e.hp
-	await tap("secundario")
-	await wait(0.1)
-	check(p.weapon.cur == "heavy", "Nv2 toque no secundário = Golpe Pesado")
-	await wait(1.0)
-	check(e.hp < hp0, "Golpe Pesado acerta (%.0f)" % (hp0 - e.hp))
+	await place(p, e, 34.0 * p.facing)
+	seen = await watch(p, 2.4, e)
+	check(seen.has("heavy"), "Nv2: Golpe Pesado entra no ataque automático")
 	# Nv3 — Combo Triplo
-	await idle(p)
-	await place(p, e, 34.0)
-	var seen := {}
-	for lvx in [2, 3]:
-		Game.progress.weapon_levels[w] = lvx
-		seen = {}
-		await idle(p)
-		for k in 30:
-			if k % 6 == 0:
-				Input.action_press("atacar")
-			elif k % 6 == 2:
-				Input.action_release("atacar")
-			seen[p.weapon.cur] = true
-			await wait(0.04)
-		Input.action_release("atacar")
-		if lvx == 2:
-			check(not seen.has("atk3"), "antes do Nv3 não há Combo Triplo")
-	check(seen.has("atk2") and seen.has("atk3"), "Nv3 Combo Triplo (atk1 → atk2 → atk3)")
-	# Nv4 — Contra-Golpe
+	Game.progress.weapon_levels[w] = 3
+	seen = await watch(p, 3.0, e)
+	check(seen.has("atk2") and seen.has("atk3"), "Nv3: Combo Triplo automático (atk1 → atk2 → atk3)")
+	# Nv4 — Contra-Golpe depois da esquiva
 	Game.progress.weapon_levels[w] = 4
 	await idle(p)
-	await wait(0.5)
-	await place(p, e, 30.0)
-	p._start_dodge()
 	await wait(0.4)
-	await tap("atacar")
-	await wait(0.05)
-	check(p.weapon.cur == "counter", "Nv4 atacar logo depois da esquiva = Contra-Golpe (%s)" % p.weapon.cur)
-	await idle(p)
+	await place(p, e, 34.0 * p.facing)
+	p._start_dodge()
+	seen = await watch(p, 0.9)
+	check(seen.has("counter"), "Nv4: depois da esquiva sai o Contra-Golpe sozinho")
 	# Nv5 — Ataque Carregado
 	Game.progress.weapon_levels[w] = 5
-	await place(p, e, 40.0)
-	hp0 = e.hp
-	Input.action_press("secundario")
-	await wait(1.2)
-	check(p.state == "charge", "Nv5 segurar o secundário carrega")
-	Input.action_release("secundario")
-	await wait(0.1)
-	check(p.weapon.cur == "charge_rel", "soltar libera o Ataque Carregado")
-	await wait(1.0)
-	check(e.hp < hp0, "Ataque Carregado acerta (%.0f)" % (hp0 - e.hp))
+	await idle(p)
+	await place(p, e, 34.0 * p.facing)
+	seen = await watch(p, 4.0, e)
+	check(seen.has("charge") and seen.has("charge_rel"), "Nv5: carrega e solta o Ataque Carregado sozinho")
 	# Nv8 — Corte Ascendente
 	Game.progress.weapon_levels[w] = 7
-	await idle(p)
-	Input.action_press("cima")
-	await tap("atacar")
-	check(p.weapon.cur != "uppercut", "Corte Ascendente bloqueado antes do Nv8")
-	Input.action_release("cima")
-	await idle(p)
+	await place(p, e, 34.0 * p.facing)
+	seen = await watch(p, 3.0, e)
+	check(not seen.has("uppercut"), "Corte Ascendente só a partir do Nv8")
 	Game.progress.weapon_levels[w] = 8
-	await place(p, e, 30.0)
-	hp0 = e.hp
-	Input.action_press("cima")
-	await tap("atacar")
-	check(p.weapon.cur == "uppercut", "Nv8 cima + atacar = Corte Ascendente")
-	Input.action_release("cima")
-	await wait(0.8)
-	check(e.hp < hp0, "Corte Ascendente acerta (%.0f)" % (hp0 - e.hp))
-	# habilidades: Nv6 (Q), Nv7 (R), Nv9 (C), Nv10 (V)
+	seen = await watch(p, 4.5, e)
+	check(seen.has("uppercut"), "Nv8: Corte Ascendente no ataque automático")
+	# habilidades automáticas: Nv6 Impacto no Chão, Nv7 Investida, Nv9 Redemoinho, Nv10 Lâmina Colossal
 	Game.progress.weapon_levels[w] = 5
-	await idle(p)
 	p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
-	await tap("habilidade1")
-	await wait(0.1)
-	check(p.cooldowns[w][0] == 0.0 and p.state == "normal", "Impacto no Chão bloqueado antes do Nv6")
-	await tap("habilidade4")
-	await wait(0.1)
-	check(p.cooldowns[w][3] == 0.0, "Lâmina Colossal bloqueada antes do Nv10")
+	await place(p, e, 34.0 * p.facing)
+	seen = await watch(p, 3.0)
+	check(not seen.has("ab1") and not seen.has("ab4"), "golpes especiais bloqueados antes do nível certo")
 	var dmg_lv1: float = p.damage_mult()
 	Game.progress.weapon_levels[w] = 10
 	check(p.damage_mult() > dmg_lv1, "nível 10 aumenta o dano (x%.2f)" % p.damage_mult())
-	for k in 4:
-		p.hp = p.max_hp
-		p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
-		await idle(p)
-		await place(p, e, 30.0)
-		hp0 = e.hp
-		await tap("habilidade%d" % (k + 1))
-		await wait(0.1)
-		check(p.cooldowns[w][k] > 0.0, "habilidade %d usada" % (k + 1))
-		await wait(2.2)
-		check(e.hp < hp0, "habilidade %d causa dano (%.0f)" % [k + 1, hp0 - e.hp])
+	# Investida Gelatinosa: inimigo um pouco longe
 	await idle(p)
-	check(p.state == "normal" and p.is_on_floor(), "volta ao normal depois da Lâmina Colossal")
+	p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
+	p.global_position = Game.level.spawn_point + Vector2(120, -4)
+	p.set_facing(1)
+	await wait(0.2)
+	await place(p, e, 100.0)
+	hp0 = e.hp
+	seen = await watch(p, 1.6)
+	check(seen.has("ab2") and e.hp < hp0, "Nv7: Investida Gelatinosa alcança o inimigo longe (%.0f)" % (hp0 - e.hp))
+	# Redemoinho: dois inimigos perto
+	await idle(p)
+	var e2 = dummy(p, -30.0)
+	e2.max_hp = 99999.0
+	e2.hp = 99999.0
+	p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
+	await place(p, e, 30.0 * p.facing)
+	seen = await watch(p, 2.5)
+	check(seen.has("ab3") or seen.has("ab1"), "Nv9/Nv6: Redemoinho ou Impacto no Chão com inimigos em volta (%s)" % str(seen.keys()))
+	# Lâmina Colossal: três ou mais na tela
+	await idle(p)
+	var e3 = dummy(p, 60.0)
+	e3.max_hp = 99999.0
+	e3.hp = 99999.0
+	p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
+	hp0 = e.hp
+	seen = await watch(p, 3.0)
+	check(seen.has("ab4") and e.hp < hp0, "Nv10: Lâmina Colossal com vários inimigos na tela (%.0f)" % (hp0 - e.hp))
+	e2.queue_free()
+	e3.queue_free()
+	# Impacto no Chão aparece na rodada
+	p.cooldowns[w] = [99.0, 99.0, 99.0, 99.0]
+	p.cooldowns[w][0] = 0.0
+	await idle(p)
+	await place(p, e, 30.0 * p.facing)
+	seen = await watch(p, 5.0, e)
+	check(seen.has("ab1"), "Nv6: Impacto no Chão aparece na rodada automática")
+	p.cooldowns[w] = [0.0, 0.0, 0.0, 0.0]
+	await idle(p)
+	check(p.state == "normal" and p.is_on_floor(), "volta ao normal depois dos golpes")
 
 	# ---- aparar, combo final e fúria
 	await idle(p)
@@ -341,9 +352,9 @@ func run() -> void:
 	check(not Input.is_action_pressed("mover_direita"), "soltar o analógico para o herói")
 	var btn = null
 	for b in main.touch.buttons:
-		if b.action == "atacar":
+		if b.action == "atacar" or b.action == "secundario":
 			btn = b
-	check(btn != null, "botão de atacar na tela")
+	check(btn == null and main.touch.ents.has("pular") and main.touch.ents.has("interagir") and main.touch.ents.has("esquivar"), "celular: joystick, pular, esquivar, interagir e poção — sem botões de bater")
 	var pot_ev := InputEventScreenTouch.new()
 	pot_ev.index = 3
 	pot_ev.pressed = true
@@ -358,9 +369,9 @@ func run() -> void:
 	check(not main.touch.ents.has("habilidade1") and not main.touch.ents.has("_habilidades"), "celular sem botões de habilidades")
 	main.touch.start_edit()
 	check(get_tree().paused and main.touch.editing, "editor de botões abre e pausa o jogo")
-	main.touch._move_to("atacar", Vector2(400, 200))
+	main.touch._move_to("pular", Vector2(400, 200))
 	main.touch.stop_edit()
-	check(not get_tree().paused and main.touch.ents.atacar.b.action == "atacar", "editor de botões fecha e os botões voltam a funcionar")
+	check(not get_tree().paused and main.touch.ents.pular.b.action == "pular", "editor de botões fecha e os botões voltam a funcionar")
 	main.touch.reset_layout()
 	var tag_ok := false
 	for t in main.touch.key_tags:
@@ -553,6 +564,7 @@ func run() -> void:
 	main.close_menu()
 	p.global_position = lvl.spawn_point + Vector2(120, -4)
 	await wait(0.5)
+	Game.auto_attack = false  # aqui o teste quer ver a IA do inimigo, sem o Slime bater nele
 	for en in ENEMY_SCRIPTS.keys():
 		await clear_enemies()
 		p.invuln = 99.0
@@ -571,6 +583,7 @@ func run() -> void:
 		check(not is_instance_valid(foe) or foe.dead or foe.state == "hidden", "%s: pode ser derrotado" % en)
 	await clear_enemies()
 	p.invuln = 0.0
+	Game.auto_attack = true
 
 	# ---- regiões 2 a 6: mapa, inimigos, chefe e saída
 	for ri in range(1, RegionText.ORDER.size()):

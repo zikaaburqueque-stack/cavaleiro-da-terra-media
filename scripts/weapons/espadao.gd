@@ -13,7 +13,12 @@ var _spin_cycle := 0
 var _rays: Array = []  # cortes pendentes da Lâmina Colossal: {"alvo", "pos", "t", "fase"}
 const SPIN_CYCLES := 3
 const RAY_LIMIT := 8
-const TAP_TIME := 0.2  # soltar o botão secundário antes disso = Golpe Pesado
+const TAP_TIME := 0.2  # soltar a carga antes disso = Golpe Pesado
+var _auto_release := 0.0   # tempo de carga escolhido pelo ataque automático
+var _auto_cd := 0.0        # pausa entre um golpe automático e o próximo
+var _turn := 0             # vez na rodada de golpes
+const ATK_REACH := 56.0    # alcance dos golpes comuns (a partir dos pés)
+const DASH_REACH := 130.0  # a Investida Gelatinosa busca inimigos mais longe
 
 
 func charge_time() -> float:
@@ -62,6 +67,7 @@ func on_secondary() -> void:
 	cur = "charge"
 	charge_t = 0.0
 	_charge_full = false
+	_sfx_done = false
 	p.set_state("charge")
 	p.play("charge", true)
 
@@ -89,6 +95,98 @@ func stun_mult() -> float:
 	return 1.3 if lv() >= 8 else 1.0  # Força do Gigante
 
 
+# ------------------------------------------------------------------ ataque automático
+## O Slime ataca sozinho: procura o inimigo mais perto, vira para ele e escolhe um golpe entre
+## os que o nível do Espadão já liberou, alternando para mostrar todos.
+func auto_update(delta: float) -> bool:
+	_auto_cd -= delta
+	if _auto_cd > 0.0 or not p.is_on_floor() or p.velocity.y < -10.0:
+		return false  # no ar (ou saindo do chão num pulo) não ataca
+	var info := _scan()
+	var alvo: Node = info.alvo
+	if alvo == null:
+		return false
+	var dx: float = alvo.global_position.x - p.global_position.x
+	var dist := absf(dx)
+	if dist > 6.0:
+		p.set_facing(int(signf(dx)))
+	var l := lv()
+	auto_chain = false
+	auto_finisher = false
+	# habilidades fortes primeiro (têm recarga própria)
+	if l >= 10 and p.ability_ready(3) and (info.na_tela >= 3 or alvo.is_boss) and dist < 200.0:
+		return _auto_ability(3)
+	if l >= 9 and p.ability_ready(2) and info.perto >= 2:
+		return _auto_ability(2)
+	if l >= 7 and p.ability_ready(1) and dist > ATK_REACH and dist < DASH_REACH:
+		return _auto_ability(1)
+	if dist > ATK_REACH:
+		return false
+	if l >= 6 and p.ability_ready(0) and (info.perto >= 2 or _turn % 4 == 3):
+		return _auto_ability(0)
+	if l >= 4 and p.opportunity_t > 0.0:
+		on_attack()  # vira Contra-Golpe
+		return _started()
+	var voador: bool = alvo.global_position.y < p.global_position.y - 22.0
+	if l >= 8 and (voador or _turn % 3 == 1):
+		_turn += 1
+		start_attack("uppercut")
+		return _started()
+	var opcoes := ["atk1"]
+	if l >= 2:
+		opcoes.append("heavy")
+	if l >= 5:
+		opcoes.append("carga")
+	var escolha: String = opcoes[_turn % opcoes.size()]
+	_turn += 1
+	match escolha:
+		"heavy":
+			start_attack("heavy")
+		"carga":
+			_auto_release = TAP_TIME + charge_time() * (1.0 if alvo.is_boss or _turn % 2 == 0 else 0.5)
+			on_secondary()
+		_:
+			auto_chain = l >= 3
+			auto_finisher = l >= 5 and _turn % 3 == 0
+			start_attack("atk1")
+	return _started()
+
+
+func _started() -> bool:
+	_auto_cd = 0.12
+	return p.state != "normal"
+
+
+func _auto_ability(i: int) -> bool:
+	_turn += 1
+	on_ability(i)
+	_auto_cd = 0.12
+	return p.state != "normal"
+
+
+## Inimigo mais perto à frente ou atrás (na mesma altura), quantos estão perto e quantos na tela.
+func _scan() -> Dictionary:
+	var best: Node = null
+	var bd := 1e9
+	var perto := 0
+	var na_tela := 0
+	for e in p.get_tree().get_nodes_in_group("enemies"):
+		if e.dead or e.get("passive_hidden") == true:
+			continue
+		var d: Vector2 = e.global_position - p.global_position
+		if absf(d.x) < 240.0 and absf(d.y) < 140.0:
+			na_tela += 1
+		if absf(d.y) > 48.0:
+			continue
+		var ax := absf(d.x)
+		if ax < 64.0:
+			perto += 1
+		if ax < DASH_REACH and ax < bd:
+			bd = ax
+			best = e
+	return {"alvo": best, "perto": perto, "na_tela": na_tela}
+
+
 func update_custom(delta: float) -> void:
 	match p.state:
 		"charge":
@@ -114,7 +212,7 @@ func _update_charge(delta: float) -> void:
 		on_cancel()
 		p._start_dodge()
 		return
-	if not p.held("secundario"):
+	if charge_t >= _auto_release:
 		if charge_t < TAP_TIME:
 			start_attack("heavy")
 			return
@@ -355,3 +453,8 @@ func _update_rays(delta: float) -> void:
 			if level():
 				level().add_shake(2.5)
 	_rays = _rays.filter(func(r): return r.fase < 2)
+
+
+func end_action() -> void:
+	super.end_action()
+	_auto_cd = 0.15

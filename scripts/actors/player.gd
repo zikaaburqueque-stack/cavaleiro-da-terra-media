@@ -313,11 +313,8 @@ func _handle_common_actions() -> bool:
 	if pressed("esquivar") and dodge_cd <= 0.0:
 		_start_dodge()
 		return true
-	if pressed("atacar"):
-		weapon.on_attack()
-		return true
-	if pressed("secundario"):
-		weapon.on_secondary()
+	# ataque automático: o Slime bate sozinho quando há um inimigo ao alcance
+	if Game.auto_attack and weapon.auto_update(get_physics_process_delta_time()):
 		return true
 	if is_on_floor():
 		if pressed("interagir") and interact_target != null and is_instance_valid(interact_target):

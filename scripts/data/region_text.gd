@@ -27,7 +27,7 @@ const REGION_SUBTITLES := {
 const SIGNS := {
 	"vila": [
 		"Estrada de Brumália.\n{mover_esquerda}/{mover_direita}: andar.  {pular}: pular — segure para ir mais alto.",
-		"{esquivar}: esquivar (você fica invulnerável por um instante).\n{atacar}: atacar.  {secundario}: golpe carregado.",
+		"{esquivar}: esquivar (você fica invulnerável por um instante).\nO Slime ataca sozinho com o Espadão quando um inimigo chega perto.",
 		"Melhore o Espadão na forja dos estandartes.  {pocao}: poção.",
 		"Estandartes de Valdora ainda queimam. Aperte {interagir} para descansar, salvar, usar a forja e a loja.\nDescansar faz os corrompidos voltarem.",
 		"Portão trancado. A chave do guarda caiu no porão da vila.",

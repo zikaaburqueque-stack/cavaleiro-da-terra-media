@@ -27,6 +27,7 @@ signal progress_changed
 signal settings_changed
 
 var autotest := false
+var auto_attack := true  # o Slime ataca sozinho (pedido do Léo: sem botões de ataque)
 var challenge := false
 var screen_debug := ""  # medidas da tela (aparece pequeno no menu de pausa)
 const BUILD := "16/12 09h40"  # Arena de Desafio: nada é salvo, só o recorde de ondas
@@ -48,8 +49,6 @@ const ACTIONS := {
 	"baixo": "Baixo / descer",
 	"pular": "Pular",
 	"esquivar": "Esquivar",
-	"atacar": "Atacar",
-	"secundario": "Defesa / ação secundária",
 	"interagir": "Interagir",
 	"pocao": "Usar poção",
 	"pausar": "Pausar",
@@ -441,8 +440,6 @@ func default_bindings() -> Dictionary:
 		"baixo": [_key(KEY_S), _key(KEY_DOWN), _joy(JOY_BUTTON_DPAD_DOWN), _axis(JOY_AXIS_LEFT_Y, 1.0)],
 		"pular": [_key(KEY_SPACE), _joy(JOY_BUTTON_A)],
 		"esquivar": [_key(KEY_SHIFT), _joy(JOY_BUTTON_B)],
-		"atacar": [_key(KEY_J), _mouse(MOUSE_BUTTON_LEFT), _joy(JOY_BUTTON_X)],
-		"secundario": [_key(KEY_K), _mouse(MOUSE_BUTTON_RIGHT), _joy(JOY_BUTTON_Y)],
 		"interagir": [_key(KEY_E), _joy(JOY_BUTTON_DPAD_UP)],
 		"pocao": [_key(KEY_F), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)],
 		"pausar": [_key(KEY_ESCAPE), _key(KEY_P), _joy(JOY_BUTTON_START)],

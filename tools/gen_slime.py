@@ -920,7 +920,7 @@ def icons():
     fig = fig.resize((fig.width * 2 // 2 * 1, fig.height), Image.NEAREST)
     fig.thumbnail((60, 60), Image.NEAREST)
     big.alpha_composite(fig, ((64 - fig.width) // 2, 64 - fig.height - 4))
-    big.save(os.path.join(ui, 'icon.png'))
+    # (o ícone do jogo é o logo do slime feito à parte: assets/ui/icon.png)
 
 
 def effects():

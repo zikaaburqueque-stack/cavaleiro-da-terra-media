@@ -1,6 +1,7 @@
 extends RefCounted
 ## Dados do Espadão — a única arma do jogo. Separados da lógica (scripts/weapons/espadao.gd).
 ## O Espadão tem 10 níveis; cada nível libera um ataque novo (pedido do Léo, 16/12/2026).
+## Não há botão de ataque: o Slime ataca sozinho e alterna entre os golpes já liberados.
 ## Caixas de acerto: [centro_x, centro_y, largura, altura] relativas aos pés do slime,
 ## olhando para a direita. "frames": quadros-chave da animação em que o golpe acerta.
 
@@ -35,16 +36,16 @@ const WEAPONS := {
 		],
 		# Os 10 níveis. "bonus" são as melhorias da arte de referência (passivas do espadão).
 		"niveis": [
-			{"nivel": 1, "nome": "Corte Leve", "tecla": "atacar", "desc": "Golpe rápido com o espadão."},
-			{"nivel": 2, "nome": "Golpe Pesado", "tecla": "secundario", "desc": "Toque o botão secundário: pancada lenta e forte, com tremor."},
-			{"nivel": 3, "nome": "Combo Triplo", "tecla": "atacar", "teclas": "%s três vezes", "desc": "Três cortes seguidos; o terceiro é uma pirueta por cima.", "bonus": "Gume Afiado: +15% de dano nos cortes do combo."},
-			{"nivel": 4, "nome": "Contra-Golpe", "tecla": "atacar", "teclas": "%s logo depois de esquivar", "desc": "Estocada esticando o corpo, logo depois de uma esquiva.", "bonus": "Vontade Inabalável: a esquiva recarrega 20% mais rápido."},
-			{"nivel": 5, "nome": "Ataque Carregado", "tecla": "secundario", "teclas": "segure %s e solte", "desc": "Quanto mais carregar, mais forte. Carga completa atordoa.", "bonus": "Lâmina Pesada: o golpe carregado fica 15% mais forte."},
-			{"nivel": 6, "nome": "Impacto no Chão", "tecla": "habilidade1", "desc": "Pula e crava o espadão no chão, soltando ondas de pedra.", "bonus": "Ondas Crescentes: o carregado completo também solta ondas."},
-			{"nivel": 7, "nome": "Investida Gelatinosa", "tecla": "habilidade2", "desc": "Estica o corpo e atravessa os inimigos cortando.", "bonus": "Corte Devastador: +20% de dano no Golpe Pesado."},
-			{"nivel": 8, "nome": "Corte Ascendente", "tecla": "atacar", "teclas": "cima + %s", "desc": "Salta cortando para cima e joga o inimigo para o alto.", "bonus": "Força do Gigante: os golpes atordoam por mais tempo."},
-			{"nivel": 9, "nome": "Redemoinho", "tecla": "habilidade3", "desc": "Gira três vezes cortando tudo em volta.", "bonus": "As ondas do Impacto no Chão vão mais longe."},
-			{"nivel": 10, "nome": "Lâmina Colossal", "tecla": "habilidade4", "desc": "O espadão cresce e um corte gigante acerta a tela inteira."},
+			{"nivel": 1, "nome": "Corte Leve", "desc": "Golpe rápido com o espadão."},
+			{"nivel": 2, "nome": "Golpe Pesado", "desc": "Pancada lenta e forte, com tremor."},
+			{"nivel": 3, "nome": "Combo Triplo", "desc": "Três cortes seguidos; o terceiro é uma pirueta por cima.", "bonus": "Gume Afiado: +15% de dano nos cortes do combo."},
+			{"nivel": 4, "nome": "Contra-Golpe", "desc": "Logo depois de uma esquiva, uma estocada esticando o corpo.", "bonus": "Vontade Inabalável: a esquiva recarrega 20% mais rápido."},
+			{"nivel": 5, "nome": "Ataque Carregado", "desc": "Quanto mais carregar, mais forte. Carga completa atordoa.", "bonus": "Lâmina Pesada: o golpe carregado fica 15% mais forte."},
+			{"nivel": 6, "nome": "Impacto no Chão", "desc": "Pula e crava o espadão no chão, soltando ondas de pedra.", "bonus": "Ondas Crescentes: o carregado completo também solta ondas."},
+			{"nivel": 7, "nome": "Investida Gelatinosa", "desc": "Estica o corpo e atravessa os inimigos cortando.", "bonus": "Corte Devastador: +20% de dano no Golpe Pesado."},
+			{"nivel": 8, "nome": "Corte Ascendente", "desc": "Salta cortando para cima e joga o inimigo para o alto.", "bonus": "Força do Gigante: os golpes atordoam por mais tempo."},
+			{"nivel": 9, "nome": "Redemoinho", "desc": "Gira três vezes cortando tudo em volta.", "bonus": "As ondas do Impacto no Chão vão mais longe."},
+			{"nivel": 10, "nome": "Lâmina Colossal", "desc": "O espadão cresce e um corte gigante acerta a tela inteira."},
 		],
 	},
 }

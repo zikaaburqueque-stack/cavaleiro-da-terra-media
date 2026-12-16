@@ -68,3 +68,13 @@ Golpe Pesado, Corte Ascendente, Investida Gelatinosa, Redemoinho e Lâmina Colos
 Limitações conhecidas: os inimigos, chefes e cenários ainda são os de antes — trocá-los pelos da arte de
 referência (Soldados Corrompidos, Bestas das Sombras, Criaturas do Pântano, Construtos Antigos, Senhor da
 Fortaleza, Bruxa do Lamento, Colosso Esquecido, Serpente e os 6 cenários novos) fica para as próximas etapas.
+
+### Ataque automático e controles do celular (16/12/2026)
+
+Pedido do Léo: sem botões de bater; o Slime ataca sozinho (celular e computador). No celular ficam
+joystick, pular, esquivar, interagir e poção. Teste automático: **163 verificações ok, 0 falhas** —
+inclui: sem teclas de ataque; não ataca sem inimigo perto; vira para o inimigo atrás; no ar não ataca;
+cada nível acrescenta seu golpe à rodada automática (Golpe Pesado, Combo Triplo, Contra-Golpe depois da
+esquiva, Carregado, Corte Ascendente) e os especiais saem sozinhos (Investida em inimigo longe, Redemoinho/
+Impacto no Chão com vários em volta, Lâmina Colossal com a tela cheia). Conferido também em capturas de
+tela com os controles de toque ligados.
