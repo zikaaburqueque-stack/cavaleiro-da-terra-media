@@ -205,6 +205,34 @@ func run() -> void:
 	Game.progress.relics_on = []
 	await wait(0.2)
 
+	# ---- controles de toque (celular)
+	Game.settings.touch_controls = 1
+	await wait(0.1)
+	check(main.touch.root_node.visible, "controles de toque aparecem no celular")
+	await idle(p)
+	var tx0: float = p.global_position.x
+	var t_ev := InputEventScreenTouch.new()
+	t_ev.index = 3
+	t_ev.position = main.touch.STICK_CENTER + Vector2(30, 0)
+	t_ev.pressed = true
+	Input.parse_input_event(t_ev)
+	await wait(0.5)
+	check(p.global_position.x > tx0 + 20.0, "analógico de toque anda (%.0f px)" % (p.global_position.x - tx0))
+	t_ev = t_ev.duplicate()
+	t_ev.pressed = false
+	Input.parse_input_event(t_ev)
+	await wait(0.2)
+	check(not Input.is_action_pressed("mover_direita"), "soltar o analógico para o herói")
+	var btn = null
+	for b in main.touch.buttons:
+		if b.action == "atacar":
+			btn = b
+	check(btn != null, "botão de atacar na tela")
+	Game.settings.touch_controls = 2
+	await wait(0.1)
+	check(not main.touch.root_node.visible, "controles de toque somem quando desligados")
+	Game.settings.touch_controls = 0
+
 	# ---- moedas ilimitadas
 	var c0 := int(Game.progress.coins)
 	Game.add_coins(-50)

@@ -75,6 +75,8 @@ func _draw() -> void:
 		draw_texture(_tex.key, Vector2(vs.x - 50, 21))
 	# ---- espadão + quatro habilidades (uma por nível)
 	var base := Vector2(8, vs.y - 38)
+	if Game.main and Game.main.touch and Game.main.touch.root_node.visible:
+		base = Vector2(8, 52)  # no celular o canto de baixo é do analógico
 	var lvl := Game.weapon_level(p.weapon_id)
 	draw_texture(_tex["w_" + p.weapon_id], base)
 	_text(base + Vector2(0, -3), "%s  Nv %d" % [WeaponsData.WEAPONS[p.weapon_id].nome, lvl], 7, UI.PARCH)

@@ -10,6 +10,7 @@ const RegionText = preload("res://scripts/data/region_text.gd")
 const ShopData = preload("res://scripts/data/shop_data.gd")
 const RelicData = preload("res://scripts/data/relic_data.gd")
 const Autotest = preload("res://scripts/core/autotest.gd")
+const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 
 var ui_layer: CanvasLayer
 var root: Control
@@ -26,6 +27,7 @@ var _menu_stack: Array = []
 var _rebinding := ""
 var _rebind_label: Label = null
 var _title_bg: Node2D = null
+var touch: CanvasLayer
 
 
 func _ready() -> void:
@@ -43,6 +45,8 @@ func _ready() -> void:
 	hud.visible = false
 	root.add_child(hud)
 	_build_sign_box()
+	touch = TouchControls.new()
+	add_child(touch)
 	toast_label = UI.label("", 9, Color(1, 0.93, 0.75))
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -674,6 +678,20 @@ func show_settings(back := Callable()) -> void:
 				Game.save_settings()
 				Game._apply_video(), 7))
 		v.add_child(res)
+	var tc := HBoxContainer.new()
+	tc.add_child(UI.label("Controles de toque", 8))
+	var tnames := ["Automático", "Sempre", "Nunca"]
+	for i in 3:
+		var ti: int = i
+		var tb := UI.button(tnames[i], func():
+			Game.settings.touch_controls = ti
+			Game.save_settings()
+			Game._setup_input()
+			show_settings(), 7)
+		if int(Game.settings.get("touch_controls", 0)) == i:
+			tb.add_theme_color_override("font_color", UI.GOLD)
+		tc.add_child(tb)
+	v.add_child(tc)
 	v.add_child(_toggle("Tremor de tela", "screen_shake"))
 	v.add_child(_toggle("Clarões intensos", "flashes"))
 	var ts := HBoxContainer.new()

@@ -231,6 +231,7 @@ func default_settings() -> Dictionary:
 		"text_size": 1,
 		"screen_shake": true,
 		"flashes": true,
+		"touch_controls": 0,
 		"bindings": {},
 	}
 
@@ -332,6 +333,9 @@ func _setup_input() -> void:
 		InputMap.add_action(action, 0.4)
 		var custom = settings.bindings.get(action, null)
 		for ev in defs[action]:
+			# no celular, o toque também vira clique de mouse: sem isso, tocar na tela atacaria
+			if ev is InputEventMouseButton and touch_mode():
+				continue
 			# a primeira tecla do teclado pode ser substituída pelo jogador
 			if custom != null and ev is InputEventKey and _first_key(defs[action]) == ev:
 				ev = _key(int(custom))
@@ -340,6 +344,17 @@ func _setup_input() -> void:
 	for pair in [["ui_accept", _joy(JOY_BUTTON_A)], ["ui_cancel", _joy(JOY_BUTTON_B)]]:
 		if InputMap.has_action(pair[0]):
 			InputMap.action_add_event(pair[0], pair[1])
+
+
+## Controles de toque ligados? (configuração: 0 automático, 1 sempre, 2 nunca)
+func touch_mode() -> bool:
+	var mode := int(settings.get("touch_controls", 0))
+	if mode == 1:
+		return true
+	if mode == 2:
+		return false
+	return DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or OS.has_feature("web_android") \
+			or OS.has_feature("web_ios")
 
 
 func _first_key(list: Array) -> InputEvent:
