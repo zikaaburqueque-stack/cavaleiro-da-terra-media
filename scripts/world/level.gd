@@ -727,7 +727,7 @@ func on_boss_defeated(boss_name := "O guardião") -> void:
 		Game.progress.double_jump = true
 		get_tree().create_timer(2.5).timeout.connect(func():
 			if Game.main:
-				Game.main.show_unlock("Pulo Duplo", "A força do Lobo corre em suas botas. Aperte [%s] no ar para pular de novo." % Game.primary_key_name("pular")))
+				Game.main.show_unlock("Pulo Duplo", "O feitiço da Bruxa se desfaz e deixa o Slime mais leve. Aperte [%s] no ar para pular de novo." % Game.primary_key_name("pular")))
 	Game.save_progress()
 	arena_active = false
 	_set_cam_limits(_cam_limits_default)

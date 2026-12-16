@@ -1,0 +1,89 @@
+{
+ "frame_w": 136,
+ "frame_h": 152,
+ "origin": [
+  68,
+  144
+ ],
+ "sub": 3,
+ "anims": {
+  "idle": {
+   "row": 0,
+   "frames": 18,
+   "fps": 18,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "frames": 18,
+   "fps": 21,
+   "loop": true
+  },
+  "roar": {
+   "row": 2,
+   "frames": 18,
+   "fps": 21,
+   "loop": false
+  },
+  "orb_wind": {
+   "row": 3,
+   "frames": 9,
+   "fps": 21,
+   "loop": false
+  },
+  "orbs": {
+   "row": 4,
+   "frames": 12,
+   "fps": 30,
+   "loop": false
+  },
+  "rain_wind": {
+   "row": 5,
+   "frames": 9,
+   "fps": 21,
+   "loop": false
+  },
+  "rain": {
+   "row": 6,
+   "frames": 12,
+   "fps": 24,
+   "loop": false
+  },
+  "lament_wind": {
+   "row": 7,
+   "frames": 9,
+   "fps": 21,
+   "loop": false
+  },
+  "lament": {
+   "row": 8,
+   "frames": 15,
+   "fps": 27,
+   "loop": false
+  },
+  "blink_wind": {
+   "row": 9,
+   "frames": 9,
+   "fps": 24,
+   "loop": false
+  },
+  "blink": {
+   "row": 10,
+   "frames": 12,
+   "fps": 30,
+   "loop": false
+  },
+  "stagger": {
+   "row": 11,
+   "frames": 9,
+   "fps": 24,
+   "loop": false
+  },
+  "death": {
+   "row": 12,
+   "frames": 27,
+   "fps": 18,
+   "loop": false
+  }
+ }
+}

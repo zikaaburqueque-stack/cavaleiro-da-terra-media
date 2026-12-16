@@ -238,7 +238,7 @@ func _state_normal(delta: float) -> void:
 		air_jumps = 1 if Game.progress.double_jump else 0
 	if pressed("pular"):
 		jump_buffer_t = JUMP_BUFFER
-		# pulo duplo (liberado ao vencer o Lobo Sombrio)
+		# pulo duplo (liberado ao vencer a Bruxa do Lamento)
 		if not on_floor and coyote_t <= 0.0 and air_jumps > 0 and not held("baixo"):
 			air_jumps -= 1
 			jump_buffer_t = 0.0

@@ -26,7 +26,7 @@ Vila em Ruínas → Floresta dos Antigos → Minas Profundas → Fortaleza Caíd
 | Região | Destaques | Chefe |
 |---|---|---|
 | Vila em Ruínas | casas, porão secreto, portão com chave | Sentinela do Portão |
-| Floresta dos Antigos | árvores colossais, copa, túnel de raízes, folhas caindo | **Fera das Raízes Antigas** |
+| Floresta dos Antigos | árvores colossais, copa, túnel de raízes, folhas caindo | **Bruxa do Lamento** (flutua, leque de lamentos, chuva de almas, grito e passo sombrio) |
 | Minas Profundas | elevadores, pontes sobre espinhos, túnel com a chave, poeira | — |
 | Fortaleza Caída | muralhas, salão de pilares, torres, sala secreta, chuva | **Guardião da Fortaleza Caída** |
 | Terras Cinzentas | planície queimada, crateras de espinhos, cinzas no vento | — |
@@ -35,10 +35,10 @@ Vila em Ruínas → Floresta dos Antigos → Minas Profundas → Fortaleza Caíd
 Inimigos: Soldado Corrompido, Arqueiro, Saltador Cinzento, **Bruto de Pedra**, **Corvo de Névoa** (voador), **Guardião Blindado** (bloqueia de frente), **Verme das Profundezas** (sai da terra).
 Cada região tem música, cores, cenário de fundo e clima próprios.
 
-**Pulo duplo:** liberado ao derrotar a Fera das Raízes Antigas (aperte pular de novo no ar).
+**Pulo duplo:** liberado ao derrotar a Bruxa do Lamento (aperte pular de novo no ar).
 
 **Relíquias aleatórias:** caem de baús (60% de chance) e de todo chefe; a relíquia é sorteada entre as que você ainda não tem. Use até 2 ao mesmo tempo (troque no estandarte → Relíquias):
-Coração de Brasa (incendeia), Pena do Corvo (mais rápido), Presa da Fera (cura ao derrotar), Olho da Sentinela (críticos), Runa do Eco (habilidades recarregam mais rápido), Escama de Pedra (menos dano), Sino Partido (poção solta um toque que fere), Lâmina Faminta (mais dano com pouca vida).
+Coração de Brasa (incendeia), Pena do Corvo (mais rápido), Presa da Fera (cura ao derrotar), Olho da Sentinela (críticos), Escama de Pedra (menos dano), Sino Partido (poção solta um toque que fere), Lâmina Faminta (mais dano com pouca vida).
 
 ## Etapa 1 (histórico)
 

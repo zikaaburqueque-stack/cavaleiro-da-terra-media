@@ -10,6 +10,7 @@ python3 tools/check_maps.py
 python3 tools/gen_regions.py
 python3 tools/gen_enemies2.py
 python3 tools/gen_wolf_tree.py
+python3 tools/gen_witch.py   # Bruxa do Lamento (chefe da Floresta)
 python3 tools/gen_props.py
 python3 tools/gen_slime.py   # herói (Slime), seus efeitos e ícones — depois de gen_props
 python3 tools/gen_audio.py

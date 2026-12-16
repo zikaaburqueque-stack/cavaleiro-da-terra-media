@@ -605,6 +605,8 @@ func run() -> void:
 			await wait(0.6)
 			var bs = lvl.boss
 			check(bs != null and is_instance_valid(bs), "%s: chefe aparece (%s)" % [rname, bs.display_name if bs else "?"])
+			if rname == "floresta":
+				check(bs != null and bs.display_name == "Bruxa do Lamento", "Floresta: o chefe agora é a Bruxa do Lamento")
 			await wait(3.0)
 			for k in 5:
 				await wait(1.2)
