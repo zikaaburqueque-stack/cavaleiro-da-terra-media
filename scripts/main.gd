@@ -412,6 +412,10 @@ func show_pause() -> void:
 	v.add_child(UI.button("Salvar e voltar ao menu", func():
 		Game.save_progress()
 		show_title()))
+	var dbg := UI.label("versão %s\n%s" % [Game.BUILD, Game.screen_debug], 5, UI.DIM)
+	dbg.autowrap_mode = TextServer.AUTOWRAP_WORD
+	dbg.custom_minimum_size = Vector2(190, 0)
+	v.add_child(dbg)
 	_menu_stack.clear()
 	_open(parts[0])
 

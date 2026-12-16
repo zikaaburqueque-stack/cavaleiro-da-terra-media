@@ -241,9 +241,15 @@ func run() -> void:
 	var t_ev := InputEventScreenTouch.new()
 	t_ev.index = 3
 	# posição na tela real (o jogo é desenhado em 480x270 e esticado para a janela)
-	t_ev.position = get_viewport().get_final_transform() * (main.touch.STICK_CENTER + Vector2(30, 0))
+	t_ev.position = get_viewport().get_final_transform() * main.touch.STICK_CENTER
 	t_ev.pressed = true
 	Input.parse_input_event(t_ev)
+	await wait(0.05)
+	# analógico móvel: nasce onde o dedo encostou e anda arrastando
+	var dr_ev := InputEventScreenDrag.new()
+	dr_ev.index = 3
+	dr_ev.position = get_viewport().get_final_transform() * (main.touch.STICK_CENTER + Vector2(30, 0))
+	Input.parse_input_event(dr_ev)
 	await wait(0.5)
 	check(p.global_position.x > tx0 + 20.0, "analógico de toque anda (%.0f px)" % (p.global_position.x - tx0))
 	t_ev = t_ev.duplicate()
@@ -267,6 +273,10 @@ func run() -> void:
 	pot_ev.pressed = false
 	Input.parse_input_event(pot_ev)
 	await wait(0.05)
+	check(not main.touch.ents.habilidade1.b.visible, "habilidades ficam guardadas num botão só")
+	main.touch._show_abilities(true)
+	check(main.touch.ents.habilidade4.b.visible, "botão de habilidades abre as 4")
+	main.touch._show_abilities(false)
 	main.touch.start_edit()
 	check(get_tree().paused and main.touch.editing, "editor de botões abre e pausa o jogo")
 	main.touch._move_to("atacar", Vector2(400, 200))

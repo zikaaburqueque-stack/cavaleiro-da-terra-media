@@ -27,7 +27,9 @@ signal progress_changed
 signal settings_changed
 
 var autotest := false
-var challenge := false  # Arena de Desafio: nada é salvo, só o recorde de ondas
+var challenge := false
+var screen_debug := ""  # medidas da tela (aparece pequeno no menu de pausa)
+const BUILD := "16/12 09h40"  # Arena de Desafio: nada é salvo, só o recorde de ondas
 var save_path := SAVE_PATH
 var progress: Dictionary = {}
 var settings: Dictionary = {}
@@ -321,13 +323,39 @@ func fit_screen() -> void:
 	if OS.has_feature("web"):
 		# no navegador do celular o tamanho que o Godot recebe às vezes fica atrasado;
 		# perguntamos direto à página qual é o tamanho visível agora
-		var jw = JavaScriptBridge.eval("window.innerWidth", true)
-		var jh = JavaScriptBridge.eval("window.innerHeight", true)
-		if jw != null and jh != null and float(jh) > 0.0:
-			ratio = float(jw) / float(jh)
-	var w := clampi(int(round(270.0 * ratio)), 480, MAX_VIEW_W)
-	if win.content_scale_size != Vector2i(w, 270):
-		win.content_scale_size = Vector2i(w, 270)
+		var info = JavaScriptBridge.eval("""(function(){
+			var c = document.querySelector('canvas');
+			var fs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+			var vv = window.visualViewport;
+			return JSON.stringify({iw: window.innerWidth, ih: window.innerHeight,
+				vw: vv ? vv.width : 0, vh: vv ? vv.height : 0,
+				sw: screen.width, sh: screen.height, fs: fs,
+				cw: c ? c.clientWidth : 0, ch: c ? c.clientHeight : 0,
+				dpr: window.devicePixelRatio || 1});
+		})()""", true)
+		if info != null:
+			var d = JSON.parse_string(String(info))
+			if d is Dictionary:
+				var pw := float(d.get("iw", 0))
+				var ph := float(d.get("ih", 0))
+				if float(d.get("vw", 0)) > 0.0 and float(d.get("vh", 0)) > 0.0:
+					pw = float(d.vw)
+					ph = float(d.vh)
+				if bool(d.get("fs", false)) and float(d.get("sh", 0)) > 0.0:
+					var sw := maxf(float(d.sw), float(d.sh))
+					var sh := minf(float(d.sw), float(d.sh))
+					if pw > ph:
+						pw = sw
+						ph = sh
+				if ph > 0.0:
+					ratio = pw / ph
+				screen_debug = "janela %dx%d  página %dx%d  tela %dx%d  canvas %dx%d  %s" % [sz.x, sz.y, int(pw), int(ph),
+						int(float(d.get("sw", 0))), int(float(d.get("sh", 0))), int(float(d.get("cw", 0))), int(float(d.get("ch", 0))),
+						"cheia" if bool(d.get("fs", false)) else "normal"]
+	var view_w := clampi(int(round(270.0 * ratio)), 480, MAX_VIEW_W)
+	if win.content_scale_size != Vector2i(view_w, 270):
+		win.content_scale_size = Vector2i(view_w, 270)
+	screen_debug = screen_debug.split("  jogo")[0] + "  jogo %dx270" % view_w
 
 
 ## No navegador, a tela cheia só pode ser pedida durante um toque/clique do jogador,
