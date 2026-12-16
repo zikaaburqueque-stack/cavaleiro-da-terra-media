@@ -532,6 +532,6 @@ def boss_sheet():
 
 
 if __name__ == '__main__':
-    knight_sheets()
+    # o herói agora é o Slime: tools/gen_slime.py gera as folhas dele
     enemy_sheets()
     boss_sheet()

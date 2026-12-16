@@ -465,10 +465,39 @@ func show_forge(back: Callable, can_buy: bool) -> void:
 	info.add_child(UI.label("Moedas: ∞ (ilimitadas)" if Game.INFINITE_COINS else "Moedas: %d" % int(Game.progress.coins), 7, UI.GOLD))
 	top.add_child(info)
 	v.add_child(top)
+	# os 10 níveis: cada um libera um ataque novo do Espadão
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(350, 130)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 3)
+	scroll.add_child(list)
+	v.add_child(scroll)
+	var icons := {}
+	for ab in d.habilidades:
+		icons[int(ab.nivel)] = String(ab.icone)
+	for n in d.niveis:
+		var nv := int(n.nivel)
+		var unlocked := lvl >= nv
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var ic := UI.icon("res://assets/%s.png" % icons.get(nv, d.icone))
+		ic.modulate.a = 1.0 if unlocked else 0.35
+		row.add_child(ic)
+		var col := VBoxContainer.new()
+		var key := Game.primary_key_name(String(n.tecla))
+		var how := String(n.get("teclas", "%s")) % key
+		var cor := UI.PARCH if unlocked else UI.DIM
+		col.add_child(UI.label("Nv %d — %s [%s]%s" % [nv, n.nome, how, "" if unlocked else "  (bloqueado)"], 8, UI.GOLD if nv == lvl else cor, true))
+		col.add_child(UI.wrap_label(String(n.desc), 280, 6, cor))
+		if n.has("bonus"):
+			col.add_child(UI.wrap_label("+ " + String(n.bonus), 280, 6, Color(0.6, 0.95, 0.9) if unlocked else UI.DIM))
+		row.add_child(col)
+		list.add_child(row)
 	if lvl < Game.MAX_WEAPON_LEVEL:
-		var up: Dictionary = d.melhorias[lvl - 1]
-		v.add_child(UI.wrap_label("Próximo nível: " + String(up.desc), 340, 7, Color(0.75, 0.9, 0.75)))
-		var cost := 0 if Game.INFINITE_COINS else int(up.custo)
+		var nx: Dictionary = d.niveis[lvl]
+		v.add_child(UI.wrap_label("Próximo nível: %s (+dano)" % String(nx.nome), 340, 7, Color(0.75, 0.9, 0.75)))
+		var cost := 0 if Game.INFINITE_COINS else 60 * lvl
 		var b := UI.button("Melhorar para o nível %d" % (lvl + 1) + ("" if Game.INFINITE_COINS else " (%d moedas)" % cost), func():
 			if int(Game.progress.coins) >= cost:
 				Game.progress.coins = int(Game.progress.coins) - cost
@@ -483,7 +512,7 @@ func show_forge(back: Callable, can_buy: bool) -> void:
 		if not can_buy:
 			v.add_child(UI.label("Melhorias só na forja de um estandarte ([%s] para descansar)." % Game.primary_key_name("interagir"), 6, UI.DIM))
 	else:
-		v.add_child(UI.label("Nível máximo.", 8, UI.GOLD))
+		v.add_child(UI.label("Nível máximo — todos os ataques liberados.", 8, UI.GOLD))
 	v.add_child(UI.button("Voltar", func(): back.call()))
 	_menu_stack.clear()
 	_menu_stack.append(back)
@@ -524,7 +553,7 @@ func show_shop(back: Callable, tab: String) -> void:
 				var prev := TextureRect.new()
 				var at := AtlasTexture.new()
 				at.atlas = Game.tex("res://assets/characters/knight_espadao%s.png" % String(a.sheet))
-				at.region = Rect2(12, 18, 56, 56)
+				at.region = Rect2(36, 52, 72, 52)
 				prev.texture = at
 				prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -682,7 +711,7 @@ func show_unlock(titulo: String, texto: String) -> void:
 func show_journal(back: Callable) -> void:
 	var parts := _centered_panel(340)
 	var v: VBoxContainer = parts[1]
-	v.add_child(_title_label("Diário de Aldren", 12))
+	v.add_child(_title_label("Diário de Pingo", 12))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(320, 150)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -868,7 +897,7 @@ func show_stage_complete() -> void:
 	var parts := _centered_panel(320)
 	var v: VBoxContainer = parts[1]
 	v.add_child(_title_label("Vila em Ruínas — concluída", 13))
-	v.add_child(UI.wrap_label("Aldren deixa Brumália para trás. Além do arco, as árvores colossais da Floresta dos Antigos esperam — e algo antigo se mexe sob suas raízes.", 300, 8))
+	v.add_child(UI.wrap_label("Pingo deixa Brumália para trás. Além do arco, as árvores colossais da Floresta dos Antigos esperam — e algo antigo se mexe sob suas raízes.", 300, 8))
 	var mins := int(float(Game.progress.playtime) / 60.0)
 	v.add_child(UI.label("Tempo: %d min   Nível do Espadão: %d   Quedas: %d" % [mins, Game.weapon_level("espadao"), int(Game.progress.deaths)], 7, UI.DIM))
 	v.add_child(UI.wrap_label("Fim da Etapa 1. A Floresta dos Antigos chega na próxima etapa do desenvolvimento.", 300, 7, UI.GOLD))

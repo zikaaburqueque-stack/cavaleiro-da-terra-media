@@ -87,113 +87,125 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | summon | 18 | 27 | não |
 | death | 24 | 21 | não |
 
-### `assets/characters/knight_espadao.png` — quadro 80×80 px, pivô [39, 71]
+### `assets/characters/knight_espadao.png` — quadro 144×112 px, pivô [72, 100]
 
 | Animação | Quadros | fps | Repete |
 |---|---|---|---|
 | idle | 24 | 21 | sim |
-| run | 24 | 39 | sim |
+| run | 24 | 36 | sim |
 | run_start | 9 | 42 | não |
 | run_stop | 9 | 36 | não |
 | jump | 6 | 30 | não |
-| fall | 6 | 30 | sim |
+| fall | 6 | 24 | sim |
 | land | 9 | 48 | não |
 | hurt | 9 | 36 | não |
-| death | 24 | 27 | não |
 | interact | 12 | 36 | não |
 | use_item | 15 | 27 | não |
 | climb | 12 | 27 | sim |
-| atk1 | 21 | 42 | não |
-| atk2 | 24 | 39 | não |
-| air | 18 | 42 | não |
+| death | 24 | 27 | não |
+| atk1 | 21 | 48 | não |
+| atk2 | 21 | 45 | não |
+| atk3 | 24 | 42 | não |
+| heavy | 27 | 39 | não |
+| counter | 18 | 54 | não |
+| uppercut | 21 | 45 | não |
 | charge | 12 | 30 | sim |
 | charge_rel | 21 | 48 | não |
 | ab1 | 27 | 42 | não |
-| ab2 | 30 | 45 | não |
+| ab2 | 30 | 48 | não |
 | ab3 | 30 | 48 | não |
 | ab4 | 42 | 42 | não |
-| dodge | 18 | 66 | não |
+| dodge | 21 | 66 | não |
 
-### `assets/characters/knight_espadao_bronze.png` — quadro 80×80 px, pivô [39, 71]
+### `assets/characters/knight_espadao_bronze.png` — quadro 144×112 px, pivô [72, 100]
 
 | Animação | Quadros | fps | Repete |
 |---|---|---|---|
 | idle | 24 | 21 | sim |
-| run | 24 | 39 | sim |
+| run | 24 | 36 | sim |
 | run_start | 9 | 42 | não |
 | run_stop | 9 | 36 | não |
 | jump | 6 | 30 | não |
-| fall | 6 | 30 | sim |
+| fall | 6 | 24 | sim |
 | land | 9 | 48 | não |
 | hurt | 9 | 36 | não |
-| death | 24 | 27 | não |
 | interact | 12 | 36 | não |
 | use_item | 15 | 27 | não |
 | climb | 12 | 27 | sim |
-| atk1 | 21 | 42 | não |
-| atk2 | 24 | 39 | não |
-| air | 18 | 42 | não |
+| death | 24 | 27 | não |
+| atk1 | 21 | 48 | não |
+| atk2 | 21 | 45 | não |
+| atk3 | 24 | 42 | não |
+| heavy | 27 | 39 | não |
+| counter | 18 | 54 | não |
+| uppercut | 21 | 45 | não |
 | charge | 12 | 30 | sim |
 | charge_rel | 21 | 48 | não |
 | ab1 | 27 | 42 | não |
-| ab2 | 30 | 45 | não |
+| ab2 | 30 | 48 | não |
 | ab3 | 30 | 48 | não |
 | ab4 | 42 | 42 | não |
-| dodge | 18 | 66 | não |
+| dodge | 21 | 66 | não |
 
-### `assets/characters/knight_espadao_negra.png` — quadro 80×80 px, pivô [39, 71]
+### `assets/characters/knight_espadao_negra.png` — quadro 144×112 px, pivô [72, 100]
 
 | Animação | Quadros | fps | Repete |
 |---|---|---|---|
 | idle | 24 | 21 | sim |
-| run | 24 | 39 | sim |
+| run | 24 | 36 | sim |
 | run_start | 9 | 42 | não |
 | run_stop | 9 | 36 | não |
 | jump | 6 | 30 | não |
-| fall | 6 | 30 | sim |
+| fall | 6 | 24 | sim |
 | land | 9 | 48 | não |
 | hurt | 9 | 36 | não |
-| death | 24 | 27 | não |
 | interact | 12 | 36 | não |
 | use_item | 15 | 27 | não |
 | climb | 12 | 27 | sim |
-| atk1 | 21 | 42 | não |
-| atk2 | 24 | 39 | não |
-| air | 18 | 42 | não |
+| death | 24 | 27 | não |
+| atk1 | 21 | 48 | não |
+| atk2 | 21 | 45 | não |
+| atk3 | 24 | 42 | não |
+| heavy | 27 | 39 | não |
+| counter | 18 | 54 | não |
+| uppercut | 21 | 45 | não |
 | charge | 12 | 30 | sim |
 | charge_rel | 21 | 48 | não |
 | ab1 | 27 | 42 | não |
-| ab2 | 30 | 45 | não |
+| ab2 | 30 | 48 | não |
 | ab3 | 30 | 48 | não |
 | ab4 | 42 | 42 | não |
-| dodge | 18 | 66 | não |
+| dodge | 21 | 66 | não |
 
-### `assets/characters/knight_espadao_real.png` — quadro 80×80 px, pivô [39, 71]
+### `assets/characters/knight_espadao_real.png` — quadro 144×112 px, pivô [72, 100]
 
 | Animação | Quadros | fps | Repete |
 |---|---|---|---|
 | idle | 24 | 21 | sim |
-| run | 24 | 39 | sim |
+| run | 24 | 36 | sim |
 | run_start | 9 | 42 | não |
 | run_stop | 9 | 36 | não |
 | jump | 6 | 30 | não |
-| fall | 6 | 30 | sim |
+| fall | 6 | 24 | sim |
 | land | 9 | 48 | não |
 | hurt | 9 | 36 | não |
-| death | 24 | 27 | não |
 | interact | 12 | 36 | não |
 | use_item | 15 | 27 | não |
 | climb | 12 | 27 | sim |
-| atk1 | 21 | 42 | não |
-| atk2 | 24 | 39 | não |
-| air | 18 | 42 | não |
+| death | 24 | 27 | não |
+| atk1 | 21 | 48 | não |
+| atk2 | 21 | 45 | não |
+| atk3 | 24 | 42 | não |
+| heavy | 27 | 39 | não |
+| counter | 18 | 54 | não |
+| uppercut | 21 | 45 | não |
 | charge | 12 | 30 | sim |
 | charge_rel | 21 | 48 | não |
 | ab1 | 27 | 42 | não |
-| ab2 | 30 | 45 | não |
+| ab2 | 30 | 48 | não |
 | ab3 | 30 | 48 | não |
 | ab4 | 42 | 42 | não |
-| dodge | 18 | 66 | não |
+| dodge | 21 | 66 | não |
 
 ### `assets/enemies/arqueiro.png` — quadro 64×64 px, pivô [31, 57]
 
@@ -379,6 +391,10 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | `assets/ui/key.png` | 14×8 | 1 | 1 | sim |
 | `assets/ui/panel.png` | 24×24 | 1 | 1 | sim |
 | `assets/ui/select.png` | 24×24 | 1 | 1 | sim |
+| `assets/effects/goo_splash.png` | 40×28 | 6 | 18 | não |
+| `assets/effects/thrust_slime.png` | 80×24 | 4 | 22 | não |
+| `assets/effects/colossal_slash.png` | 240×120 | 7 | 18 | não |
+| `assets/effects/colossal_cut.png` | 48×72 | 6 | 20 | não |
 
 ## Cenário
 

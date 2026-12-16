@@ -50,3 +50,21 @@ Também foi conferido no navegador (GitHub Pages): tela inicial, escolha de esti
 - 15/12/2026 — a pedido do Léo: retiradas as armas Orbe, Adaga e Escudo; o Espadão passou a ter 4 níveis com 4 habilidades; moedas ilimitadas.
 
 Nada do que está na tabela acima foi declarado como pronto.
+
+## 16/12/2026 — Slime e Espadão com 10 níveis
+
+Teste automático (`godot --headless --path . -- --autotest`): **171 verificações ok, 0 falhas**.
+
+Novas verificações: folha do Slime carregada com todos os golpes; sem animação nem ataque aéreo
+(atacar no ar não faz nada); 10 níveis com 10 ataques diferentes; Nv1 Corte Leve acerta; Golpe Pesado
+bloqueado no Nv1 e liberado no Nv2 (toque); sem Combo Triplo antes do Nv3 e atk1 → atk2 → atk3 no Nv3;
+Contra-Golpe logo depois da esquiva (Nv4); carregar e soltar o Ataque Carregado (Nv5); Corte Ascendente
+bloqueado no Nv7 e liberado no Nv8; Impacto no Chão e Lâmina Colossal bloqueados no Nv5; as 4 habilidades
+causam dano no Nv10; golpe final depois do Combo Triplo.
+
+Também conferido com capturas de tela do jogo rodando (Godot com tela virtual): parado, Corte Leve,
+Golpe Pesado, Corte Ascendente, Investida Gelatinosa, Redemoinho e Lâmina Colossal.
+
+Limitações conhecidas: os inimigos, chefes e cenários ainda são os de antes — trocá-los pelos da arte de
+referência (Soldados Corrompidos, Bestas das Sombras, Criaturas do Pântano, Construtos Antigos, Senhor da
+Fortaleza, Bruxa do Lamento, Colosso Esquecido, Serpente e os 6 cenários novos) fica para as próximas etapas.

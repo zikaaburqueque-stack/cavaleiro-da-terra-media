@@ -1,48 +1,98 @@
 extends "res://scripts/weapons/weapon_base.gd"
-## ESPADÃO — força e impacto. Combo pesado de 2 golpes, mergulho aéreo com impacto no pouso,
-## golpe carregado (segure o botão secundário) e quatro habilidades, uma por nível:
-## Impacto Sísmico (Nv1), Corte Devastador (Nv2), Vendaval de Aço (Nv3) e Queda do Sol (Nv4).
+## ESPADÃO — a única arma do Slime. Dez níveis, cada um libera um ataque novo:
+## Nv1 Corte Leve · Nv2 Golpe Pesado · Nv3 Combo Triplo · Nv4 Contra-Golpe · Nv5 Ataque Carregado
+## Nv6 Impacto no Chão (Q) · Nv7 Investida Gelatinosa (R) · Nv8 Corte Ascendente (cima + atacar)
+## Nv9 Redemoinho (C) · Nv10 Lâmina Colossal (V). Sem ataque aéreo (pedido do Léo).
 
 var charge_t := 0.0
 var _charge_full := false
-var _plunge_phase := 0
 var _slam_done := false
 var _last_frame := -1
 var _fury_phase := 0
 var _spin_cycle := 0
-var _rays: Array = []  # raios de sol pendentes: {"alvo", "pos", "t", "fase"}
+var _rays: Array = []  # cortes pendentes da Lâmina Colossal: {"alvo", "pos", "t", "fase"}
 const SPIN_CYCLES := 3
 const RAY_LIMIT := 8
+const TAP_TIME := 0.2  # soltar o botão secundário antes disso = Golpe Pesado
 
 
 func charge_time() -> float:
-	return 0.9 if lv() < 3 else 0.6
+	return 0.8
+
+
+## Tenta usar um ataque; se o nível ainda não chegou, avisa qual nível precisa.
+func _locked(nivel: int, nome: String) -> bool:
+	if lv() >= nivel:
+		return false
+	if Game.main:
+		Game.main.toast("%s: melhore o Espadão na forja (nível %d)." % [nome, nivel])
+	Sfx.play("ui_back", -6.0)
+	return true
 
 
 func on_attack() -> void:
-	if p.is_on_floor():
-		start_attack("atk1")
-	else:
-		_start_plunge()
+	if not p.is_on_floor():
+		return  # sem ataque aéreo
+	if p.opportunity_t > 0.0 and lv() >= 4:
+		p.opportunity_t = 0.0
+		start_attack("counter")
+		p.flash(0.5, Color(0.7, 1.0, 0.95))
+		return
+	if p.held("cima") and lv() >= 8:
+		start_attack("uppercut")
+		return
+	start_attack("atk1")
+
+
+func combo_next(nome: String) -> String:
+	## Combo Triplo só a partir do nível 3; antes disso, atacar de novo repete o Corte Leve.
+	if lv() < 3:
+		return "atk1"
+	return nome
 
 
 func on_secondary() -> void:
 	if not p.is_on_floor():
+		return
+	if _locked(2, "Golpe Pesado"):
+		return
+	if lv() < 5:
+		start_attack("heavy")
 		return
 	cur = "charge"
 	charge_t = 0.0
 	_charge_full = false
 	p.set_state("charge")
 	p.play("charge", true)
-	Sfx.play("espadao_swing", -10.0)
+
+
+func attack_started(n: String) -> void:
+	if n == "uppercut":
+		p.velocity.y = -150.0
+	elif n == "counter":
+		p.invuln = maxf(p.invuln, 0.2)
+
+
+## Bônus das melhorias do espadão (Gume Afiado, Lâmina Pesada, Corte Devastador).
+func bonus_mult() -> float:
+	var m := 1.0
+	if cur in ["atk1", "atk2", "atk3"] and lv() >= 3:
+		m *= 1.15
+	if cur == "charge_rel" and lv() >= 5:
+		m *= 1.15
+	if cur == "heavy" and lv() >= 7:
+		m *= 1.2
+	return m
+
+
+func stun_mult() -> float:
+	return 1.3 if lv() >= 8 else 1.0  # Força do Gigante
 
 
 func update_custom(delta: float) -> void:
 	match p.state:
 		"charge":
 			_update_charge(delta)
-		"plunge":
-			_update_plunge(delta)
 		_:
 			end_action()
 
@@ -51,7 +101,10 @@ func _update_charge(delta: float) -> void:
 	p.apply_gravity(delta)
 	p.velocity.x = move_toward(p.velocity.x, 0, 1600 * delta)
 	charge_t += delta
-	if not _charge_full and charge_t >= charge_time():
+	if charge_t > TAP_TIME and not _sfx_done:
+		_sfx_done = true
+		Sfx.play("espadao_swing", -10.0)
+	if not _charge_full and charge_t >= TAP_TIME + charge_time():
 		_charge_full = true
 		p.flash(0.9, Color(1, 0.85, 0.5))
 		Sfx.play("telegraph", -4.0)
@@ -62,62 +115,33 @@ func _update_charge(delta: float) -> void:
 		p._start_dodge()
 		return
 	if not p.held("secundario"):
-		var k := clampf(charge_t / charge_time(), 0.0, 1.0)
+		if charge_t < TAP_TIME:
+			start_attack("heavy")
+			return
+		var k := clampf((charge_t - TAP_TIME) / charge_time(), 0.0, 1.0)
 		start_attack("charge_rel")
 		# dano proporcional à carga
 		atk = atk.duplicate()
 		atk.dano = lerpf(float(atk.dano), float(atk.dano_max), k)
 		if k >= 1.0:
 			atk.atordoa = 1.0
+			atk.ondas = lv() >= 6  # Ondas Crescentes
 
 
-func _start_plunge() -> void:
-	cur = "plunge"
-	atk = data.ataques.air
-	hit_list = []
-	_plunge_phase = 0
-	p.set_state("plunge")
-	p.play("air", true)
-	p.velocity = Vector2(p.velocity.x * 0.3, -90)
-
-
-func _update_plunge(delta: float) -> void:
-	if _plunge_phase == 0:
-		p.velocity.y = move_toward(p.velocity.y, 0, 900 * delta)
-		p.velocity.x = move_toward(p.velocity.x, 0, 600 * delta)
-		if p.state_t > 0.16:
-			_plunge_phase = 1
-			Sfx.play("espadao_swing", -4.0)
-	elif _plunge_phase == 1:
-		p.velocity.y = 520
-		p.velocity.x = 0
-		if p.kf() >= 4:
-			p.sprite.pause()
-		do_strike(atk.box, float(atk.dano), Vector2(atk.kb[0], atk.kb[1]), float(atk.atordoa), "impacto")
-		if p.is_on_floor():
-			_plunge_land()
-	else:
-		p.apply_gravity(delta)
-		p.velocity.x = 0
-		if p.state_t > 0.32:
-			end_action()
-
-
-func _plunge_land() -> void:
-	_plunge_phase = 2
-	p.state_t = 0.0
-	p.set_kf(5)
-	p.sprite.play("air")
-	p.set_kf(5)
-	var pa: Dictionary = data.ataques.pouso
-	hit_list = []
-	do_strike(pa.box, float(pa.dano), Vector2(pa.kb[0], pa.kb[1]), float(pa.atordoa), "impacto")
-	Sfx.play("espadao_slam")
-	if level():
-		level().add_shake(4.0)
-		level().fx("effects/shockwave_stone", p.global_position + Vector2(14, -14), false)
-		level().fx("effects/shockwave_stone", p.global_position + Vector2(-14, -14), true)
-		level().fx("effects/dust", p.global_position + Vector2(0, -6))
+## Efeitos extras no momento do impacto de alguns golpes.
+func on_active_frame() -> void:
+	if cur == "heavy" or cur == "atk3":
+		if level():
+			level().add_shake(3.5 if cur == "heavy" else 2.0)
+			level().fx("effects/dust", p.global_position + Vector2(40 * p.facing, -6), p.facing < 0)
+			level().fx("effects/goo_splash", p.global_position + Vector2(4 * p.facing, -10), p.facing < 0, true)
+		if cur == "heavy":
+			Sfx.play("espadao_slam", -4.0)
+	elif cur == "charge_rel" and atk.get("ondas", false):
+		ground_waves("wave_stone", float(atk.dano) * 0.5, 240.0, 170.0)
+	elif cur == "counter" or cur == "uppercut":
+		if level():
+			level().fx("effects/goo_splash", p.global_position + Vector2(-6 * p.facing, -8), p.facing < 0, true)
 
 
 func ability_started(i: int) -> void:
@@ -157,7 +181,7 @@ func update_ability(delta: float) -> void:
 				level().hit_stop(0.06)
 			hit_list = []
 			do_strike([0, -10, 48, 22], float(ab.dano), Vector2(160, -220), 0.6, "impacto")
-			var dist := 150.0 if lv() < 3 else 220.0
+			var dist := 160.0 if lv() < 9 else 240.0  # Nv9: ondas mais longas
 			ground_waves("wave_stone", float(ab.dano) * 0.8, 230.0, dist)
 	else:
 		# Corte Devastador: investida imparável
@@ -245,8 +269,8 @@ func _wind_fx() -> void:
 			fx_node.speed_scale = 1.1
 
 
-## Queda do Sol (Nv4): no chão, ergue a espada para o céu e a crava no chão. A luz explode
-## em volta e raios de sol caem sobre cada inimigo que está na tela.
+## Lâmina Colossal (Nv10): ergue o espadão, que cresce e brilha; o corte gigante atravessa a
+## tela e cada inimigo à vista leva um corte (três nos chefes).
 func _update_fury(delta: float) -> void:
 	p.apply_gravity(delta)
 	p.velocity.x = move_toward(p.velocity.x, 0, 1600 * delta)
@@ -256,7 +280,7 @@ func _update_fury(delta: float) -> void:
 		if f >= 3 and not _sfx_done:
 			_sfx_done = true
 			Sfx.play("checkpoint", -4.0)
-			p.flash(0.8, Color(1, 0.9, 0.55))
+			p.flash(0.8, Color(1, 0.95, 0.7))
 			if level():
 				level().fx("effects/flare", p.global_position + Vector2(8 * p.facing, -62), false, true)
 		if f >= 7:
@@ -275,18 +299,21 @@ func _sun_impact() -> void:
 	_fury_phase = 1
 	var ab: Dictionary = data.habilidades[3]
 	hit_list = []
-	do_strike([0, -22, 110, 50], float(ab.dano) * 0.6, Vector2(240, -220), 0.8, "impacto", {"imparavel": true})
+	do_strike([60, -30, 180, 70], float(ab.dano) * 0.6, Vector2(240, -220), 0.8, "impacto", {"imparavel": true})
 	Sfx.play("boss_slam")
 	Sfx.play("shockwave", -2.0)
 	if level():
 		level().add_shake(7.0)
 		level().hit_stop(0.07)
-		level().fx("effects/sun_burst", p.global_position + Vector2(0, -24), false, true)
+		var big = level().fx("effects/colossal_slash", p.global_position + Vector2(70 * p.facing, -40), p.facing < 0, true)
+		if big:
+			big.follow = p
+			big.follow_offset = Vector2(70 * p.facing, -40)
 		level().fx("effects/shockwave", p.global_position + Vector2(20, -12), false, true)
 		level().fx("effects/shockwave", p.global_position + Vector2(-20, -12), true, true)
 		level().fx("effects/dust", p.global_position + Vector2(16, -6))
 		level().fx("effects/dust", p.global_position + Vector2(-16, -6), true)
-	# um raio para cada inimigo visível (três no chefe); sem inimigos, raios em volta do herói
+	# um corte para cada inimigo visível (três no chefe); sem inimigos, cortes em volta do slime
 	var view := Rect2(p.global_position - Vector2(320, 200), Vector2(640, 320))
 	if level() and level().camera:
 		var vs: Vector2 = p.get_viewport_rect().size
@@ -315,21 +342,16 @@ func _update_rays(delta: float) -> void:
 			r.pos = r.alvo.global_position
 		if r.fase == 0 and r.t <= 0.0:
 			r.fase = 1
-			r.t = 0.16  # o raio leva um instante para chegar ao chão
+			r.t = 0.1  # o corte leva um instante para fechar
 			if level():
-				level().fx("effects/sun_ray", r.pos + Vector2(0, -86), false, true)
+				level().fx("effects/colossal_cut", r.pos + Vector2(0, -24), randf() < 0.5, true)
 		elif r.fase == 1 and r.t <= 0.0:
 			r.fase = 2
 			hit_list = []
-			var info := make_info(float(ab.dano) * 0.55, Vector2(0, -160), 0.6, "magia")
+			var info := make_info(float(ab.dano) * 0.55, Vector2(0, -160), 0.6, "corte")
 			info.imparavel = true
 			strike_rect(Rect2(r.pos + Vector2(-14, -48), Vector2(28, 52)), info)
 			Sfx.play("shockwave", -8.0, 0.15)
 			if level():
 				level().add_shake(2.5)
 	_rays = _rays.filter(func(r): return r.fase < 2)
-
-
-func on_landed() -> void:
-	if p.state == "plunge" and _plunge_phase == 1:
-		_plunge_land()

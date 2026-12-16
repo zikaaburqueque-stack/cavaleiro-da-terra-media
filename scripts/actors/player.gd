@@ -1,5 +1,5 @@
 extends "res://scripts/actors/actor.gd"
-## O cavaleiro Aldren: movimentação, esquiva, escadas, interação, dano e troca de armas.
+## O herói — o Slime aventureiro: movimentação, esquiva, escadas, interação, dano e troca de armas.
 ## A lógica do Espadão (única arma) fica em scripts/weapons/espadao.gd.
 
 const Combat = preload("res://scripts/combat/combat.gd")
@@ -63,7 +63,7 @@ func _ready() -> void:
 	team = "player"
 	add_to_group("player")
 	z_index = 1
-	hurt_size = Vector2(12, 28)
+	hurt_size = Vector2(18, 24)
 	setup_body(Vector2(12, 28), Game.L_PLAYER)
 	for w in Game.WEAPON_ORDER:
 		weapons[w] = WEAPON_SCRIPTS[w].new(self, w)
@@ -348,6 +348,8 @@ func _trail(delta: float) -> void:
 	var fast := state == "dodge" or state == "plunge"
 	if state == "ability" and weapon and weapon.cur in ["ab2", "ab4"]:
 		fast = true
+	if state == "attack" and weapon and weapon.cur == "counter":
+		fast = true
 	if state == "attack" and weapon and weapon.cur == "charge_rel":
 		fast = true
 	_ghost_t -= delta
@@ -465,7 +467,7 @@ func _start_dodge() -> void:
 	set_facing(dodge_dir)
 	set_state("dodge")
 	invuln = DODGE_IFRAMES
-	dodge_cd = DODGE_COOLDOWN * (1.0 - 0.2 * Game.shop_level("agilidade")) + DODGE_TIME
+	dodge_cd = DODGE_COOLDOWN * (1.0 - 0.2 * Game.shop_level("agilidade")) * (0.8 if Game.weapon_level(weapon_id) >= 4 else 1.0) + DODGE_TIME
 	play("dodge", true)
 	squash(1.15, 0.88)
 	Sfx.play("dodge", -3.0)

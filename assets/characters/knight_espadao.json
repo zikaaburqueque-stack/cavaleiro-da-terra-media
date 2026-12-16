@@ -1,141 +1,160 @@
 {
- "frame_w": 80,
- "frame_h": 80,
+ "frame_w": 144,
+ "frame_h": 112,
  "origin": [
-  39,
-  71
+  72,
+  100
  ],
  "sub": 3,
+ "wrap": 28,
  "anims": {
   "idle": {
-   "row": 0,
+   "start": 0,
    "frames": 24,
    "fps": 21,
    "loop": true
   },
   "run": {
-   "row": 1,
+   "start": 24,
    "frames": 24,
-   "fps": 39,
+   "fps": 36,
    "loop": true
   },
   "run_start": {
-   "row": 2,
+   "start": 48,
    "frames": 9,
    "fps": 42,
    "loop": false
   },
   "run_stop": {
-   "row": 3,
+   "start": 57,
    "frames": 9,
    "fps": 36,
    "loop": false
   },
   "jump": {
-   "row": 4,
+   "start": 66,
    "frames": 6,
    "fps": 30,
    "loop": false
   },
   "fall": {
-   "row": 5,
+   "start": 72,
    "frames": 6,
-   "fps": 30,
+   "fps": 24,
    "loop": true
   },
   "land": {
-   "row": 6,
+   "start": 78,
    "frames": 9,
    "fps": 48,
    "loop": false
   },
   "hurt": {
-   "row": 7,
+   "start": 87,
    "frames": 9,
    "fps": 36,
    "loop": false
   },
-  "death": {
-   "row": 8,
-   "frames": 24,
-   "fps": 27,
-   "loop": false
-  },
   "interact": {
-   "row": 9,
+   "start": 96,
    "frames": 12,
    "fps": 36,
    "loop": false
   },
   "use_item": {
-   "row": 10,
+   "start": 108,
    "frames": 15,
    "fps": 27,
    "loop": false
   },
   "climb": {
-   "row": 11,
+   "start": 123,
    "frames": 12,
    "fps": 27,
    "loop": true
   },
+  "death": {
+   "start": 135,
+   "frames": 24,
+   "fps": 27,
+   "loop": false
+  },
   "atk1": {
-   "row": 12,
+   "start": 159,
    "frames": 21,
-   "fps": 42,
+   "fps": 48,
    "loop": false
   },
   "atk2": {
-   "row": 13,
-   "frames": 24,
-   "fps": 39,
+   "start": 180,
+   "frames": 21,
+   "fps": 45,
    "loop": false
   },
-  "air": {
-   "row": 14,
-   "frames": 18,
+  "atk3": {
+   "start": 201,
+   "frames": 24,
    "fps": 42,
    "loop": false
   },
+  "heavy": {
+   "start": 225,
+   "frames": 27,
+   "fps": 39,
+   "loop": false
+  },
+  "counter": {
+   "start": 252,
+   "frames": 18,
+   "fps": 54,
+   "loop": false
+  },
+  "uppercut": {
+   "start": 270,
+   "frames": 21,
+   "fps": 45,
+   "loop": false
+  },
   "charge": {
-   "row": 15,
+   "start": 291,
    "frames": 12,
    "fps": 30,
    "loop": true
   },
   "charge_rel": {
-   "row": 16,
+   "start": 303,
    "frames": 21,
    "fps": 48,
    "loop": false
   },
   "ab1": {
-   "row": 17,
+   "start": 324,
    "frames": 27,
    "fps": 42,
    "loop": false
   },
   "ab2": {
-   "row": 18,
+   "start": 351,
    "frames": 30,
-   "fps": 45,
+   "fps": 48,
    "loop": false
   },
   "ab3": {
-   "row": 19,
+   "start": 381,
    "frames": 30,
    "fps": 48,
    "loop": false
   },
   "ab4": {
-   "row": 20,
+   "start": 411,
    "frames": 42,
    "fps": 42,
    "loop": false
   },
   "dodge": {
-   "row": 21,
-   "frames": 18,
+   "start": 453,
+   "frames": 21,
    "fps": 66,
    "loop": false
   }

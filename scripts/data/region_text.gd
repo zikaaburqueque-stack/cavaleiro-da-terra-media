@@ -80,6 +80,6 @@ const LORE := {
 	],
 }
 
-const JOURNAL_INTRO := "Sou Aldren, último cavaleiro da Ordem do Sol Partido. A Coroa caiu, as estradas foram abandonadas e a corrupção avança a partir das Minas Profundas. Devo atravessar o reino, recuperar as relíquias da Ordem e descobrir o que despertou sob Valdora."
+const JOURNAL_INTRO := "Sou Pingo, um slime da Ordem do Sol Partido — o último que sobrou com coragem para empunhar o Espadão. A Coroa caiu, as estradas foram abandonadas e a corrupção avança a partir das Minas Profundas. Devo atravessar o reino, recuperar as relíquias da Ordem e descobrir o que despertou sob Valdora."
 
-const ENDING := "Sir Kaelen cai de joelhos diante do altar. A névoa rosada sai dele como fumaça de uma vela apagada — e, por um instante, ele volta a ser o cavaleiro que Aldren conhecia.\n\n\"O selo... ainda pode ser refeito\", ele diz. \"Mas alguém precisa ficar de vigia.\"\n\nAldren finca o Espadão no altar. O Sol Partido brilha de novo sobre Valdora. Pela primeira vez em anos, amanhece."
+const ENDING := "Sir Kaelen cai de joelhos diante do altar. A névoa rosada sai dele como fumaça de uma vela apagada — e, por um instante, ele volta a ser o cavaleiro que Pingo conhecia.\n\n\"O selo... ainda pode ser refeito\", ele diz. \"Mas alguém precisa ficar de vigia.\"\n\nPingo finca o Espadão no altar. O Sol Partido brilha de novo sobre Valdora. Pela primeira vez em anos, amanhece."

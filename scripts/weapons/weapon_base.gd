@@ -61,8 +61,25 @@ func filter_hit(_info: Dictionary) -> String:
 func on_attack() -> void:
 	if p.is_on_floor():
 		start_attack("atk1")
-	else:
-		start_attack("air")
+
+
+## Próximo golpe do combo (a arma pode trocar, ex.: combo só a partir de um nível).
+func combo_next(nome: String) -> String:
+	return nome
+
+
+## Multiplicadores das melhorias passivas da arma.
+func bonus_mult() -> float:
+	return 1.0
+
+
+func stun_mult() -> float:
+	return 1.0
+
+
+## Chamado uma vez quando o golpe entra nos quadros ativos.
+func on_active_frame() -> void:
+	pass
 
 
 func on_secondary() -> void:
@@ -161,7 +178,7 @@ func in_active() -> bool:
 func update_attack(delta: float) -> void:
 	var f := frame()
 	var air: bool = not p.is_on_floor()
-	p.apply_gravity(delta, 0.45 if (air and cur == "air") else 1.0)
+	p.apply_gravity(delta)
 	# avanço do golpe até o fim dos quadros ativos
 	if atk.has("avanco") and atk.has("frames") and f <= int(atk.frames[1]) and f >= int(atk.frames[0]) - 1:
 		p.velocity.x = p.facing * float(atk.avanco) * (1.0 if f < int(atk.frames[1]) else 0.4)
@@ -172,24 +189,21 @@ func update_attack(delta: float) -> void:
 	if not _sfx_done and atk.has("som") and atk.has("frames") and f >= int(atk.frames[0]) - 1:
 		_sfx_done = true
 		Sfx.play(String(atk.som), -2.0)
-	if p.pressed("atacar"):
-		queued = String(atk.get("combo", ""))
+	if p.pressed("atacar") and String(atk.get("combo", "")) != "":
+		queued = combo_next(String(atk.combo))
 	if in_active():
-		if not _fx_done and atk.has("fx"):
+		if not _fx_done:
 			_fx_done = true
-			spawn_attack_fx()
+			if atk.has("fx"):
+				spawn_attack_fx()
+			on_active_frame()
 		do_strike(atk.box, float(atk.dano), Vector2(atk.kb[0], atk.kb[1]), float(atk.atordoa))
 	# combo: atacar, atacar e o golpe secundário logo em seguida = golpe final
-	if atk.has("finalizador") and f >= int(atk.get("combo_de_final", 99)) and p.pressed("secundario"):
+	if atk.has("finalizador") and lv() >= 5 and f >= int(atk.get("combo_de_final", 99)) and p.pressed("secundario"):
 		start_finisher()
 		return
 	if queued != "" and f >= int(atk.get("combo_de", 99)):
-		var nxt := queued
-		if nxt == "air" and p.is_on_floor():
-			nxt = "atk1"
-		if nxt != "air" and not p.is_on_floor():
-			nxt = "air"
-		start_attack(nxt)
+		start_attack(queued)
 		return
 	if f >= int(atk.get("cancelavel", 99)) and p.pressed("esquivar") and p.dodge_cd <= 0.0:
 		on_cancel()
@@ -213,7 +227,8 @@ func spawn_attack_fx() -> void:
 
 
 func make_info(dano: float, kb: Vector2, atordoa: float, tipo := "corte") -> Dictionary:
-	var mult: float = p.damage_mult()
+	var mult: float = p.damage_mult() * bonus_mult()
+	atordoa *= stun_mult()
 	if Game.armor_passive() == "bronze":
 		mult *= 1.1  # Luz do Amanhecer
 	var info := Combat.make(p, dano * mult, kb, atordoa, tipo)

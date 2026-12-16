@@ -11,6 +11,7 @@ python3 tools/gen_regions.py
 python3 tools/gen_enemies2.py
 python3 tools/gen_wolf_tree.py
 python3 tools/gen_props.py
+python3 tools/gen_slime.py   # herói (Slime), seus efeitos e ícones — depois de gen_props
 python3 tools/gen_audio.py
 python3 tools/export_meta.py
 python3 tools/gen_assets_doc.py

@@ -1,6 +1,6 @@
 extends Control
-## HUD: vida, poções, moedas (ilimitadas), chave, Espadão com nível 
-## com recarga, aviso de interação e barra do chefe.
+## HUD: retrato do slime, vida, energia (fúria), poções, moedas (ilimitadas), chave, Espadão com nível,
+## aviso de interação e barra do chefe.
 
 const UI = preload("res://scripts/ui/ui_kit.gd")
 const WeaponsData = preload("res://scripts/data/weapons_data.gd")
@@ -16,7 +16,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_font = UI.font()
-	for k in ["heart_full", "coin", "potion", "potion_empty", "key", "panel", "select"]:
+	for k in ["heart_full", "slime_portrait", "coin", "potion", "potion_empty", "key", "panel", "select"]:
 		_tex[k] = load("res://assets/ui/%s.png" % k)
 	for w in Game.WEAPON_ORDER:
 		_tex["w_" + w] = load("res://assets/ui/weapon_%s.png" % w)
@@ -52,16 +52,19 @@ func _draw() -> void:
 	var vs := get_viewport_rect().size
 	# ---- vida
 	var hp_w: float = 70.0 + (p.max_hp - 100.0) * 0.5
-	draw_texture(_tex.heart_full, Vector2(8, 8))
-	_bar(Rect2(20, 9, hp_w, 6), p.hp / p.max_hp, _hp_shown, Color(0.78, 0.18, 0.24))
-	_text(Vector2(24 + hp_w, 15), "%d/%d" % [int(ceil(p.hp)), int(p.max_hp)], 7, UI.PARCH)
+	# retrato do slime (pisca de vermelho com pouca vida)
+	var low: bool = p.hp < p.max_hp * 0.3
+	var pc := Color(1, 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() * 0.008)), 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() * 0.008))) if low else Color.WHITE
+	draw_texture(_tex.slime_portrait, Vector2(6, 5), pc)
+	_bar(Rect2(36, 7, hp_w, 7), p.hp / p.max_hp, _hp_shown, Color(0.78, 0.18, 0.24))
+	_text(Vector2(36, 14), "%d / %d" % [int(ceil(p.hp)), int(p.max_hp)], 6, UI.PARCH, HORIZONTAL_ALIGNMENT_CENTER, hp_w)
 	# ---- fúria (enche acertando; cheia, deixa o herói mais forte por alguns segundos)
 	if p.fury_t > 0.0:
 		var pulse := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.015)
-		_bar(Rect2(20, 17, hp_w, 3), p.fury_t / p.FURY_TIME, 0.0, Color(1.0, 0.55 * pulse + 0.2, 0.15))
+		_bar(Rect2(36, 18, hp_w, 4), p.fury_t / p.FURY_TIME, 0.0, Color(0.4 * pulse + 0.4, 0.85, 1.0))
 	else:
-		_bar(Rect2(20, 17, hp_w, 3), p.fury / 100.0, 0.0, Color(0.95, 0.45, 0.15))
-	var y := 23.0
+		_bar(Rect2(36, 18, hp_w, 4), p.fury / 100.0, 0.0, Color(0.25, 0.5, 0.95))
+	var y := 31.0
 	if Game.challenge and Game.level and Game.level.challenge:
 		var txt := "Onda %d   •   Recorde %d" % [int(Game.level.challenge.wave), int(Game.settings.get("arena_best", 0))]
 		_text(Vector2(vs.x / 2.0 - 40.0, 40), txt, 8, UI.GOLD)

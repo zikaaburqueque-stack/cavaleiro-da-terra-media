@@ -1,7 +1,7 @@
 # Cavaleiro da Terra Média
 
 Ação e aventura 2D em pixel art, num universo de fantasia medieval original: o reino de **Valdora**.
-Você é Aldren, o último cavaleiro da Ordem do Sol Partido, atravessando um reino tomado por uma corrupção que sobe das minas.
+Você é **Pingo, um slime aventureiro** — corpo gelatinoso, olhos expressivos, capa e cachecol — que empunha um Espadão maior do que ele e atravessa um reino tomado por uma corrupção que sobe das minas.
 
 **Jogar no navegador:** https://zikaaburqueque-stack.github.io/cavaleiro-da-terra-media/
 
@@ -9,13 +9,15 @@ Feito em **Godot 4.3** com **GDScript** (projeto 2D nativo).
 
 ---
 
-## Mudança de projeto (pedido do Léo, 15/12/2026)
+## Atualização: o herói agora é um Slime (pedido do Léo, 16/12/2026)
 
-- O jogo agora tem **uma única arma: o Espadão**. Orbe, Adaga e Escudo foram retirados (continuam no histórico do Git, se um dia quiser voltar).
-- O Espadão tem **4 níveis**, e cada nível libera uma habilidade diferente.
-- **Moedas ilimitadas**: a forja não cobra e cair não tira moedas.
-
-Isso substitui a regra das "quatro categorias de arma" do documento mestre.
+- O protagonista virou o **Slime aventureiro** (sem humano de armadura): corpo gelatinoso translúcido com brilho e bolhas, olhos expressivos, capa e cachecol que balançam, cinto com fivela e o espadão segurado por um "braço" de gosma. Animações com amassar e esticar em tudo: quica ao correr, comprime antes do pulo, estica no ar, vira poça na esquiva e derrete (sem nada gráfico) ao cair.
+- **Uma única arma: o Espadão**, agora com **10 níveis**, e cada nível libera **um ataque diferente** (tabela abaixo).
+- **Sem ataque aéreo**: no ar só se pula.
+- **Sem sangue**: os golpes soltam faíscas e respingos de gosma.
+- Os 4 mantos da loja continuam, com cores bem diferentes e um enfeite na cabeça (diadema, elmo, coroa).
+- HUD novo: retrato do slime, barra vermelha de vida e barra azul de energia (Fúria).
+- Moedas ilimitadas, loja, controles de toque e as 6 regiões continuam iguais.
 
 ## Estado atual: as 6 regiões estão jogáveis
 
@@ -71,38 +73,45 @@ Todos podem ser trocados em **Configurações → Controles**. Controle/gamepad 
 | Descer de plataforma de madeira | ↓ + Espaço | ↓ + A |
 | Subir/descer escada | W / S | ↑ / ↓ |
 | Esquivar | Shift | B |
-| Atacar (no ar: mergulho) | J ou clique esquerdo | X |
-| Golpe carregado (segure e solte) | K ou clique direito | Y |
-| Habilidade 1 — Impacto Sísmico | Q | RB |
-| Habilidade 2 — Corte Devastador | R | RT |
-| Habilidade 3 — Vendaval de Aço | C | LB |
-| Habilidade 4 — Queda do Sol | V | clique do analógico direito |
+| Atacar (W/↑ + atacar: Corte Ascendente) | J ou clique esquerdo | X |
+| Golpe Pesado (toque) / Carregado (segure e solte) | K ou clique direito | Y |
+| Habilidade 1 — Impacto no Chão | Q | RB |
+| Habilidade 2 — Investida Gelatinosa | R | RT |
+| Habilidade 3 — Redemoinho | C | LB |
+| Habilidade 4 — Lâmina Colossal | V | clique do analógico direito |
 | Interagir (estandarte, baú, portão, pedra) | E | ↑ no direcional |
 | Poção | F | LT |
 | Pausar | Esc ou P | Start |
 
-## O Espadão e seus 4 níveis
+## O Espadão e seus 10 níveis
 
-Golpes básicos: combo pesado de 2 golpes; no ar, **mergulho** com impacto no pouso; segure **K** para um **golpe carregado** (quanto mais carregar, mais dano).
+Suba de nível na **Forja** de qualquer estandarte (de graça: moedas ilimitadas). Cada nível também aumenta o dano (até ×1,6 no nível 10).
 
-| Nível | Habilidade | Tecla | O que faz |
+| Nível | Ataque | Como usar | Melhoria junto |
 |---|---|---|---|
-| 1 | **Impacto Sísmico** | Q | Crava a lâmina no chão e solta ondas de pedra para os dois lados. |
-| 2 | **Corte Devastador** | R | Investida com um corte que não pode ser interrompido. |
-| 3 | **Vendaval de Aço** | C | Gira três vezes cortando tudo em volta dentro de um redemoinho; puxa os inimigos e o último corte os arremessa. |
-| 4 | **Queda do Sol** | V | Crava a espada no chão: explosão de luz e raios de sol sobre cada inimigo na tela. |
+| 1 | **Corte Leve** | J | — |
+| 2 | **Golpe Pesado** | toque K | — |
+| 3 | **Combo Triplo** | J, J, J | Gume Afiado: +15% de dano no combo |
+| 4 | **Contra-Golpe** | J logo depois de esquivar | Vontade Inabalável: esquiva recarrega 20% mais rápido |
+| 5 | **Ataque Carregado** | segure K e solte | Lâmina Pesada: carregado 15% mais forte |
+| 6 | **Impacto no Chão** | Q | Ondas Crescentes: carregado completo solta ondas |
+| 7 | **Investida Gelatinosa** | R | Corte Devastador: +20% no Golpe Pesado |
+| 8 | **Corte Ascendente** | W/↑ + J | Força do Gigante: golpes atordoam mais |
+| 9 | **Redemoinho** | C | ondas do Impacto no Chão vão mais longe |
+| 10 | **Lâmina Colossal** | V | — |
+
+Bônus: depois do 3º golpe do combo, aperte K para o **golpe final** (a partir do nível 5).
 
 ## Loja do Mercador
 
 Descanse num estandarte (**E**) e abra a **Loja do Mercador**:
-- **Mantos/armaduras:** Andarilho (roxo e vermelho, inicial), Sol Nascente (azul e dourado, −10% de dano), Aço Negro (preto e verde, −18%), Real de Valdora (branco e azul, −28%). A loja mostra uma prévia de cada um.
-- **Passivas dos mantos:** Andarilho — *Fôlego do Viajante* (recupera vida fora de combate); Sol Nascente — *Luz do Amanhecer* (+20% de dano nas habilidades); Aço Negro — *Espinhos Negros* (devolve metade do dano a quem acerta de perto); Real — *Bênção Real* (+20 de vida e +1 poção).
+- **Mantos:** Andarilho (capa e cachecol azuis, inicial), Sol Nascente (capa laranja, cachecol dourado e diadema, −10% de dano), Aço Negro (capa negra, cachecol verde e elmo, −18%), Real de Valdora (capa branca, cachecol azul e coroa, −28%). A loja mostra uma prévia de cada um.
+- **Passivas dos mantos:** Andarilho — *Fôlego do Viajante* (recupera vida fora de combate); Sol Nascente — *Luz do Amanhecer* (+20% de dano nas habilidades Q, R, C e V); Aço Negro — *Espinhos Negros* (devolve metade do dano a quem acerta de perto); Real — *Bênção Real* (+20 de vida e +1 poção).
 - **Poções:** Frasco Extra (até 6 poções) e Elixir Concentrado (poção cura 60).
 - **Melhorias:** Vigor (+20 de vida), Força (+10% de dano), Agilidade (esquiva recarrega mais rápido), Foco (habilidades recarregam mais rápido).
 
 Como as moedas são ilimitadas, tudo pode ser comprado.
 
-Cada nível também aumenta o dano (×1,15 no 2, ×1,3 no 3, ×1,5 no 4). Suba de nível na **Forja** de qualquer estandarte — é de graça, porque as moedas são ilimitadas.
 
 ## Como rodar e exportar
 

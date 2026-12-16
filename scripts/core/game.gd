@@ -10,7 +10,7 @@ const RelicData = preload("res://scripts/data/relic_data.gd")
 const SAVE_PATH := "user://salvamento.json"
 const SETTINGS_PATH := "user://configuracoes.json"
 const WEAPON_ORDER := ["espadao"]
-const MAX_WEAPON_LEVEL := 4
+const MAX_WEAPON_LEVEL := 10
 ## Moedas ilimitadas (pedido do Léo): a forja não cobra e cair não tira moedas.
 const MAX_VIEW_W := 820  # largura máxima da tela do jogo (celulares bem compridos)
 const INFINITE_COINS := true
@@ -565,6 +565,7 @@ func sheet_frames(key: String) -> SpriteFrames:
 	var sf := SpriteFrames.new()
 	var fw := int(m.frame_w)
 	var fh := int(m.frame_h)
+	var wrap := int(m.get("wrap", 100000))
 	for anim in m.anims.keys():
 		var a: Dictionary = m.anims[anim]
 		sf.add_animation(anim)
@@ -573,7 +574,11 @@ func sheet_frames(key: String) -> SpriteFrames:
 		for i in int(a.frames):
 			var at := AtlasTexture.new()
 			at.atlas = t
-			at.region = Rect2(i * fw, int(a.row) * fh, fw, fh)
+			if a.has("start"):  # folha compacta: quadros em sequência, "wrap" por linha
+				var idx := int(a.start) + i
+				at.region = Rect2((idx % wrap) * fw, (idx / wrap) * fh, fw, fh)
+			else:
+				at.region = Rect2(i * fw, int(a.row) * fh, fw, fh)
 			sf.add_frame(anim, at)
 	if sf.has_animation("default"):
 		sf.remove_animation("default")
