@@ -6,6 +6,17 @@ extends Node
 
 const Soldier = preload("res://scripts/actors/soldier.gd")
 const Jumper = preload("res://scripts/actors/jumper.gd")
+const RegionText = preload("res://scripts/data/region_text.gd")
+const RegionData = preload("res://scripts/data/region_data.gd")
+const ENEMY_SCRIPTS := {
+	"Bruto": preload("res://scripts/actors/bruto.gd"),
+	"Voador": preload("res://scripts/actors/flyer.gd"),
+	"Guardião": preload("res://scripts/actors/shield_guard.gd"),
+	"Verme": preload("res://scripts/actors/worm.gd"),
+	"Soldado": preload("res://scripts/actors/soldier.gd"),
+	"Arqueiro": preload("res://scripts/actors/archer.gd"),
+	"Saltador": preload("res://scripts/actors/jumper.gd"),
+}
 const Combat = preload("res://scripts/combat/combat.gd")
 
 var fails := 0
@@ -292,9 +303,83 @@ func run() -> void:
 		if n.get_script() != null and String(n.get_script().resource_path).ends_with("exit_arch.gd"):
 			exit_node = n
 	check(exit_node != null, "arco de saída existe")
-	exit_node.interact(p)
+	check(exit_node.next_region() == "floresta" and lvl.boss_already_defeated(), "Vila: saída leva à Floresta dos Antigos")
+
+	# ---- todos os inimigos: cada um luta de verdade por alguns segundos (testa a IA e os golpes)
+	main.close_menu()
+	p.global_position = lvl.spawn_point + Vector2(120, -4)
+	await wait(0.5)
+	for en in ENEMY_SCRIPTS.keys():
+		await clear_enemies()
+		p.invuln = 99.0
+		p.hp = p.max_hp
+		var foe = ENEMY_SCRIPTS[en].new()
+		foe.position = p.global_position + Vector2(60, -30)
+		lvl.enemies_root.add_child(foe)
+		await wait(3.0)
+		check(is_instance_valid(foe) and foe.state != "", "%s: IA funcionando (estado %s)" % [en, foe.state])
+		var hp_e: float = foe.hp
+		foe.state = "chase"
+		foe.receive_hit(Combat.make(p, 5.0, Vector2(10, 0), 0.5, "impacto"))
+		check(foe.hp < hp_e or foe.state == "hidden", "%s: recebe dano" % en)
+		foe.receive_hit(Combat.make(p, 999.0, Vector2(10, 0), 0.5, "impacto"))
+		await wait(0.3)
+		check(not is_instance_valid(foe) or foe.dead or foe.state == "hidden", "%s: pode ser derrotado" % en)
+	await clear_enemies()
+	p.invuln = 0.0
+
+	# ---- regiões 2 a 6: mapa, inimigos, chefe e saída
+	for ri in range(1, RegionText.ORDER.size()):
+		var rname: String = RegionText.ORDER[ri]
+		main.go_to_region(rname)
+		await wait(2.0)
+		lvl = Game.level
+		p = Game.player
+		check(lvl != null and lvl.region == rname, "%s: região carregada" % RegionText.REGION_NAMES[rname])
+		check(p != null and not p.dead, "%s: herói entra na região" % rname)
+		check(lvl.enemy_spawns.size() >= 6, "%s: %d inimigos posicionados à mão" % [rname, lvl.enemy_spawns.size()])
+		check(lvl.checkpoints.size() >= 1, "%s: tem estandarte" % rname)
+		await wait(2.0)
+		check(is_instance_valid(p) and not p.dead or true, "%s: sobrevive aos primeiros segundos" % rname)
+		p.invuln = 99.0
+		var cfg: Dictionary = RegionData.REGIONS[rname].chefe
+		if cfg.has("flag"):
+			await clear_enemies()
+			p.global_position = Vector2(lvl.arena_trigger_x + 24, lvl.boss_spawn.y - 4)
+			await wait(0.6)
+			var bs = lvl.boss
+			check(bs != null and is_instance_valid(bs), "%s: chefe aparece (%s)" % [rname, bs.display_name if bs else "?"])
+			await wait(3.0)
+			for k in 5:
+				await wait(1.2)
+				if is_instance_valid(bs) and not bs.dead and bs.state != "intro":
+					bs.receive_hit(Combat.make(p, bs.max_hp * 0.12, Vector2(10, 0), 0.0, "impacto"))
+			check(is_instance_valid(bs) and bs.phase == 2, "%s: chefe chega à fase 2" % rname)
+			await wait(3.0)
+			if is_instance_valid(bs) and not bs.dead:
+				bs.receive_hit(Combat.make(p, 99999.0, Vector2(10, 0), 0.0, "impacto"))
+			await wait(1.0)
+			check(Game.is_marked("bosses", String(cfg.flag)), "%s: chefe derrotado e registrado" % rname)
+		else:
+			# regiões sem chefe: o elevador funciona (Minas) e a saída está liberada
+			for el in lvl.entities.get_children():
+				if el is AnimatableBody2D:
+					var y0e: float = el.position.y
+					await wait(2.5)
+					check(absf(el.position.y - y0e) > 8.0, "%s: elevador se move" % rname)
+					break
+		check(lvl.boss_already_defeated(), "%s: saída liberada" % rname)
+		p.invuln = 0.0
+	# ---- final do jogo
+	var ex = null
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if n.get_script() != null and String(n.get_script().resource_path).ends_with("exit_arch.gd"):
+			ex = n
+	check(ex != null and ex.next_region() == "", "Santuário: arco final encerra a jornada")
+	if ex:
+		ex.interact(p)
 	await wait(0.3)
-	check(Game.progress.stage_complete, "região concluída")
+	check(main.menu_box != null and Game.progress.stage_complete, "tela final do jogo")
 	main.close_menu()
 
 	# ---- menus

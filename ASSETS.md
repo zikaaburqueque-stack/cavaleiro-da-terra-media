@@ -7,6 +7,53 @@ Para regerar tudo: `sh tools/build_assets.sh` (Python 3 com Pillow e NumPy, e ff
 
 Pivô = ponto entre os pés. Uma linha por animação.
 
+### `assets/bosses/cavaleiro_corrompido.png` — quadro 112×96 px, pivô [54, 85]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 6 | 7 | sim |
+| run | 8 | 14 | sim |
+| slash_wind | 3 | 9 | não |
+| slash | 5 | 15 | não |
+| slash2 | 5 | 15 | não |
+| dash | 4 | 14 | não |
+| plunge | 4 | 12 | não |
+| cast | 6 | 9 | não |
+| stagger | 4 | 8 | não |
+| roar | 6 | 8 | não |
+| death | 8 | 7 | não |
+
+### `assets/bosses/fera.png` — quadro 176×128 px, pivô [84, 120]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 6 | 6 | sim |
+| walk | 6 | 8 | sim |
+| roar | 6 | 8 | não |
+| charge_wind | 3 | 7 | não |
+| charge | 4 | 12 | sim |
+| slam_wind | 4 | 7 | não |
+| slam | 4 | 12 | não |
+| spit | 4 | 10 | não |
+| stagger | 3 | 8 | não |
+| death | 8 | 7 | não |
+
+### `assets/bosses/guardiao_fortaleza.png` — quadro 192×160 px, pivô [92, 146]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 6 | 6 | sim |
+| walk | 6 | 7 | sim |
+| guard | 2 | 4 | sim |
+| slam_wind | 4 | 7 | não |
+| slam | 6 | 13 | não |
+| bash_wind | 3 | 8 | não |
+| bash | 4 | 12 | não |
+| leap | 6 | 9 | não |
+| stagger | 4 | 8 | não |
+| roar | 6 | 8 | não |
+| death | 8 | 7 | não |
+
 ### `assets/bosses/sentinela.png` — quadro 176×144 px, pivô [84, 136]
 
 | Animação | Quadros | fps | Repete |
@@ -143,6 +190,29 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | hurt | 2 | 10 | não |
 | death | 7 | 10 | não |
 
+### `assets/enemies/bruto.png` — quadro 96×88 px, pivô [46, 80]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 4 | 5 | sim |
+| walk | 6 | 7 | sim |
+| windup | 4 | 7 | não |
+| attack | 5 | 12 | não |
+| hurt | 2 | 10 | não |
+| death | 7 | 9 | não |
+
+### `assets/enemies/guardiao.png` — quadro 64×64 px, pivô [31, 57]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| idle | 4 | 5 | sim |
+| walk | 6 | 7 | sim |
+| windup | 4 | 8 | não |
+| attack | 4 | 14 | não |
+| block | 1 | 4 | não |
+| hurt | 2 | 10 | não |
+| death | 7 | 9 | não |
+
 ### `assets/enemies/saltador.png` — quadro 40×32 px, pivô [19, 29]
 
 | Animação | Quadros | fps | Repete |
@@ -165,6 +235,29 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | hurt | 2 | 10 | não |
 | death | 7 | 10 | não |
 
+### `assets/enemies/verme.png` — quadro 48×52 px, pivô [24, 50]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| hidden | 2 | 3 | sim |
+| emerge | 5 | 12 | não |
+| idle | 4 | 6 | sim |
+| windup | 3 | 9 | não |
+| attack | 4 | 12 | não |
+| burrow | 4 | 10 | não |
+| hurt | 2 | 10 | não |
+| death | 5 | 9 | não |
+
+### `assets/enemies/voador.png` — quadro 44×36 px, pivô [22, 26]
+
+| Animação | Quadros | fps | Repete |
+|---|---|---|---|
+| fly | 6 | 12 | sim |
+| windup | 3 | 8 | não |
+| dive | 2 | 10 | sim |
+| hurt | 2 | 10 | não |
+| death | 5 | 10 | não |
+
 ## Objetos, efeitos e interface (tiras horizontais)
 
 | Arquivo | Quadro (px) | Quadros | fps | Repete |
@@ -185,6 +278,9 @@ Pivô = ponto entre os pés. Uma linha por animação.
 | `assets/effects/glow_magic.png` | 48×48 | 1 | 1 | sim |
 | `assets/effects/glow_corrupt.png` | 48×48 | 1 | 1 | sim |
 | `assets/effects/arrow.png` | 14×5 | 1 | 1 | sim |
+| `assets/effects/root.png` | 24×48 | 7 | 10 | não |
+| `assets/effects/thorn.png` | 12×6 | 1 | 1 | sim |
+| `assets/effects/dark_orb.png` | 16×16 | 4 | 12 | sim |
 | `assets/effects/explosion_corrupt.png` | 64×64 | 7 | 16 | não |
 | `assets/effects/sun_burst.png` | 112×112 | 8 | 16 | não |
 | `assets/effects/slash_espadao.png` | 96×80 | 5 | 22 | não |

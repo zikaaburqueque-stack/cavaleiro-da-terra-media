@@ -35,6 +35,18 @@ func _ready() -> void:
 	_start = global_position
 	var key := ""
 	match kind:
+		"root":
+			key = "effects/root"
+			size = Vector2(16, 40)
+			life = 0.75
+		"thorn":
+			key = "effects/thorn"
+			size = Vector2(10, 6)
+			life = 3.0
+		"dark_orb":
+			key = "effects/dark_orb"
+			size = Vector2(12, 12)
+			life = 4.0
 		"arrow":
 			key = "effects/arrow"
 			size = Vector2(12, 4)
@@ -60,6 +72,18 @@ func _ready() -> void:
 	_sprite.sprite_frames = Game.strip_frames(key)
 	_sprite.play("default")
 	add_child(_sprite)
+	if kind == "root":
+		_sprite.offset = Vector2(0, -24)
+		Sfx.play("debris", -6.0)
+	if kind == "dark_orb":
+		var g := Sprite2D.new()
+		g.texture = Game.tex("res://assets/effects/glow_corrupt.png")
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		g.material = mat
+		g.modulate.a = 0.5
+		g.scale = Vector2(0.7, 0.7)
+		add_child(g)
 	if kind.begins_with("wave"):
 		_sprite.offset = Vector2(0, -14)
 		_sprite.speed_scale = 0.6
@@ -73,7 +97,7 @@ func _ready() -> void:
 
 
 func _orient() -> void:
-	if kind == "arrow":
+	if kind == "arrow" or kind == "thorn":
 		rotation = velocity.angle()
 
 
@@ -89,7 +113,7 @@ func _physics_process(delta: float) -> void:
 		_home(delta)
 	velocity.y += gravity * delta
 	global_position += velocity * delta
-	if kind == "arrow":
+	if kind == "arrow" or kind == "thorn":
 		_orient()
 	if kind == "debris":
 		rotation += delta * 6.0
@@ -106,10 +130,17 @@ func _physics_process(delta: float) -> void:
 			_finish(false)
 			return
 		_sprite.modulate.a = clampf(1.2 - global_position.distance_to(_start) / max_dist, 0.2, 1.0)
-	elif lvl.is_solid_at(global_position):
+	elif kind != "root" and lvl.is_solid_at(global_position):
 		_finish(true)
 		return
-	var rect := Rect2(global_position - size / 2 + (Vector2(0, -12) if kind.begins_with("wave") else Vector2.ZERO), size)
+	var off := Vector2.ZERO
+	if kind.begins_with("wave"):
+		off = Vector2(0, -12)
+	elif kind == "root":
+		off = Vector2(0, -20)
+		if _t < 0.12 or _t > 0.55:
+			return
+	var rect := Rect2(global_position - size / 2 + off, size)
 	var group := "enemies" if team == "player" else "player"
 	var res := Combat.strike(self, rect, info, hit_list, group)
 	for r in res:
@@ -124,7 +155,7 @@ func _physics_process(delta: float) -> void:
 		if team == "player" and (result == "acerto" or result == "morto") and lvl:
 			lvl.hit_stop(0.03)
 			lvl.fx("effects/spark_magic" if info.tipo == "magia" else "effects/spark_hit", global_position, false, true)
-		if kind.begins_with("wave"):
+		if kind.begins_with("wave") or kind == "root":
 			continue
 		if pierce > 0:
 			pierce -= 1

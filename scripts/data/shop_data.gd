@@ -2,10 +2,10 @@ extends RefCounted
 ## Itens da Loja do Mercador (nos estandartes). Moedas são ilimitadas, então os preços são só referência.
 
 const ARMORS := [
-	{"id": "ferro", "nome": "Armadura de Ferro", "desc": "A armadura da Ordem do Sol Partido. Sem proteção extra.", "defesa": 0.0, "preco": 0, "sheet": ""},
-	{"id": "bronze", "nome": "Armadura do Sol Nascente", "desc": "Placas de bronze polido e capa azul. Reduz 10% do dano recebido.", "defesa": 0.10, "preco": 120, "sheet": "_bronze"},
-	{"id": "negra", "nome": "Armadura de Aço Negro", "desc": "Forjada nas Minas antes da corrupção. Reduz 18% do dano recebido.", "defesa": 0.18, "preco": 220, "sheet": "_negra"},
-	{"id": "real", "nome": "Armadura Real de Valdora", "desc": "Usada pela guarda do rei. Reduz 28% do dano recebido.", "defesa": 0.28, "preco": 400, "sheet": "_real"},
+	{"id": "ferro", "nome": "Manto do Andarilho", "desc": "Capuz roxo e cachecol vermelho. A roupa com que Aldren começou a jornada", "defesa": 0.0, "preco": 0, "sheet": ""},
+	{"id": "bronze", "nome": "Manto do Sol Nascente", "desc": "Capuz azul, cachecol dourado e placas de bronze", "defesa": 0.10, "preco": 120, "sheet": "_bronze"},
+	{"id": "negra", "nome": "Manto de Aço Negro", "desc": "Capuz negro, cachecol verde e placas escuras das Minas", "defesa": 0.18, "preco": 220, "sheet": "_negra"},
+	{"id": "real", "nome": "Manto Real de Valdora", "desc": "Capuz branco, cachecol azul e placas douradas da guarda do rei", "defesa": 0.28, "preco": 400, "sheet": "_real"},
 ]
 
 const POTIONS := [

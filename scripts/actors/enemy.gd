@@ -18,7 +18,8 @@ var stun_mult := 1.0
 var super_armor := false
 var metal := false
 var hurt_sfx := "enemy_hurt"
-var passive := false  # usado pelo teste automático (alvo parado)
+var passive := false
+var flying := false  # usado pelo teste automático (alvo parado)
 var hit_list: Array = []
 var warn: AnimatedSprite2D
 var _contact_cd := 0.0
@@ -119,7 +120,7 @@ func _physics_process(delta: float) -> void:
 	match state:
 		"hurt":
 			velocity.x = move_toward(velocity.x, 0, 500 * delta)
-			if state_t >= stun_t and is_on_floor():
+			if state_t >= stun_t and (is_on_floor() or flying or state_t > stun_t + 0.8):
 				set_state("chase")
 		"stunned":
 			velocity.x = move_toward(velocity.x, 0, 600 * delta)

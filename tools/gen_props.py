@@ -310,6 +310,43 @@ def explosion_frames(col_l, col_m, col_d, n=7, size=48):
     return frames
 
 
+def root_frames():
+    frames = []
+    for i in range(7):
+        img = new(24, 48)
+        h = [6, 18, 34, 44, 44, 30, 12][i]
+        poly(img, [(4, 47), (12, 47 - h), (20, 47)], hexc('#5a4430'))
+        poly(img, [(8, 47), (12, 47 - h), (13, 47)], hexc('#7e6448'))
+        for k in range(3):
+            y = 47 - h * (0.3 + k * 0.2)
+            line(img, (12, y), (12 + (6 if k % 2 else -6), y - 5), hexc('#3a2a1c'), 2)
+        if h > 20:
+            ellipse(img, 12, 47 - h + 6, 2, 2, hexc('#7aae4a'))
+        frames.append(outline(img, hexc('#120a06')))
+    return frames
+
+
+def thorn_frame():
+    img = new(12, 6)
+    poly(img, [(0, 1), (11, 3), (0, 5)], hexc('#6a5038'))
+    line(img, (1, 3), (9, 3), hexc('#a08060'))
+    return [outline(img, hexc('#120a06'))]
+
+
+def dark_orb_frames():
+    frames = []
+    for i in range(4):
+        img = new(16, 16)
+        ellipse(img, 7.5, 7.5, 6 + (i % 2) * 0.5, 6 + (i % 2) * 0.5, hexc('#4a1238'))
+        ellipse(img, 7.5, 7.5, 4.5, 4.5, hexc('#b0307a'))
+        ellipse(img, 6.5, 6.5, 2, 2, hexc('#ff9ad0'))
+        for k in range(3):
+            a = i * 0.8 + k * 2.09
+            px(img, 7.5 + math.cos(a) * 7, 7.5 + math.sin(a) * 7, hexc('#ff6ab8'))
+        frames.append(img)
+    return frames
+
+
 def arrow_frame():
     img = new(14, 5)
     line(img, (1, 2), (11, 2), C['wood_m'])
@@ -653,6 +690,9 @@ def main():
     save_strip('effects', 'glow_magic', [glow(24, (110, 200, 255))], fps=1)
     save_strip('effects', 'glow_corrupt', [glow(24, (230, 80, 160))], fps=1)
     save_strip('effects', 'arrow', arrow_frame(), fps=1)
+    save_strip('effects', 'root', root_frames(), fps=10, loop=False)
+    save_strip('effects', 'thorn', thorn_frame(), fps=1)
+    save_strip('effects', 'dark_orb', dark_orb_frames(), fps=12)
     save_strip('effects', 'explosion_corrupt', explosion_frames(C['corrupt_l'], C['corrupt'], C['corrupt_d'], n=7, size=64), fps=16, loop=False)
     save_strip('effects', 'sun_burst', explosion_frames(C['white'], C['gold_l'], C['gold'], n=8, size=112), fps=16, loop=False)
     steel = (C['white'], C['iron_l'], hexc('#8a90a8'))

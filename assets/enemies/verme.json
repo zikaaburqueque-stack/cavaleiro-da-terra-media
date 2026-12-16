@@ -1,0 +1,58 @@
+{
+ "frame_w": 48,
+ "frame_h": 52,
+ "origin": [
+  24,
+  50
+ ],
+ "anims": {
+  "hidden": {
+   "row": 0,
+   "frames": 2,
+   "fps": 3,
+   "loop": true
+  },
+  "emerge": {
+   "row": 1,
+   "frames": 5,
+   "fps": 12,
+   "loop": false
+  },
+  "idle": {
+   "row": 2,
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "windup": {
+   "row": 3,
+   "frames": 3,
+   "fps": 9,
+   "loop": false
+  },
+  "attack": {
+   "row": 4,
+   "frames": 4,
+   "fps": 12,
+   "loop": false
+  },
+  "burrow": {
+   "row": 5,
+   "frames": 4,
+   "fps": 10,
+   "loop": false
+  },
+  "hurt": {
+   "row": 6,
+   "frames": 2,
+   "fps": 10,
+   "loop": false
+  },
+  "death": {
+   "row": 7,
+   "frames": 5,
+   "fps": 9,
+   "loop": false
+  }
+ }
+}

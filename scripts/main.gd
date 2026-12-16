@@ -191,14 +191,14 @@ func show_title() -> void:
 	sp.custom_minimum_size = Vector2(0, 10)
 	v.add_child(sp)
 	if Game.has_save() and Game.load_progress():
-		v.add_child(UI.button("Continuar", start_game))
+		v.add_child(UI.button("Continuar — " + String(RegionText.REGION_NAMES.get(String(Game.progress.region), "")), start_game))
 	v.add_child(UI.button("Novo jogo", _confirm_new_game))
 	v.add_child(UI.button("Configurações", func(): show_settings(show_title)))
 	v.add_child(UI.button("Controles", func(): show_controls(show_title)))
 	v.add_child(UI.button("Créditos", show_credits))
 	if not OS.has_feature("web"):
 		v.add_child(UI.button("Sair", func(): get_tree().quit()))
-	var ver := UI.label("Etapa 1 — Vila em Ruínas", 6, UI.DIM)
+	var ver := UI.label("6 regiões de Valdora", 6, UI.DIM)
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	ver.position = Vector2(-120, -14)
 	box.add_child(ver)
@@ -279,6 +279,42 @@ func start_game() -> void:
 	Sfx.play_music(String(Game.progress.region))
 	var rname: String = RegionText.REGION_NAMES.get(level.region, level.region)
 	toast(rname + "\n" + String(RegionText.REGION_SUBTITLES.get(level.region, "")), 3.5)
+
+
+## Vai para a próxima região: salva o progresso e recomeça na entrada dela.
+func go_to_region(region_name: String) -> void:
+	Game.progress.region = region_name
+	Game.progress.checkpoint = ""
+	Game.save_progress()
+	Sfx.play("checkpoint")
+	var fade := ColorRect.new()
+	fade.color = Color(0, 0, 0, 0)
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(fade)
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 1.0, 0.6)
+	tw.tween_callback(func():
+		start_game()
+		var tw2 := create_tween()
+		tw2.tween_property(fade, "color:a", 0.0, 0.8)
+		tw2.tween_callback(fade.queue_free))
+
+
+func show_ending() -> void:
+	get_tree().paused = true
+	Sfx.play_music("final")
+	var parts := _centered_panel(340)
+	var v: VBoxContainer = parts[1]
+	v.add_child(_title_label("Amanhece em Valdora", 14))
+	v.add_child(UI.wrap_label(RegionText.ENDING, 320, 8))
+	var mins := int(float(Game.progress.playtime) / 60.0)
+	v.add_child(UI.label("Tempo de jornada: %d min   Quedas: %d   Espadão Nv %d" % [mins, int(Game.progress.deaths), Game.weapon_level("espadao")], 7, UI.DIM))
+	v.add_child(UI.label("Fim — obrigado por jogar, Léo!", 9, UI.GOLD, true))
+	v.add_child(UI.button("Continuar explorando", close_menu))
+	v.add_child(UI.button("Voltar ao menu", show_title))
+	_menu_stack.clear()
+	_open(parts[0])
 
 
 func on_player_died() -> void:
@@ -421,7 +457,15 @@ func show_shop(back: Callable, tab: String) -> void:
 				var owned: bool = id in Game.progress.armors
 				var equipped: bool = Game.progress.armor == id
 				var label := "Equipada" if equipped else ("Equipar" if owned else "Comprar (%d)" % int(a.preco))
-				list.add_child(_shop_row(a.nome, "%s" % a.desc, label, not equipped, func():
+				var prev := TextureRect.new()
+				var at := AtlasTexture.new()
+				at.atlas = Game.tex("res://assets/characters/knight_espadao%s.png" % String(a.sheet))
+				at.region = Rect2(12, 14, 40, 46)
+				prev.texture = at
+				prev.custom_minimum_size = Vector2(40, 46)
+				prev.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				list.add_child(prev)
+				list.add_child(_shop_row(a.nome, "%s (−%d%% de dano recebido)" % [a.desc, int(round(float(a.defesa) * 100))], label, not equipped, func():
 					if not owned:
 						if not _pay(int(a.preco)):
 							return

@@ -426,6 +426,61 @@ def make_music():
     print('music ok')
 
 
+def make_region_music():
+    """Trilhas próprias de cada região e de cada chefe (composições originais)."""
+    # Floresta dos Antigos — sol maior com quarta aumentada (clima de mistério luminoso)
+    ch = [['G3', 'B3', 'D4'], ['A3', 'C#4', 'E4'], ['E3', 'G3', 'B3'], ['C4', 'E4', 'G4']] * 4
+    mel = [('D5', 1), ('C#5', 0.5), ('B4', 0.5), ('A4', 2), ('B4', 1), ('G4', 1), ('E4', 2), ('F#4', 1), ('G4', 1),
+           ('A4', 1.5), ('B4', 0.5), ('C#5', 2), ('E5', 2), ('D5', 1), ('B4', 1), ('G4', 2), ('A4', 2),
+           ('-', 2), ('G5', 1), ('F#5', 1), ('E5', 2), ('D5', 2), ('C#5', 1), ('B4', 1), ('A4', 2), ('G4', 4),
+           ('B4', 1), ('D5', 1), ('E5', 2), ('D5', 1), ('B4', 1), ('G4', 4)]
+    save_ogg('floresta', render_track(92, 16, ch, mel, style='explore'))
+    # Minas Profundas — lá menor, lento e cavernoso
+    ch = [['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['D3', 'F3', 'A3'], ['E3', 'G#3', 'B3']] * 3
+    mel = [('-', 4), ('E4', 3), ('F4', 1), ('E4', 2), ('C4', 2), ('-', 4), ('A4', 3), ('G#4', 1), ('E4', 4),
+           ('-', 4), ('C5', 2), ('B4', 2), ('A4', 4), ('-', 2), ('E4', 1), ('F4', 1), ('G#4', 2), ('A4', 6)]
+    save_ogg('minas', render_track(66, 12, ch, mel, style='menu'))
+    # Fortaleza Caída — mi menor marcial
+    ch = [['E4', 'G4', 'B4'], ['C4', 'E4', 'G4'], ['D4', 'F#4', 'A4'], ['B3', 'D#4', 'F#4']] * 4
+    mel = [('E5', 1), ('E5', 0.5), ('F#5', 0.5), ('G5', 2), ('F#5', 1), ('E5', 1), ('D5', 2), ('B4', 2), ('-', 2), ('E5', 1), ('G5', 1),
+           ('A5', 2), ('G5', 1), ('F#5', 1), ('D#5', 4), ('E5', 2), ('B4', 2), ('C5', 2), ('A4', 2), ('B4', 4), ('-', 4),
+           ('G5', 1), ('F#5', 1), ('E5', 1), ('D5', 1), ('E5', 4)]
+    save_ogg('fortaleza', render_track(100, 16, ch, mel, style='battle'))
+    # Terras Cinzentas — dó menor, árido
+    ch = [['C4', 'Eb4', 'G4'], ['Ab3', 'C4', 'Eb4'], ['Bb3', 'D4', 'F4'], ['G3', 'B3', 'D4']] * 4
+    mel = [('-', 2), ('G4', 2), ('Ab4', 1), ('G4', 1), ('Eb4', 2), ('-', 2), ('C5', 2), ('Bb4', 2), ('G4', 2),
+           ('-', 2), ('F4', 1), ('G4', 1), ('Ab4', 2), ('Bb4', 2), ('B4', 4), ('-', 4), ('C5', 3), ('D5', 1), ('Eb5', 2), ('D5', 2),
+           ('C5', 4), ('G4', 4)]
+    save_ogg('terras', render_track(76, 16, ch, mel, style='explore'))
+    # Santuário Final — solene, quase coral
+    ch = [['D4', 'F4', 'A4'], ['Bb3', 'D4', 'F4'], ['C4', 'E4', 'G4'], ['A3', 'C#4', 'E4']] * 2
+    mel = [('A4', 4), ('Bb4', 2), ('A4', 2), ('G4', 4), ('E4', 4), ('F4', 2), ('G4', 2), ('A4', 4), ('D5', 4), ('C#5', 4)]
+    save_ogg('santuario', render_track(58, 8, ch, mel, style='menu'))
+    # Chefes
+    ch = [['A3', 'C4', 'E4'], ['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4']] * 4
+    mel = [('A4', 0.5), ('A4', 0.5), ('C5', 0.5), ('A4', 0.5), ('E5', 1), ('D5', 1), ('C5', 1), ('B4', 1), ('A4', 2),
+           ('-', 2), ('F4', 0.5), ('G4', 0.5), ('A4', 1), ('C5', 1), ('D5', 1), ('E5', 2), ('G#4', 2)] * 2
+    save_ogg('chefe_fera', render_track(132, 16, ch, mel, style='battle'))
+    ch = [['E3', 'G3', 'B3'], ['E3', 'G3', 'B3'], ['C3', 'E3', 'G3'], ['B2', 'D#3', 'F#3']] * 4
+    mel = [('E4', 1), ('-', 0.5), ('E4', 0.5), ('G4', 1), ('B4', 1), ('C5', 2), ('B4', 2), ('E4', 1), ('-', 0.5), ('E4', 0.5),
+           ('F#4', 1), ('G4', 1), ('D#4', 4)] * 2
+    save_ogg('chefe_guardiao', render_track(112, 16, ch, mel, style='battle'))
+    ch = [['D4', 'F4', 'A4'], ['Bb3', 'D4', 'F4'], ['G3', 'Bb3', 'D4'], ['A3', 'C#4', 'E4']] * 4
+    mel = [('D5', 0.5), ('E5', 0.5), ('F5', 0.5), ('A5', 0.5), ('G5', 1), ('F5', 1), ('E5', 0.5), ('D5', 0.5), ('C#5', 1), ('A4', 2),
+           ('Bb4', 0.5), ('A4', 0.5), ('G4', 0.5), ('F4', 0.5), ('E4', 1), ('G4', 1), ('A4', 4),
+           ('D6', 1), ('C6', 1), ('Bb5', 1), ('A5', 1), ('G5', 2), ('E5', 2), ('F5', 2), ('C#5', 2), ('D5', 4)]
+    save_ogg('chefe_final', render_track(148, 16, ch, mel, style='battle'))
+    # Final do jogo
+    ch = [['D4', 'F#4', 'A4'], ['G3', 'B3', 'D4'], ['E4', 'G4', 'B4'], ['A3', 'C#4', 'E4']] * 2
+    mel = [('A4', 2), ('D5', 2), ('F#5', 3), ('E5', 1), ('D5', 2), ('B4', 2), ('A4', 4), ('B4', 2), ('C#5', 2), ('D5', 4), ('E5', 4), ('D5', 4)]
+    save_ogg('final', render_track(70, 8, ch, mel, style='menu'))
+    print('region music ok')
+
+
 if __name__ == '__main__':
-    make_sfx()
-    make_music()
+    if '--regioes' in sys.argv:
+        make_region_music()
+    else:
+        make_sfx()
+        make_music()
+        make_region_music()

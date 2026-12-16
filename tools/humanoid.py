@@ -47,7 +47,7 @@ def tween(keys, n):
 
 class Humanoid:
     def __init__(self, pal, s=1.0, fw=64, fh=64, helmet='knight', cape=True, plume=True,
-                 weapon='none', shield_kind=None, bulk=1.0, eyes=None, hood=False):
+                 weapon='none', shield_kind=None, bulk=1.0, eyes=None, hood=False, cape_len=1.0):
         self.pal = {k: hexc(v) for k, v in pal.items()}
         self.s = s
         self.fw, self.fh = fw, fh
@@ -59,6 +59,7 @@ class Humanoid:
         self.bulk = bulk
         self.eyes = eyes
         self.hood = hood
+        self.cape_len = cape_len
 
     # ---------------------------------------------------------------- joints
     def joints(self, p):
@@ -157,6 +158,22 @@ class Humanoid:
                        (c[0] + r, c[1] - r + 1), (c[0] + r + 1, c[1] + r * 0.3), (c[0] + r - 1, c[1] + r)],
                  pal['cloth'])
             ellipse(img, c[0] + 1.6 * s, c[1] + 0.5, 2.2 * s, 2.6 * s, pal['visor'])
+        elif self.helmet == 'hero':
+            # capuz fundo com bico caído para trás, rosto na sombra e olhos brilhando
+            hood_m, hood_d, hood_l = pal['cape_m'], pal['cape_d'], pal['cape_l']
+            poly(img, [(c[0] - r - 0.5, c[1] + r * 0.9), (c[0] - r - 1, c[1] - r * 0.4), (c[0] - r * 0.6, c[1] - r - 1),
+                       (c[0] + r * 0.5, c[1] - r - 1.2), (c[0] + r + 1, c[1] - r * 0.2), (c[0] + r + 1.2, c[1] + r * 0.8),
+                       (c[0] + r * 0.3, c[1] + r + 0.6)], hood_m)
+            # bico do capuz
+            poly(img, [(c[0] - r * 0.6, c[1] - r - 1), (c[0] - r - 4 * s, c[1] - r + 2 * s), (c[0] - r - 0.5, c[1] - r * 0.1)], hood_d)
+            line(img, (c[0] - r * 0.4, c[1] - r - 0.6), (c[0] + r * 0.4, c[1] - r - 0.8), hood_l)
+            # abertura do rosto
+            poly(img, [(c[0] + 0.2 * s, c[1] - r * 0.45), (c[0] + r + 0.6, c[1] - r * 0.3), (c[0] + r + 0.8, c[1] + r * 0.6),
+                       (c[0] + 0.8 * s, c[1] + r * 0.7)], pal['visor'])
+            e = pal.get('eye', hexc('#ffe8a0'))
+            px(img, c[0] + 2.2 * s, c[1] - 0.2, e)
+            px(img, c[0] + 3.6 * s, c[1] - 0.2, e)
+            line(img, (c[0] - r + 0.5, c[1] + r * 0.2), (c[0] - r + 0.5, c[1] + r * 0.8), hood_d)
         elif self.helmet == 'knight':
             ellipse(img, c[0], c[1], r, r, pal['armor_m'])
             ellipse(img, c[0] - 0.6, c[1] - 0.8, r - 1.2, r - 1.4, pal['armor_l'])
@@ -198,13 +215,45 @@ class Humanoid:
         a = p['cape']
         top_f = add(sh, (1.0 * s, -1 * s))
         top_b = add(sh, (-3.0 * s, -0.5 * s))
-        bot_f = add(top_f, vec(-a * 0.6, 15 * s))
-        bot_b = add(top_b, vec(-a - 10, 14 * s))
+        ln = 15 * s * self.cape_len
+        bot_f = add(top_f, vec(-a * 0.6, ln))
+        bot_b = add(top_b, vec(-a - 10, ln * 0.93))
         mid = ((bot_f[0] + bot_b[0]) / 2 - 1, (bot_f[1] + bot_b[1]) / 2 - 2 * s)
         poly(img, [top_f, top_b, bot_b, mid, bot_f], pal['cape_m'])
         poly(img, [top_f, add(top_b, (1, 1)), add(bot_b, (1.5, -2)), mid], pal['cape_d'])
+        if self.cape_len > 1.0:
+            # barra rasgada
+            for k in range(3):
+                t = (k + 1) / 4
+                q = (bot_b[0] + (bot_f[0] - bot_b[0]) * t, bot_b[1] + (bot_f[1] - bot_b[1]) * t)
+                poly(img, [(q[0] - 1, q[1] - 1), (q[0] + 1, q[1] - 1), (q[0], q[1] + 2 * s)], pal['cape_m'])
         line(img, top_b, bot_b, pal['cape_l'])
         line(img, bot_b, (bot_b[0] + 1, bot_b[1]), pal['gold'])
+
+    def draw_scarf(self, img, j, p, knot_only=False):
+        """Cachecol longo que tremula atrás do herói (movimento secundário)."""
+        if 'scarf_m' not in self.pal:
+            return
+        pal, s = self.pal, self.s
+        neck = add(j['neck'], j['up'], -1.0 * s)
+        if knot_only:
+            ellipse(img, neck[0] + 0.5, neck[1] + 0.5, 2.4 * s, 1.8 * s, pal['scarf_m'])
+            px(img, neck[0] + 1.2, neck[1], pal['scarf_l'])
+            return
+        base = -(p['cape'] * 0.9 + 25)
+        ph = p.get('t', 0.0)
+        for tail, (length, amp, off) in enumerate([(12, 2.2, 0.0), (9, 1.6, 1.7)]):
+            pts = [neck]
+            cur = neck
+            for i in range(1, length + 1):
+                a = base + math.sin(i * 0.75 + ph * 1.3 + off) * (8 + i * 2.2) + tail * 10
+                cur = add(cur, vec(a, 2.2 * s))
+                pts.append(cur)
+            for i, (a0, b0) in enumerate(zip(pts, pts[1:])):
+                w = max(1.4, (3.0 - i * 0.12) * s) * (0.85 if tail else 1.0)
+                limb(img, a0, b0, w, w, pal['scarf_d'] if tail else pal['scarf_m'])
+            for i in range(0, len(pts) - 2, 2):
+                px(img, *pts[i], pal['scarf_l'] if not tail else pal['scarf_m'])
 
     # --------------------------------------------------------------- armas
     def draw_weapon(self, img, j, p):
@@ -235,6 +284,33 @@ class Humanoid:
             line(img, add(add(head, n, 7 * s), d, -1 * s), add(add(head, n, 8 * s), d, 4 * s), pal['steel_l'], max(1, int(s)))
             poly(img, [add(tip, n, -1.5 * s), add(tip, d, 5 * s), add(tip, n, 1.5 * s)], pal['steel_l'])
             poly(img, [add(head, n, -1 * s), add(add(head, n, -5 * s), d, 3 * s), add(head, d, 4 * s)], pal['steel_m'])
+        elif w == 'club':
+            d = vec(ang, 1)
+            n = (-d[1], d[0])
+            limb(img, add(hand, d, -3 * s), add(hand, d, 12 * s), 2.2 * s, 2.2 * s, pal['leather_d'])
+            head = add(hand, d, 15 * s)
+            ellipse(img, head[0], head[1], 5.5 * s, 5.5 * s, pal['steel_m'])
+            ellipse(img, head[0] - 1, head[1] - 1, 3 * s, 3 * s, pal['steel_l'])
+            for k in range(6):
+                a = k * 1.05
+                px(img, head[0] + math.cos(a) * 6 * s, head[1] + math.sin(a) * 6 * s, pal['armor_d'])
+        elif w == 'mace':
+            d = vec(ang, 1)
+            limb(img, add(hand, d, -4 * s), add(hand, d, 11 * s), 1.8 * s, 1.8 * s, pal['leather_d'])
+            head = add(hand, d, 13 * s)
+            ellipse(img, head[0], head[1], 4.2 * s, 4.2 * s, pal['steel_m'])
+            for k in range(8):
+                a = k * 0.785
+                line(img, head, (head[0] + math.cos(a) * 6 * s, head[1] + math.sin(a) * 6 * s), pal['steel_l'])
+            ellipse(img, head[0] - 1, head[1] - 1, 2 * s, 2 * s, pal['steel_l'])
+        elif w == 'spear':
+            hb = j['handb']
+            d = vec(p['wpn'], 1)
+            back = add(hb, d, -12 * s)
+            tip = add(hb, d, 22 * s)
+            limb(img, back, tip, 1.6 * s, 1.6 * s, pal['leather'])
+            n = (-d[1], d[0])
+            poly(img, [add(tip, n, -2 * s), add(tip, d, 7 * s), add(tip, n, 2 * s)], pal['steel_l'])
         elif w == 'bow':
             d = vec(ang, 1)
             n = (-d[1], d[0])
@@ -282,7 +358,7 @@ class Humanoid:
         up_amt = p['shield']
         e, h = j['elbowf'], j['handf']
         c = ((e[0] + h[0]) / 2 + 2.5 * s + up_amt * 1.5, (e[1] + h[1]) / 2 - up_amt * 1.0)
-        w, hh = 4.5 * s, 8 * s
+        w, hh = (4.5 * s, 8 * s) if self.shield_kind != 'tower' else (6 * s, 12 * s)
         pts = [(c[0] - w, c[1] - hh), (c[0] + w, c[1] - hh), (c[0] + w, c[1] + hh * 0.3), (c[0], c[1] + hh * 1.05),
                (c[0] - w, c[1] + hh * 0.3)]
         poly(img, pts, pal['shield_m'])
@@ -332,13 +408,13 @@ class Humanoid:
         img = new(self.fw, self.fh)
         j = self.joints(p)
         self.draw_cape(img, j, p)
-        if self.weapon == 'dagger2':
-            pass
+        self.draw_scarf(img, j, p)
         self.draw_leg(img, j, 'b')
         self.draw_arm(img, j, 'b')
         self.draw_torso(img, j, p)
         self.draw_leg(img, j, 'f')
         self.draw_head(img, j, p)
+        self.draw_scarf(img, j, p, knot_only=True)
         if weapon_behind or p.get('wb', 0) > 0.5:
             self.draw_weapon(img, j, p)
         self.draw_arm(img, j, 'f')

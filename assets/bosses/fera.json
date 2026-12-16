@@ -1,0 +1,70 @@
+{
+ "frame_w": 176,
+ "frame_h": 128,
+ "origin": [
+  84,
+  120
+ ],
+ "anims": {
+  "idle": {
+   "row": 0,
+   "frames": 6,
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "frames": 6,
+   "fps": 8,
+   "loop": true
+  },
+  "roar": {
+   "row": 2,
+   "frames": 6,
+   "fps": 8,
+   "loop": false
+  },
+  "charge_wind": {
+   "row": 3,
+   "frames": 3,
+   "fps": 7,
+   "loop": false
+  },
+  "charge": {
+   "row": 4,
+   "frames": 4,
+   "fps": 12,
+   "loop": true
+  },
+  "slam_wind": {
+   "row": 5,
+   "frames": 4,
+   "fps": 7,
+   "loop": false
+  },
+  "slam": {
+   "row": 6,
+   "frames": 4,
+   "fps": 12,
+   "loop": false
+  },
+  "spit": {
+   "row": 7,
+   "frames": 4,
+   "fps": 10,
+   "loop": false
+  },
+  "stagger": {
+   "row": 8,
+   "frames": 3,
+   "fps": 8,
+   "loop": false
+  },
+  "death": {
+   "row": 9,
+   "frames": 8,
+   "fps": 7,
+   "loop": false
+  }
+ }
+}

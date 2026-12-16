@@ -6,7 +6,12 @@ const Player = preload("res://scripts/actors/player.gd")
 const Soldier = preload("res://scripts/actors/soldier.gd")
 const Archer = preload("res://scripts/actors/archer.gd")
 const Jumper = preload("res://scripts/actors/jumper.gd")
-const Sentinel = preload("res://scripts/actors/boss_sentinel.gd")
+const Bruto = preload("res://scripts/actors/bruto.gd")
+const Flyer = preload("res://scripts/actors/flyer.gd")
+const ShieldGuard = preload("res://scripts/actors/shield_guard.gd")
+const Worm = preload("res://scripts/actors/worm.gd")
+const Elevator = preload("res://scripts/objects/elevator.gd")
+const RegionData = preload("res://scripts/data/region_data.gd")
 const Checkpoint = preload("res://scripts/objects/checkpoint.gd")
 const Chest = preload("res://scripts/objects/chest.gd")
 const Pickup = preload("res://scripts/objects/pickup.gd")
@@ -81,6 +86,7 @@ func build(region_name: String) -> void:
 	add_child(secret_sprite)
 	_build_collision()
 	_spawn_objects()
+	_build_weather()
 	_spawn_player()
 	_build_camera()
 	respawn_enemies()
@@ -268,7 +274,7 @@ func _spawn_objects() -> void:
 					entities.add_child(x)
 				"t":
 					_add_torch(Vector2(c * T + 8, r * T + 6))
-				"S", "A", "J":
+				"S", "A", "J", "W", "V", "K", "M":
 					enemy_spawns.append({"tipo": ch, "pos": foot, "id": id})
 				"B":
 					boss_spawn = foot
@@ -276,6 +282,26 @@ func _spawn_objects() -> void:
 					arena_trigger_x = c * T
 				"z":
 					secret_cells.append(Vector2i(c, r))
+				"E":
+					if cell(c - 1, r) != "E":
+						var c2 := c
+						while cell(c2 + 1, r) == "E":
+							c2 += 1
+						var top := r
+						while top > 0:
+							var found := false
+							for k in range(c - 1, c2 + 2):
+								if cell(k, top) == "e":
+									found = true
+							if found:
+								break
+							top -= 1
+						var el := Elevator.new()
+						el.setup((c2 - c + 1) * T, r * T, top * T)
+						el.position = Vector2(c * T, r * T)
+						entities.add_child(el)
+				"o":
+					_add_glow(Vector2(c * T + 8, r * T + 10), Color(0.45, 0.85, 1.0, 0.35), 0.9)
 	# arena: entre os dois portões D
 	if arena_gates.size() >= 2:
 		var a: Node2D = arena_gates[0]
@@ -338,6 +364,90 @@ func _add_torch(pos: Vector2) -> void:
 	tw.tween_property(g, "modulate:a", 0.36, randf_range(0.3, 0.6))
 
 
+func _add_glow(pos: Vector2, col: Color, sc: float) -> void:
+	var g := Sprite2D.new()
+	g.texture = Game.tex("res://assets/effects/glow_magic.png")
+	g.position = pos
+	g.scale = Vector2(sc, sc)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	g.material = mat
+	g.modulate = col
+	g.z_index = 4
+	add_child(g)
+
+
+func config() -> Dictionary:
+	return RegionData.REGIONS.get(region, RegionData.REGIONS.vila)
+
+
+func boss_flag() -> String:
+	var b: Dictionary = config().chefe
+	return String(b.get("flag", ""))
+
+
+## Clima próprio de cada região (folhas, poeira, chuva, cinzas, brilhos) e luz ambiente.
+func _build_weather() -> void:
+	var cm := CanvasModulate.new()
+	cm.color = config().luz
+	add_child(cm)
+	var kind: String = config().clima
+	if kind == "":
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	var p := CPUParticles2D.new()
+	p.position = Vector2(240, -10)
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(300, 4)
+	p.amount = 40
+	p.lifetime = 6.0
+	p.preprocess = 6.0
+	p.gravity = Vector2(0, 0)
+	p.direction = Vector2(0, 1)
+	p.spread = 15.0
+	p.initial_velocity_min = 20.0
+	p.initial_velocity_max = 40.0
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.0
+	match kind:
+		"folhas":
+			p.color = Color(0.55, 0.8, 0.35, 0.8)
+			p.direction = Vector2(-0.4, 1)
+			p.angular_velocity_min = -90.0
+			p.angular_velocity_max = 90.0
+			p.scale_amount_max = 2.5
+		"poeira":
+			p.color = Color(0.8, 0.75, 0.9, 0.35)
+			p.initial_velocity_min = 4.0
+			p.initial_velocity_max = 10.0
+			p.amount = 50
+		"chuva":
+			p.color = Color(0.7, 0.75, 1.0, 0.45)
+			p.direction = Vector2(-0.25, 1)
+			p.initial_velocity_min = 220.0
+			p.initial_velocity_max = 280.0
+			p.lifetime = 1.6
+			p.preprocess = 2.0
+			p.amount = 90
+			p.scale_amount_min = 1.0
+			p.scale_amount_max = 1.0
+		"cinzas":
+			p.color = Color(0.75, 0.7, 0.68, 0.7)
+			p.direction = Vector2(-1, 0.6)
+			p.initial_velocity_min = 30.0
+			p.initial_velocity_max = 60.0
+			p.amount = 70
+		"brilhos":
+			p.color = Color(1.0, 0.9, 0.6, 0.7)
+			p.direction = Vector2(0, -1)
+			p.position = Vector2(240, 280)
+			p.initial_velocity_min = 8.0
+			p.initial_velocity_max = 18.0
+	layer.add_child(p)
+
+
 func respawn_enemies() -> void:
 	for e in enemies_root.get_children():
 		e.queue_free()
@@ -348,6 +458,14 @@ func respawn_enemies() -> void:
 				e = Soldier.new()
 			"A":
 				e = Archer.new()
+			"W":
+				e = Bruto.new()
+			"V":
+				e = Flyer.new()
+			"K":
+				e = ShieldGuard.new()
+			"M":
+				e = Worm.new()
 			_:
 				e = Jumper.new()
 		e.position = s.pos
@@ -452,8 +570,8 @@ func _physics_process(delta: float) -> void:
 			secret_found = true
 			Sfx.play("secret")
 	# arena do chefe
-	if not arena_active and arena_trigger_x > 0 and player.global_position.x > arena_trigger_x \
-			and not Game.is_marked("bosses", region + "_sentinela") and arena_rect.has_point(player.global_position):
+	if not arena_active and arena_trigger_x > 0 and player.global_position.x > arena_trigger_x and boss_flag() != "" \
+			and not Game.is_marked("bosses", boss_flag()) and arena_rect.has_point(player.global_position):
 		_start_boss()
 
 
@@ -462,31 +580,32 @@ func _start_boss() -> void:
 	arena_active = true
 	for g in arena_gates:
 		g.close()
-	boss = Sentinel.new()
+	var cfg: Dictionary = config().chefe
+	boss = load(String(cfg.script)).new()
 	boss.position = boss_spawn
 	enemies_root.add_child(boss)
 	_set_cam_limits(Rect2(arena_rect.position.x - 8, 0, arena_rect.size.x + 16, H * T))
 	if Game.main:
 		Game.main.show_boss_bar(boss)
-	Sfx.play_music("chefe")
+	Sfx.play_music(String(cfg.musica))
 
 
-func on_boss_defeated() -> void:
-	Game.mark("bosses", region + "_sentinela")
+func on_boss_defeated(boss_name := "O guardião") -> void:
+	Game.mark("bosses", boss_flag())
 	Game.save_progress()
 	arena_active = false
 	_set_cam_limits(_cam_limits_default)
 	for g in arena_gates:
 		g.open()
 	Sfx.play_music("vitoria")
-	get_tree().create_timer(5.0).timeout.connect(func(): Sfx.play_music(region))
+	get_tree().create_timer(5.0).timeout.connect(func(): Sfx.play_music(String(config().musica)))
 	if Game.main:
 		Game.main.hide_boss_bar()
-		Game.main.toast("A Sentinela do Portão caiu. O caminho para a Floresta está aberto.")
+		Game.main.toast("%s foi derrotado. O caminho adiante está aberto." % boss_name)
 
 
 func boss_already_defeated() -> bool:
-	return Game.is_marked("bosses", region + "_sentinela")
+	return boss_flag() == "" or Game.is_marked("bosses", boss_flag())
 
 
 # ------------------------------------------------------------------ parallax

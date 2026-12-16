@@ -234,7 +234,11 @@ def draw_torch_pole(img, x0, y0, m, x, y, pal):
     rect(img, x0 + 6, bottom - 2, x0 + 9, bottom - 1, c['stone_d'])
 
 
-def render_region(name, pal, seed=7):
+DECOR_HOOKS = {}
+WALL_HOOKS = {}
+
+
+def render_region(name, pal, seed=7, cave_all=False, wall_style='house'):
     m = load_map(name)
     H, W = len(m), len(m[0])
     rng = noise_rng(seed)
@@ -256,9 +260,10 @@ def render_region(name, pal, seed=7):
         for x in range(W):
             ch = m[y][x]
             if ch in 'wv':
-                draw_bgwall(back, x * T, y * T, pal, ch, rng, y > 0 and m[y - 1][x] not in 'wv#',
-                            x > 0 and m[y][x - 1] not in 'wv', x < W - 1 and m[y][x + 1] not in 'wv')
-            elif y >= 24 and ch != '#':
+                fn = WALL_HOOKS.get(wall_style, draw_bgwall)
+                fn(back, x * T, y * T, pal, ch, rng, y > 0 and m[y - 1][x] not in 'wv#',
+                   x > 0 and m[y][x - 1] not in 'wv', x < W - 1 and m[y][x + 1] not in 'wv')
+            elif (cave_all or y >= 24) and ch != '#':
                 draw_cave_bg(back, x * T, y * T, pal, rng)
     for y in range(H):
         for x in range(W):
@@ -288,6 +293,8 @@ def render_region(name, pal, seed=7):
                 draw_rubble(back, x0, y0, pal, rng)
             elif ch == 't':
                 draw_torch_pole(back, x0, y0, m, x, y, pal)
+            elif ch in DECOR_HOOKS:
+                DECOR_HOOKS[ch](back, x0, y0, pal, rng)
     out = os.path.join(ROOT, 'assets', 'tilesets')
     os.makedirs(out, exist_ok=True)
     front.save(os.path.join(out, f'{name}_front.png'))

@@ -1,0 +1,40 @@
+{
+ "frame_w": 44,
+ "frame_h": 36,
+ "origin": [
+  22,
+  26
+ ],
+ "anims": {
+  "fly": {
+   "row": 0,
+   "frames": 6,
+   "fps": 12,
+   "loop": true
+  },
+  "windup": {
+   "row": 1,
+   "frames": 3,
+   "fps": 8,
+   "loop": false
+  },
+  "dive": {
+   "row": 2,
+   "frames": 2,
+   "fps": 10,
+   "loop": true
+  },
+  "hurt": {
+   "row": 3,
+   "frames": 2,
+   "fps": 10,
+   "loop": false
+  },
+  "death": {
+   "row": 4,
+   "frames": 5,
+   "fps": 10,
+   "loop": false
+  }
+ }
+}

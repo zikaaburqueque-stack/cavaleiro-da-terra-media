@@ -1,0 +1,52 @@
+{
+ "frame_w": 64,
+ "frame_h": 64,
+ "origin": [
+  31,
+  57
+ ],
+ "anims": {
+  "idle": {
+   "row": 0,
+   "frames": 4,
+   "fps": 5,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "frames": 6,
+   "fps": 7,
+   "loop": true
+  },
+  "windup": {
+   "row": 2,
+   "frames": 4,
+   "fps": 8,
+   "loop": false
+  },
+  "attack": {
+   "row": 3,
+   "frames": 4,
+   "fps": 14,
+   "loop": false
+  },
+  "block": {
+   "row": 4,
+   "frames": 1,
+   "fps": 4,
+   "loop": false
+  },
+  "hurt": {
+   "row": 5,
+   "frames": 2,
+   "fps": 10,
+   "loop": false
+  },
+  "death": {
+   "row": 6,
+   "frames": 7,
+   "fps": 9,
+   "loop": false
+  }
+ }
+}
