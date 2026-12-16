@@ -389,9 +389,19 @@ def settle(rows):
     return [''.join(r) for r in rows]
 
 
+def pad_exit(rows, n=16):
+    """Espaço depois da saída (X): a câmera para na borda do mapa, então sem isso o arco
+    de saída ficava colado na beira da tela (pedido do Léo, 16/12/2026)."""
+    if not any('X' in r for r in rows):
+        return rows
+    w = max(len(r) for r in rows)
+    rows = [r.ljust(w) for r in rows]
+    return [r + (r[-1] if r[-1] == '#' else ' ') * n for r in rows]
+
+
 def write(name, rows):
     w = max(len(r) for r in rows)
-    rows = settle([r.ljust(w) for r in rows])
+    rows = pad_exit(settle([r.ljust(w) for r in rows]))
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, name + '.txt'), 'w').write('\n'.join(rows) + '\n')
     print(name, w, 'x', len(rows))
@@ -411,14 +421,16 @@ def floresta_extras(rows):
     for x in (8, 48, 84, 122, 150, 190):
         put(x, 0, 'l')
     for i, c in enumerate('===='):
-        put(68 + i, 18, c)
+        put(66 + i, 20, c)
     for i, c in enumerate('====='):
-        put(74 + i, 15, c)
+        put(72 + i, 17, c)
+    for i, c in enumerate('===='):
+        put(78 + i, 14, c)
     for i, c in enumerate('####'):
-        put(80 + i, 12, c)
-    for (x, y) in ((81, 11), (116, 11), (70, 27), (165, 21)):
+        put(82 + i, 11, c)
+    for (x, y) in ((83, 10), (116, 11), (70, 27), (165, 21)):
         put(x, y, '1')
-    for (x, y) in ((15, 21), (31, 21), (98, 15), (76, 16)):
+    for (x, y) in ((15, 21), (31, 21), (98, 15), (74, 18)):
         put(x, y, 'Q')
     return [''.join(r) for r in rows]
 

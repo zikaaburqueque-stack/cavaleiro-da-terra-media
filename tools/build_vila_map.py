@@ -161,7 +161,8 @@ def place_terrace_enemies(rows):
 
 
 if __name__ == '__main__':
-    rows = place_terrace_enemies(build())
+    from build_maps import pad_exit
+    rows = pad_exit(place_terrace_enemies(build()))
     out = os.path.join(os.path.dirname(__file__), '..', 'data', 'levels', 'vila.txt')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w').write('\n'.join(rows) + '\n')

@@ -112,7 +112,9 @@ func _draw() -> void:
 	if it != null and is_instance_valid(it) and p.state == "normal":
 		var spos: Vector2 = it.get_global_transform_with_canvas().origin
 		var msg := "[%s] %s" % [Game.primary_key_name("interagir"), it.get_prompt()]
-		_text(spos + Vector2(-80, -58), msg, 8, Color(1, 0.95, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 160)
+		# o aviso nunca sai da tela (perto da borda ele encosta para dentro)
+		var tx := clampf(spos.x - 80.0, 4.0, vs.x - 164.0)
+		_text(Vector2(tx, spos.y - 58), msg, 8, Color(1, 0.95, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 160)
 	# ---- chefe
 	if boss != null and is_instance_valid(boss):
 		var bw := 260.0
@@ -193,6 +195,9 @@ func _draw_map_and_mission(p, vs: Vector2) -> void:
 	var my := box.end.y + 6
 	draw_rect(Rect2(box.position.x - 2, my, w + 4, 36), Color(0.06, 0.05, 0.1, 0.72))
 	draw_rect(Rect2(box.position.x - 2, my, w + 4, 36), Color(0.55, 0.62, 0.7, 0.5), false)
-	_text(Vector2(box.position.x + 1, my + 8), "◆ Missão Atual", 7, UI.PARCH)
+	# losango dourado desenhado (a fonte do jogo não tem o símbolo ◆)
+	var dc := Vector2(box.position.x + 4, my + 5)
+	draw_colored_polygon(PackedVector2Array([dc + Vector2(0, -3), dc + Vector2(3, 0), dc + Vector2(0, 3), dc + Vector2(-3, 0)]), UI.GOLD)
+	_text(Vector2(box.position.x + 10, my + 8), "Missão Atual", 7, UI.PARCH)
 	_text(Vector2(box.position.x + 1, my + 17), String(m.titulo), 6, UI.GOLD)
 	draw_multiline_string(_font, Vector2(box.position.x + 1, my + 25), String(m.desc), HORIZONTAL_ALIGNMENT_LEFT, w + 1, 6, 2, Color(0.85, 0.85, 0.9))
