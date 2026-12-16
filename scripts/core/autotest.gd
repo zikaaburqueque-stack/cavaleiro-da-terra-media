@@ -163,6 +163,24 @@ func run() -> void:
 			frames_ok = false
 	check(frames_ok, "arte do Slime Guerreiro cobre todos os quadros de cada animação")
 	check(not InputMap.has_action("atacar") and not InputMap.has_action("secundario"), "sem botões/teclas de ataque")
+	var sold_probe = dummy(p, 300.0)
+	await wait(0.1)
+	var sold_art = sold_probe.visual.get_node_or_null("ArtHD")
+	check(sold_art != null and sold_probe.sprite.self_modulate.a < 0.01, "Soldado Corrompido com a arte nova em alta definição")
+	sold_probe.queue_free()
+	var arch_probe = ENEMY_SCRIPTS["Arqueiro"].new()
+	arch_probe.position = p.global_position + Vector2(320, -4)
+	Game.level.enemies_root.add_child(arch_probe)
+	await wait(0.1)
+	check(arch_probe.visual.get_node_or_null("ArtHD") != null, "Arqueiro Corrompido com a arte nova em alta definição")
+	arch_probe.queue_free()
+	for nm in ["Saltador", "Bruto", "Voador", "Guardião", "Verme", "Árvore", "Lobinho"]:
+		var pr2 = ENEMY_SCRIPTS[nm].new()
+		pr2.position = p.global_position + Vector2(320, -4)
+		Game.level.enemies_root.add_child(pr2)
+		await wait(0.1)
+		check(pr2.visual.get_node_or_null("ArtHD") != null, "%s com a arte nova em alta definição" % nm)
+		pr2.queue_free()
 	check(Game.auto_attack, "ataque automático ligado")
 	# lugar aberto, longe das paredes (os golpes de avanço andam bastante)
 	p.global_position = Game.level.spawn_point + Vector2(120, -4)
@@ -770,6 +788,8 @@ func _floresta_nova(lvl) -> void:
 	var pl = Plant.new()
 	pl.position = p.global_position + Vector2(90, -30)
 	lvl.enemies_root.add_child(pl)
+	await wait(0.05)
+	check(pl.visual.get_node_or_null("ArtHD") != null, "Planta Cuspideira com a arte nova em alta definição")
 	var seeds := false
 	for i in 60:
 		await wait(0.05)

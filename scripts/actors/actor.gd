@@ -13,6 +13,7 @@ void fragment() {
 }
 """
 static var _shader: Shader = null
+const ArtHD = preload("res://scripts/actors/art_hd.gd")
 
 var max_hp := 100.0
 var hp := 100.0
@@ -56,6 +57,15 @@ func setup_sprite(key: String) -> void:
 	if sprite.sprite_frames.has_animation(cur):
 		sprite.play(cur)
 		sprite.frame = mini(cur_frame, sprite.sprite_frames.get_frame_count(cur) - 1)
+	# arte nova em alta definição (inimigos que já têm a arte do Léo)
+	var old := visual.get_node_or_null("ArtHD")
+	if old:
+		old.queue_free()
+	if ArtHD.has_art(key):
+		var art = ArtHD.new()
+		art.name = "ArtHD"
+		art.setup(sprite, self, key)
+		visual.add_child(art)
 
 
 func setup_body(size: Vector2, layer: int) -> void:

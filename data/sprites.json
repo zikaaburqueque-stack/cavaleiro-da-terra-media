@@ -105,11 +105,12 @@
   "loop": true
  },
  "effects/arrow": {
-  "w": 18,
+  "w": 54,
   "h": 7,
-  "frames": 2,
-  "fps": 8,
-  "loop": true
+  "frames": 1,
+  "fps": 1,
+  "loop": true,
+  "hd": 3
  },
  "effects/root": {
   "w": 24,
@@ -614,11 +615,12 @@
   "loop": true
  },
  "effects/seed": {
-  "w": 10,
-  "h": 10,
-  "frames": 4,
-  "fps": 14,
-  "loop": true
+  "w": 42,
+  "h": 20,
+  "frames": 1,
+  "fps": 1,
+  "loop": true,
+  "hd": 3
  },
  "effects/spark_energy": {
   "w": 84,

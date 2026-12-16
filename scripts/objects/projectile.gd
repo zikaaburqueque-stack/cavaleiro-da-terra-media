@@ -85,6 +85,10 @@ func _ready() -> void:
 	_sprite.sprite_frames = Game.strip_frames(key)
 	_sprite.play("default")
 	add_child(_sprite)
+	var hd := int(Game.Meta.SPRITES[key].get("hd", 1))
+	if hd > 1:  # desenho em alta definição (ex.: flecha nova do arqueiro)
+		_sprite.scale = Vector2.ONE / hd
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if kind == "root":
 		_sprite.offset = Vector2(0, -24)
 		Sfx.play("debris", -6.0)
@@ -109,7 +113,7 @@ func _ready() -> void:
 
 
 func _orient() -> void:
-	if kind == "arrow" or kind == "thorn":
+	if kind == "arrow" or kind == "thorn" or kind == "seed":
 		rotation = velocity.angle()
 
 

@@ -140,7 +140,7 @@ func _physics_process(delta: float) -> void:
 	_contact_cd = maxf(0.0, _contact_cd - delta)
 	if is_elite and sprite and not dead:
 		var g := 0.5 + 0.5 * sin(state_t * 6.0 + position.x)
-		sprite.self_modulate = Color(1.0 + 0.3 * g, 0.95 + 0.2 * g, 0.7)
+		visual.modulate = Color(1.0 + 0.3 * g, 0.95 + 0.2 * g, 0.7)  # brilho dourado (vale para a arte nova também)
 	if burn_t > 0.0 and not dead:
 		_update_burn(delta)
 	if dead:

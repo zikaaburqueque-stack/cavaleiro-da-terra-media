@@ -19,6 +19,15 @@ Feito em **Godot 4.3** com **GDScript** (projeto 2D nativo).
 - HUD novo: retrato do slime, barra vermelha de vida e barra azul de energia (Fúria).
 - Moedas ilimitadas, loja, controles de toque e as 6 regiões continuam iguais.
 
+## Inimigos com arte nova (16/12/2026)
+
+Os 10 inimigos usam a arte feita pelo Léo (folhas em `assets/source/inimigo_*.png`): Soldado Corrompido,
+Arqueiro Corrompido (com flecha nova), Saltador Cinzento, Bruto de Pedra, Corvo de Névoa, Guardião Blindado,
+Verme das Profundezas, Árvore Corrompida, Lobinho Sombrio e Planta Cuspideira (com semente nova).
+`tools/import_enemy_art.py` acha as linhas e os quadros de cada folha, tira o fundo branco, alinha pelos pés e
+monta um atlas em alta definição por inimigo; `scripts/actors/art_hd.gd` desenha a arte por cima do sprite antigo,
+que continua guiando a IA e os golpes (nada do comportamento mudou).
+
 ## Slime Guerreiro com arte nova (16/12/2026)
 
 - O herói agora usa a **arte do Slime Guerreiro feita pelo Léo** (15 animações geradas no ChatGPT, em `assets/source/`).
