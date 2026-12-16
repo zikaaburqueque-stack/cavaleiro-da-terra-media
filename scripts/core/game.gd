@@ -12,7 +12,7 @@ const SETTINGS_PATH := "user://configuracoes.json"
 const WEAPON_ORDER := ["espadao"]
 const MAX_WEAPON_LEVEL := 4
 ## Moedas ilimitadas (pedido do Léo): a forja não cobra e cair não tira moedas.
-const MAX_VIEW_W := 600  # largura máxima (as arenas dos chefes têm pelo menos 608)
+const MAX_VIEW_W := 760  # largura máxima da tela do jogo (celulares bem compridos)
 const INFINITE_COINS := true
 
 # Camadas de colisão
@@ -68,6 +68,13 @@ func _ready() -> void:
 	_apply_video()
 	get_tree().root.size_changed.connect(fit_screen)
 	fit_screen()
+	# no navegador do celular o tamanho muda ao girar, ao esconder a barra ou ao entrar
+	# em tela cheia, e nem sempre avisa: conferimos de novo de tempos em tempos
+	var t := Timer.new()
+	t.wait_time = 0.4
+	t.autostart = true
+	t.timeout.connect(fit_screen)
+	add_child(t)
 
 
 # ------------------------------------------------------------------ progresso
@@ -271,7 +278,9 @@ func fit_screen() -> void:
 	if autotest:
 		return
 	var win := get_tree().root
-	var sz := DisplayServer.window_get_size()
+	var sz: Vector2i = win.size
+	if sz.y <= 0:
+		sz = DisplayServer.window_get_size()
 	if sz.y <= 0:
 		return
 	var ratio := float(sz.x) / float(sz.y)

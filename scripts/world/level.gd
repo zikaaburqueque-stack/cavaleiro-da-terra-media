@@ -542,6 +542,12 @@ func _build_camera() -> void:
 
 
 func _set_cam_limits(r: Rect2) -> void:
+	# se a tela for mais larga que a área (arena do chefe), abre o limite igualmente dos
+	# dois lados para a câmera ficar centralizada em vez de travar num canto
+	var vw: float = get_viewport_rect().size.x
+	if r.size.x < vw:
+		var extra := (vw - r.size.x) / 2.0
+		r = Rect2(r.position.x - extra, r.position.y, vw, r.size.y)
 	camera.limit_left = int(r.position.x)
 	camera.limit_top = int(r.position.y)
 	camera.limit_right = int(r.end.x)

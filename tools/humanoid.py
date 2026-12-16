@@ -488,3 +488,113 @@ class Humanoid:
             sm.alpha_composite(img)
             img = sm
         return img
+
+
+class StickHero(Humanoid):
+    """Herói em estilo boneco palito: corpo de traços finos em neon, com capacete,
+    peitoral, ombreiras e braçadeiras de armadura e capa. Pernas e pés sem armadura."""
+
+    def __init__(self, pal, **kw):
+        super().__init__(pal, **kw)
+        n = self.pal.get('neon', hexc('#5ff6ff'))
+        self.neon = n
+        self.neon_l = pal.get('neon_l', mix(n, (255, 255, 255, 255), 0.6))
+        self.neon_d = pal.get('neon_d', mix(n, (20, 30, 60, 255), 0.45))
+
+    def _stroke(self, img, a, b, dark, w=1.7):
+        s = self.s
+        limb(img, a, b, w * s, w * s * 0.9, self.neon_d if dark else self.neon)
+        if not dark:
+            line(img, a, b, self.neon_l)
+
+    def draw_scarf(self, img, j, p, knot_only=False):
+        return
+
+    def draw_leg(self, img, j, side):
+        s = self.s
+        dark = side == 'b'
+        self._stroke(img, j['hip' + side], j['knee' + side], dark)
+        self._stroke(img, j['knee' + side], j['foot' + side], dark, 1.5)
+        f = j['foot' + side]
+        ellipse(img, f[0] + 0.8 * s, f[1], 1.5 * s, 0.9 * s, self.neon_d if dark else self.neon)
+
+    def draw_arm(self, img, j, side):
+        pal, s = self.pal, self.s
+        dark = side == 'b'
+        sp, e0, h0 = j['sh' + side], j['elbow' + side], j['hand' + side]
+        self._stroke(img, sp, e0, dark, 1.6)
+        self._stroke(img, e0, h0, dark, 1.5)
+        # braçadeira de armadura no antebraço
+        a = ((e0[0] * 2 + h0[0]) / 3, (e0[1] * 2 + h0[1]) / 3)
+        b = ((e0[0] + h0[0] * 4) / 5, (e0[1] + h0[1] * 4) / 5)
+        limb(img, a, b, 3.0 * s, 2.6 * s, pal['armor_d'] if dark else pal['armor_m'])
+        if not dark:
+            line(img, a, b, pal['armor_l'])
+        # manopla
+        ellipse(img, h0[0], h0[1], 1.5 * s, 1.5 * s, pal['armor_d'] if dark else pal['armor_l'])
+        # ombreira
+        ellipse(img, sp[0], sp[1] + 0.3 * s, 2.8 * s, 2.2 * s, pal['armor_m'] if dark else pal['armor_l'])
+        if not dark:
+            line(img, (sp[0] - 2 * s, sp[1] + 1.6 * s), (sp[0] + 2 * s, sp[1] + 1.6 * s), pal['gold'])
+
+    def draw_torso(self, img, j, p):
+        pal, s = self.pal, self.s
+        hip, neck, up = j['hip'], j['neck'], j['up']
+        rt = (-up[1], up[0])
+        # coluna em neon (aparece abaixo do peitoral)
+        self._stroke(img, hip, neck, False, 1.8)
+        chest = add(hip, up, 7.5 * s)
+        top = add(neck, up, -1.0 * s)
+        bot = add(hip, up, 3.2 * s)
+        w = 3.4 * s
+        pts = [add(bot, rt, w * 0.7), add(chest, rt, w + 0.4), add(top, rt, 2.4 * s),
+               add(top, rt, -2.4 * s), add(chest, rt, -w), add(bot, rt, -w * 0.7)]
+        poly(img, pts, pal['armor_m'])
+        poly(img, [add(bot, rt, 0.4), add(chest, rt, w - 0.6), add(top, rt, 1.8 * s), add(add(top, up, -1.5 * s), rt, 0)], pal['armor_l'])
+        # emblema no peito, brilhando na cor neon
+        e = add(chest, up, -1.0 * s)
+        px(img, *e, self.neon_l)
+        px(img, e[0], e[1] - 1, self.neon)
+        px(img, e[0], e[1] + 1, self.neon)
+        # cinto
+        b0 = add(hip, up, 1.4 * s)
+        limb(img, add(b0, rt, -2.4 * s), add(b0, rt, 2.4 * s), 1.4 * s, 1.4 * s, pal['leather'])
+        px(img, *add(b0, rt, 0.6 * s), pal['gold'])
+
+    def draw_head(self, img, j, p):
+        pal, s = self.pal, self.s
+        neck, up = j['neck'], j['up']
+        c = add(neck, up, 4.0 * s)
+        c = (c[0] + p['head'], c[1])
+        r = 3.9 * s
+        # pescoço neon
+        self._stroke(img, neck, add(neck, up, 1.5 * s), False, 1.4)
+        # elmo arredondado com viseira em fenda que brilha
+        ellipse(img, c[0], c[1], r, r, pal['armor_m'])
+        ellipse(img, c[0] - 0.6, c[1] - 0.9, r - 1.1, r - 1.5, pal['armor_l'])
+        rect(img, c[0] - 0.2 * s, c[1] - 0.2 * s, c[0] + r + 0.3, c[1] + 1.1 * s, pal['visor'])
+        line(img, (c[0] + 0.6 * s, c[1] + 0.4 * s), (c[0] + r - 0.4, c[1] + 0.4 * s), self.neon_l)
+        # protetor da nuca e crista de metal
+        poly(img, [(c[0] - r + 0.2, c[1] - 0.5), (c[0] - r - 1.2 * s, c[1] + r * 0.9), (c[0] - r * 0.3, c[1] + r * 0.7)], pal['armor_d'])
+        sw = p['cape'] * 0.12
+        for i in range(int(5 * s)):
+            px(img, c[0] - 0.5 - i * 0.8, c[1] - r - 0.4 + i * 0.4 + abs(math.sin(i + sw)) * 0.5, self.neon if i < 2 else pal['cape_l'])
+        rect(img, c[0] - 0.5, c[1] - r - 0.6, c[0] + 0.5, c[1] - r + 0.8, pal['gold'])
+        return c
+
+    def render(self, p, weapon_behind=False):
+        img = super().render(p, weapon_behind)
+        # brilho neon em volta dos traços do corpo
+        import numpy as np
+        from PIL import ImageFilter
+        a = np.asarray(img).astype(np.int16)
+        n = np.array(self.neon[:3], dtype=np.int16)
+        nl = np.array(self.neon_l[:3], dtype=np.int16)
+        m = ((np.abs(a[..., :3] - n).sum(-1) < 30) | (np.abs(a[..., :3] - nl).sum(-1) < 30)) & (a[..., 3] > 0)
+        if not m.any():
+            return img
+        mask = Image.fromarray((m * 255).astype(np.uint8), 'L').filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.BoxBlur(1.5))
+        glow = Image.new('RGBA', img.size, tuple(self.neon[:3]) + (0,))
+        glow.putalpha(mask.point(lambda v: int(v * 0.45)))
+        glow.alpha_composite(img)
+        return glow

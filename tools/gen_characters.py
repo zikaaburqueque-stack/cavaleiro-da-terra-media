@@ -19,7 +19,7 @@ KNIGHT = dict(armor_l='#9a92ac', armor_m='#655c7a', armor_d='#3e3650', leather='
               scarf_l='#ff7a6a', scarf_m='#d63a3a', scarf_d='#8a1e2a',
               visor='#0d0a14', plume='#efe4c8', plume_d='#b9a988', cloth='#3a2e52', steel_l='#eef2f8',
               steel_m='#a3abc0', shield_m='#5d627a', shield_f='#2f5470', magic_l='#fff3b8', magic_d='#e8a83a',
-              emblem='#e0ae48', skin='#d9a07a', rust_l='#b07a55', rust_m='#7d5038')
+              emblem='#e0ae48', skin='#d9a07a', rust_l='#b07a55', rust_m='#7d5038', neon='#5ff6ff')
 
 
 def seq(*items):
@@ -233,13 +233,13 @@ KOFF = (8, 12)  # deslocamento das poses para o quadro maior
 ARMORS = {
     '': {},  # Andarilho (inicial): manto roxo, cachecol vermelho
     '_bronze': dict(armor_l='#f2cf7e', armor_m='#c08a3c', armor_d='#7a5220', cape_m='#2a62a8', cape_d='#173c6e', cape_l='#58a0e8',
-                    scarf_l='#fff0a0', scarf_m='#f0b428', scarf_d='#a06a10', cloth='#1e3a66', eye='#a8f0ff'),
+                    scarf_l='#fff0a0', scarf_m='#f0b428', scarf_d='#a06a10', cloth='#1e3a66', eye='#a8f0ff', neon='#ffcf5a'),
     '_negra': dict(armor_l='#6e7486', armor_m='#40444f', armor_d='#23252d', cape_m='#25262e', cape_d='#121217', cape_l='#474a58',
                    scarf_l='#9cffb8', scarf_m='#2ec46a', scarf_d='#147040', cloth='#18181e', gold='#8ae0a8', gold_d='#3a8058',
-                   eye='#7dffb0'),
+                   eye='#7dffb0', neon='#6dff9e'),
     '_real': dict(armor_l='#fffbea', armor_m='#d8cfb0', armor_d='#9a8f6e', cape_m='#ece6d6', cape_d='#b6ad96', cape_l='#ffffff',
                   scarf_l='#9ac8ff', scarf_m='#3466d8', scarf_d='#1c3480', cloth='#c8a850', gold='#ffd860', gold_d='#c08a20',
-                  eye='#ffffff'),
+                  eye='#ffffff', neon='#8ab8ff'),
 }
 
 
@@ -297,7 +297,7 @@ def knight_sheets():
                   'orbe': dict(atk1=18, atk2=18, air=18), 'escudo': dict(atk1=16, atk2=16)}
     loops = {'idle', 'run', 'fall', 'climb', 'charge', 'block'}
     for (w, (wk, sk)), (suffix, armor) in [(x, y) for x in weapon_map.items() for y in ARMORS.items()]:
-        H = Humanoid(dict(KNIGHT, **armor), s=KS, fw=KFW, fh=KFW, weapon=wk, shield_kind=sk, helmet='hero', plume=False, cape_len=1.25)
+        H = StickHero(dict(KNIGHT, **armor), s=KS, fw=KFW, fh=KFW, weapon=wk, shield_kind=sk, helmet='hero', plume=False, cape_len=1.25)
         B, A = locomotion(w)
         A.update(attacks(w, B))
         ball = A.pop('_dodge_ball')
