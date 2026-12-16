@@ -71,28 +71,27 @@ func _draw() -> void:
 	# ---- poções
 	for i in int(Game.progress.potions_max):
 		draw_texture(_tex.potion if i < p.potions else _tex.potion_empty, Vector2(8 + i * 11, y + 2))
-	_text(Vector2(10 + int(Game.progress.potions_max) * 11, y + 12), "[" + Game.primary_key_name("pocao") + "]", 6, UI.DIM)
+	_text(Vector2(12 + int(Game.progress.potions_max) * 11, y + 11), Game.primary_key_name("pocao"), 6, UI.DIM)
 	# ---- moedas e chave
 	draw_texture(_tex.coin, Vector2(vs.x - 50, 8))
 	_text(Vector2(vs.x - 38, 16), str(int(Game.progress.coins)), 8, UI.GOLD)
 	if int(Game.progress.keys) > 0:
 		draw_texture(_tex.key, Vector2(vs.x - 50, 21))
 	# ---- arma atual + quatro categorias
-	var base := Vector2(8, vs.y - 34)
+	var base := Vector2(8, vs.y - 38)
 	draw_texture(_tex["w_" + p.weapon_id], base)
 	_text(base + Vector2(0, -3), WeaponsData.WEAPONS[p.weapon_id].nome, 7, UI.PARCH)
 	for i in 4:
 		var w: String = Game.WEAPON_ORDER[i]
-		var r := Rect2(base + Vector2(36 + i * 11, 22), Vector2(9, 9))
+		var r := Rect2(base + Vector2(38 + i * 12, 25), Vector2(10, 10))
 		draw_texture_rect(_tex["w_" + w], r, false, Color(1, 1, 1, 1.0 if w == p.weapon_id else 0.45))
 		if w == p.weapon_id:
 			draw_rect(r.grow(1), UI.GOLD, false, 1.0)
-		_text(r.position + Vector2(2, -1), str(i + 1), 5, UI.DIM)
 	# ---- habilidades
 	var habs: Array = WeaponsData.WEAPONS[p.weapon_id].habilidades
 	for i in 2:
 		var ab: Dictionary = habs[i]
-		var pos := base + Vector2(36 + i * 22, 0)
+		var pos := base + Vector2(38 + i * 24, 0)
 		var locked := Game.weapon_level(p.weapon_id) < int(ab.nivel)
 		draw_texture(_tex["a_" + ab.id], pos, Color(1, 1, 1, 0.35 if locked else 1.0))
 		var cd: float = p.cooldowns[p.weapon_id][i]

@@ -319,11 +319,11 @@ func _add_torch(pos: Vector2) -> void:
 	var g := Sprite2D.new()
 	g.texture = Game.tex("res://assets/effects/glow_warm.png")
 	g.position = pos
-	g.scale = Vector2(2.2, 2.2)
+	g.scale = Vector2(1.3, 1.3)
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	g.material = mat
-	g.modulate = Color(1, 1, 1, 0.55)
+	g.modulate = Color(1, 0.85, 0.6, 0.32)
 	g.z_index = 4
 	add_child(g)
 	var f := AnimatedSprite2D.new()
@@ -334,8 +334,8 @@ func _add_torch(pos: Vector2) -> void:
 	f.z_index = -2
 	add_child(f)
 	var tw := g.create_tween().set_loops()
-	tw.tween_property(g, "modulate:a", 0.4, randf_range(0.3, 0.6))
-	tw.tween_property(g, "modulate:a", 0.6, randf_range(0.3, 0.6))
+	tw.tween_property(g, "modulate:a", 0.24, randf_range(0.3, 0.6))
+	tw.tween_property(g, "modulate:a", 0.36, randf_range(0.3, 0.6))
 
 
 func respawn_enemies() -> void:

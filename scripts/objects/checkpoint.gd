@@ -28,7 +28,7 @@ func _ready() -> void:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	glow.material = mat
 	glow.position = Vector2(0, -46)
-	glow.scale = Vector2(1.6, 1.6)
+	glow.scale = Vector2(1.1, 1.1)
 	glow.modulate.a = 0.0
 	glow.z_index = 4
 	add_child(glow)
