@@ -17,7 +17,23 @@ Feito em **Godot 4.3** com **GDScript** (projeto 2D nativo).
 
 Isso substitui a regra das "quatro categorias de arma" do documento mestre.
 
-## Estado atual: Etapa 1 — Vila em Ruínas
+## Estado atual: as 6 regiões estão jogáveis
+
+Vila em Ruínas → Floresta dos Antigos → Minas Profundas → Fortaleza Caída → Terras Cinzentas → Santuário Final (com final da história).
+
+| Região | Destaques | Chefe |
+|---|---|---|
+| Vila em Ruínas | casas, porão secreto, portão com chave | Sentinela do Portão |
+| Floresta dos Antigos | árvores colossais, copa, túnel de raízes, folhas caindo | **Fera das Raízes Antigas** |
+| Minas Profundas | elevadores, pontes sobre espinhos, túnel com a chave, poeira | — |
+| Fortaleza Caída | muralhas, salão de pilares, torres, sala secreta, chuva | **Guardião da Fortaleza Caída** |
+| Terras Cinzentas | planície queimada, crateras de espinhos, cinzas no vento | — |
+| Santuário Final | colunas, galeria de runas, altar | **Sir Kaelen, o Cavaleiro Corrompido** (final) |
+
+Inimigos: Soldado Corrompido, Arqueiro, Saltador Cinzento, **Bruto de Pedra**, **Corvo de Névoa** (voador), **Guardião Blindado** (bloqueia de frente), **Verme das Profundezas** (sai da terra).
+Cada região tem música, cores, cenário de fundo e clima próprios.
+
+## Etapa 1 (histórico)
 
 | Item | Situação |
 |---|---|
@@ -25,7 +41,8 @@ Isso substitui a regra das "quatro categorias de arma" do documento mestre.
 | **Espadão**: combo de 2 golpes, mergulho aéreo, golpe carregado e **4 habilidades em 4 níveis** (animações, efeitos e sons próprios) | ✅ |
 | Moedas ilimitadas | ✅ |
 | **Animação fluida**: o dobro de quadros com movimento suavizado, borrão nos golpes rápidos, rastro na esquiva/investidas/mergulho, amassar e esticar no pulo e na aterrissagem, poeira ao correr | ✅ |
-| **Loja do Mercador** (nos estandartes): 4 armaduras que mudam o visual e reduzem o dano, frasco extra, elixir, Vigor, Força, Agilidade e Foco | ✅ |
+| **Loja do Mercador** (nos estandartes): 4 mantos/armaduras com cores bem diferentes (prévia na loja) que reduzem o dano, frasco extra, elixir, Vigor, Força, Agilidade e Foco | ✅ |
+| **Herói redesenhado**: encapuzado, com manto e cachecol longo que tremula | ✅ |
 | Inimigos: Soldado Corrompido, Arqueiro Corrompido, Saltador Cinzento (com aviso visual antes de atacar) | ✅ |
 | Chefe extra da Vila: **Sentinela do Portão** (2 fases, varredura, golpe com ondas, investida, chuva de destroços) | ✅ |
 | Região feita à mão: Vila em Ruínas (estrada, casas, porão com segredo, portão trancado, espinhos, terraço, praça/arena) | ✅ |
@@ -73,7 +90,7 @@ Golpes básicos: combo pesado de 2 golpes; no ar, **mergulho** com impacto no po
 ## Loja do Mercador
 
 Descanse num estandarte (**E**) e abra a **Loja do Mercador**:
-- **Armaduras:** Ferro (inicial), Sol Nascente (−10% de dano), Aço Negro (−18%), Real de Valdora (−28%). Cada uma muda as cores do cavaleiro.
+- **Mantos/armaduras:** Andarilho (roxo e vermelho, inicial), Sol Nascente (azul e dourado, −10% de dano), Aço Negro (preto e verde, −18%), Real de Valdora (branco e azul, −28%). A loja mostra uma prévia de cada um.
 - **Poções:** Frasco Extra (até 6 poções) e Elixir Concentrado (poção cura 60).
 - **Melhorias:** Vigor (+20 de vida), Força (+10% de dano), Agilidade (esquiva recarrega mais rápido), Foco (habilidades recarregam mais rápido).
 

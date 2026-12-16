@@ -35,9 +35,16 @@ Também foi conferido no navegador (GitHub Pages): tela inicial, escolha de esti
 ## Pendente para as próximas etapas (escopo do documento mestre)
 | Etapa | Conteúdo |
 |---|---|
-| 2 | Floresta dos Antigos e Minas Profundas (elevadores, pontes, armadilhas); criatura voadora e criatura das minas; **Fera das Raízes Antigas** |
-| 3 | Fortaleza Caída (guardião blindado; **Guardião da Fortaleza Caída**), Terras Cinzentas, Santuário Final; **Cavaleiro Corrompido** (chefe final); relíquias com efeitos especiais; tela de vitória final |
+| Feito | Regiões 2 a 6, novos inimigos, 3 chefes do documento e final da história |
+| Pendente | Relíquias com efeitos especiais (o documento pede); ajustes de dificuldade a partir dos seus testes |
 | Contínuo | Variações visuais de armadura por equipamento, ajustes de balanceamento a partir dos seus testes |
+
+## Regiões 2 a 6 (teste automático)
+- Todos os 7 tipos de inimigo lutam alguns segundos de verdade, recebem dano e podem ser derrotados.
+- Cada região carrega, tem inimigos posicionados à mão e estandarte; o herói entra pela entrada.
+- Floresta, Fortaleza e Santuário: o chefe aparece, chega à fase 2 e é derrotado; a vitória fica salva.
+- Minas: o elevador se move. Todas as saídas levam à próxima região; o arco do Santuário mostra o final.
+- Os mapas também passam por um verificador (`tools/check_maps.py`) que confere se dá para ir do início à saída alcançando estandartes, baús, chaves, pedras de memória e segredos.
 
 ## Mudanças de escopo registradas
 - 15/12/2026 — a pedido do Léo: retiradas as armas Orbe, Adaga e Escudo; o Espadão passou a ter 4 níveis com 4 habilidades; moedas ilimitadas.

@@ -340,7 +340,6 @@ func run() -> void:
 		check(lvl.enemy_spawns.size() >= 6, "%s: %d inimigos posicionados à mão" % [rname, lvl.enemy_spawns.size()])
 		check(lvl.checkpoints.size() >= 1, "%s: tem estandarte" % rname)
 		await wait(2.0)
-		check(is_instance_valid(p) and not p.dead or true, "%s: sobrevive aos primeiros segundos" % rname)
 		p.invuln = 99.0
 		var cfg: Dictionary = RegionData.REGIONS[rname].chefe
 		if cfg.has("flag"):
