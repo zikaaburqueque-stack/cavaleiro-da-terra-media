@@ -235,6 +235,7 @@ def draw_torch_pole(img, x0, y0, m, x, y, pal):
 
 
 DECOR_HOOKS = {}
+CTX = {}  # mapa e posição da decoração sendo desenhada (para saber se há parede atrás)
 WALL_HOOKS = {}
 
 
@@ -294,6 +295,7 @@ def render_region(name, pal, seed=7, cave_all=False, wall_style='house'):
             elif ch == 't':
                 draw_torch_pole(back, x0, y0, m, x, y, pal)
             elif ch in DECOR_HOOKS:
+                CTX.update(m=m, x=x, y=y)
                 DECOR_HOOKS[ch](back, x0, y0, pal, rng)
     out = os.path.join(ROOT, 'assets', 'tilesets')
     os.makedirs(out, exist_ok=True)

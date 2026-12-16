@@ -128,6 +128,9 @@ func load_progress() -> bool:
 	for k in shop_default.keys():
 		if not progress.shop.has(k):
 			progress.shop[k] = 0
+	# quem já venceu a Fera das Raízes antes do pulo duplo existir também ganha o pulo
+	if "floresta_fera" in progress.bosses:
+		progress.double_jump = true
 	if not progress.armor in progress.armors:
 		progress.armor = "ferro"
 	if not progress.weapon in WEAPON_ORDER:

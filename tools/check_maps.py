@@ -8,7 +8,11 @@ SOLID = set('#G')
 def load(n):
     rows = open(os.path.join(D, n + '.txt')).read().rstrip('\n').split('\n')
     w = max(map(len, rows)); return [r.ljust(w) for r in rows]
+DJ = {'vila': False, 'floresta': False}
+
+
 def check(name, gates_open=True):
+    dj = DJ.get(name, True)
     m = load(name); H, W = len(m), len(m[0])
     def c(x, y):
         if y < 0: return ' '
@@ -60,13 +64,15 @@ def check(name, gates_open=True):
             head = 0
             while head < 5 and free(x, y - 1 - head):
                 head += 1
-            peak = min(80.0, head * 16.0 + 4.0)
-            for h in range(0, 5):
+            while dj and head < 9 and free(x, y - 1 - head):
+                head += 1
+            peak = min(148.0 if dj else 80.0, head * 16.0 + 4.0)
+            for h in range(0, 9 if dj else 5):
                 if h * 16 + 2 > peak:
                     break
                 g = 1150.0
                 air = math.sqrt(2 * peak / g) + math.sqrt(2 * max(0.0, peak - h * 16) / (g * 1.25))
-                dxmax = min(6, int(132.0 * air / 16.0))
+                dxmax = min(8 if dj else 6, int(132.0 * air / 16.0))
                 for dx in range(-dxmax, dxmax + 1):
                     tx, ty2 = x + dx, y - h
                     ok = all(free(x + (k if dx > 0 else -k), y - h) for k in range(0, abs(dx) + 1))
@@ -84,7 +90,21 @@ def check(name, gates_open=True):
             if ch in 'CTkLhXiB':
                 if not any((x + dx, y + dy) in seen for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
                     probs.append(f"{ch} em ({x},{y}) inalcançável")
-    print(name, 'OK' if not probs else 'PROBLEMAS', *probs[:12], sep='\n  ')
+    # plataformas que ninguém alcança (sem função)
+    seen_pl = set()
+    for y in range(H):
+        x = 0
+        while x < W:
+            if m[y][x] == '=':
+                x2 = x
+                while x2 + 1 < W and m[y][x2 + 1] == '=':
+                    x2 += 1
+                if not any((k, y - 1) in seen for k in range(x, x2 + 1)):
+                    probs.append(f"plataforma inalcançável em ({x}-{x2},{y})")
+                x = x2 + 1
+            else:
+                x += 1
+    print(name, 'OK' if not probs else 'PROBLEMAS', *probs[:20], sep='\n  ')
     return not probs
 ok = all([check(n) for n in (sys.argv[1:] or ['vila', 'floresta', 'minas', 'fortaleza', 'terras', 'santuario'])])
 sys.exit(0 if ok else 1)

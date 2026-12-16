@@ -125,6 +125,19 @@ def deco_crystal(img, x0, y0, pal, rng):
 
 
 def deco_banner(img, x0, y0, pal, rng):
+    m, x, y = GL.CTX['m'], GL.CTX['x'], GL.CTX['y']
+    wall_behind = any(0 <= yy < len(m) and 0 <= xx < len(m[0]) and m[yy][xx] in 'wv#'
+                      for xx in (x - 1, x, x + 1) for yy in (y, y + 1))
+    if not wall_behind:
+        # sem parede: o estandarte fica preso num mastro de madeira que vai até o chão
+        yy = y + 1
+        while yy < len(m) and m[yy][x] not in '#=':
+            yy += 1
+        c = {k: hexc(v) for k, v in pal.items()}
+        rect(img, x0 + 6, y0 - 4, x0 + 8, yy * 16 - 1, c['wood_d'])
+        line(img, (x0 + 6, y0 - 4), (x0 + 6, yy * 16 - 1), c['wood_m'])
+        rect(img, x0 + 1, y0 - 3, x0 + 14, y0 - 1, c['wood_m'])
+        ellipse(img, x0 + 7, y0 - 6, 2, 2, c['iron_l'])
     s = new(14, 26)
     rect(s, 0, 0, 13, 1, hexc('#3a2a20'))
     poly(s, [(2, 2), (11, 2), (11, 22), (6.5, 18), (2, 24)], hexc('#6a1e28'))
