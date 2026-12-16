@@ -183,9 +183,10 @@ func run() -> void:
 	Input.action_release("pular")
 	await wait(0.25)
 	var vy_before: float = p.velocity.y
-	await tap("pular")
-	await wait(0.02)
-	check(p.velocity.y < -200.0 and vy_before > -200.0, "pulo duplo no ar")
+	Input.action_press("pular")
+	await wait(0.04)
+	check(p.velocity.y < -250.0 and vy_before > -200.0, "pulo duplo no ar (%.0f → %.0f)" % [vy_before, p.velocity.y])
+	Input.action_release("pular")
 	await wait(1.2)
 	Game.progress.double_jump = false
 
