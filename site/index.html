@@ -172,7 +172,7 @@ function unlock(id){if(ACHS[id])return;ACHS[id]=1;SV.set('conq',ACHS);const a=AC
 function seeEnemy(k){if(!SEEN[k]){SEEN[k]=1;SV.set('vistos',SEEN);}}
 // missões rápidas
 const MIS=[{k:'kill',e:[0,7],n:'Derrote 20 goblins',g:20},{k:'kill',e:[1],n:'Derrote 10 orcs',g:10},{k:'kill',e:[4],n:'Derrote 6 morcegos',g:6,w:2},{k:'kill',e:[5,6],n:'Derrote 10 slimes',g:10,w:3},
- {k:'nolife',n:'Não perca vidas na próxima onda',g:1},{k:'bomba',n:'Use 2 bombas',g:2},{k:'magia',n:'Use a magia 3 vezes',g:3},{k:'build',n:'Construa ou melhore 3 torres',g:3},{k:'bau',n:'Abra um baú',g:1,w:2}];
+ {k:'nolife',n:'Não perca vidas na próxima onda',g:1},{k:'bomba',n:'Use 2 bombas',g:2},{k:'build',n:'Construa ou melhore 3 torres',g:3},{k:'bau',n:'Abra um baú',g:1,w:2}];
 function newMission(){const ok=MIS.filter(m=>(m.w||0)<=G.wave&&(!G.mis||m.n!=G.mis.n));const m=ok[Math.floor(Math.random()*ok.length)],gem=Math.random()<.3;G.mis={...m,p:0,gem,rw:gem?1:40+G.wave*4,arm:-1};}
 function misEv(k,val){const m=G.mis;if(!m||m.done)return;if(m.k!=k)return;if(k=='kill'&&!m.e.includes(val))return;m.p++;if(m.p>=m.g)misDone();}
 function misDone(){const m=G.mis;m.done=1;if(m.gem)G.gems+=m.rw;else G.gold+=m.rw;G.misT=3;ST.missoes++;SV.set('stats',ST);if(ST.missoes>=10)unlock('mis10');
@@ -393,7 +393,7 @@ HI.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAGRCAYAAAD1rwKAAAEAAE
 const HOK=()=>HI.complete&&HI.naturalWidth>0;
 function HD(k,x,y,w,h){const r=HR[k];ctx.drawImage(HI,r[0],r[1],r[2],r[3],x,y,w,h);}
 const BTN=[];{const L=[...TT.map((t,i)=>({img:'s'+(i==4?1:i),lava:i==4,key:''+(i+1),sub:()=>'$'+t.cost,act:()=>G.sel=i,sel:()=>G.sel==i,ok:()=>G.gold>=t.cost})),
- {img:'magia',key:'Q',sub:()=>Math.floor(G.mana)+'',act:magia,ok:()=>G.mana>=50},{img:'pocao',key:'E',sub:()=>'x'+G.inv.pocao,act:pocao,ok:()=>G.inv.pocao>0},
+ {img:'pocao',key:'E',sub:()=>'x'+G.inv.pocao,act:pocao,ok:()=>G.inv.pocao>0},
  {img:'bomba',key:'F',sub:()=>'x'+G.inv.bomba,act:bomba,ok:()=>G.inv.bomba>0},{img:'menu',key:'Esc',sub:()=>'Menu',act:()=>{if(G.state=='jogo')MENU='pausa';},ok:()=>1}];
  L.forEach(b=>BTN.push(b));}
 function layoutBtns(){const V=BTN.filter(b=>!b.lava||G.phase==1),w=V.length>8?50:56,st=(470-w)/(V.length-1);BTN.forEach(b=>b.x=-999);V.forEach((b,i)=>{b.x=5+i*st;b.w=w;});return V;}
@@ -437,10 +437,10 @@ function draw(){
  plq(84,62);if(XOK())X(3,87,3.5,9,9);txt(''+G.gold,99,11,'#ffd84a',8);
  plq(150,72);txt('Pts '+G.score,186,11,'#fff',8,'center');
  plq(226,86);txt('F'+(G.phase+1)+' Onda '+G.wave+(G.inf?' ∞':'/'+(G.phase?20:10)),269,11,'#fff',8,'center');
- if(HOK())HD('mana',318,3,130,11);else R(318,3,130,11,'#203');{const fw=130*.94*G.mana/100;if(MFI.complete&&MFI.naturalWidth&&fw>0)ctx.drawImage(MFI,0,0,300*G.mana/100,16,318+130*.03,3+11*.22,fw,11*.56);else R(318+130*.03,3+11*.3,fw,11*.4,'#b060ff');}txt('Mana',453,11,'#d0a0ff',7);
+ plq(318,96);txt('Pedras azuis: '+G.gems,366,11,'#80d0ff',8,'center');
  {const nx=Math.ceil((G.wave+1)/5)*5;txt('Evolução após a onda '+(G.shopW>=nx?nx+5:nx),4,24,'#ffe9a0',7);}
  if(G.mis&&!G.mis.done)txt('Missão: '+G.mis.n+' ('+Math.min(G.mis.p,G.mis.g)+'/'+G.mis.g+') → +'+G.mis.rw+(G.mis.gem?' pedra azul':' ouro'),4,33,'#a0ffc0',6.5);
- if(G.daily)txt('Desafio do dia',W-4,24,'#80d0ff',7,'right');if(G.gems)txt('Pedras azuis: '+G.gems,W-4,33,'#80d0ff',6.5,'right');
+ if(G.daily)txt('Desafio do dia',W-4,24,'#80d0ff',7,'right');
  ctx.restore();
  if(!G.spawn.length&&!G.en.length&&G.state=='jogo'&&G.wave<20&&!MENU)txt('Próxima onda em '+Math.ceil(G.waveT),W/2,30,'#fff',8,'center');
  if(G.msgT>0&&!MENU&&G.state=='jogo')txt(G.msg,W/2,44,'#ffe9a0',10,'center');
@@ -474,7 +474,7 @@ function drawButtons(list,y0,gap){list.forEach(([lab,act],i)=>{const w=150,h=23,
 function title(t,c){if(UOK())U('placa',W/2-135,26,270,60);txt(t,W/2,UOK()?71:60,c||'#ffd84a',t.length>16?13:16,'center');}
 function drawMenu(){R(VL(),VT(),VW(),VH(),'rgba(8,8,20,.45)');
  if(MENU=='ajuda'){title('COMO JOGAR');if(UOK())U('pergaminho',W/2-215,84,430,130);else R(W/2-200,84,400,130,'rgba(0,0,0,.5)');
-  ['Proteja a torre do centro: ela atira sozinha nos inimigos.','Toque ou clique no campo para mirar e atirar você mesmo.','Toque numa base de pedra para construir; toque de novo para melhorar.','Moedas voam sozinhas para o ouro; toque em poções e bombas.','Morcegos aparecem de surpresa voando direto até a torre!','O cavaleiro ataca sozinho os inimigos perto da torre.','PC: mouse ou setas/WASD, Espaço atira, Enter constrói,','1-4 torres, Q magia, E poção, F bomba, Esc menu.']
+  ['Proteja a torre do centro: ela atira sozinha nos inimigos.','Toque ou clique no campo para mirar e atirar você mesmo.','Toque numa base de pedra para construir; toque de novo para melhorar.','Moedas voam sozinhas para o ouro; toque em poções e bombas.','Morcegos aparecem de surpresa voando direto até a torre!','O cavaleiro ataca sozinho os inimigos perto da torre.','PC: mouse ou setas/WASD, Espaço atira, Enter constrói,','1-4 torres, E poção, F bomba, Esc menu.']
   .forEach((l,i)=>{ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.fillStyle=UOK()?'#3a2410':'#fff';ctx.fillText(l,W/2,116+i*9.9);});drawButtons([['Voltar',()=>MENU=MENU0]],214);return;}
  if(MENU=='loja')return drawShop();
  if(MENU=='diario')return drawDiario();
@@ -545,7 +545,7 @@ addEventListener('keydown',ev=>{const k=ev.key.length==1?ev.key.toLowerCase():ev
  if(k==' '||k.startsWith('Arrow'))ev.preventDefault();
  if(k=='Escape'){if(MENU=='pausa')MENU=null;else if(!MENU&&G.state=='jogo')MENU='pausa';else if(MENU=='ajuda'||MENU=='diario'||MENU=='conq')MENU=MENU0;else if(MENU=='loja')MENU=null;return;}
  if(MENU||G.state!='jogo'){if((k=='Enter'||k==' ')&&MBTN[0]){K[k]=0;MBTN[0].act();}return;}
- if(k>='1'&&k<='4')G.sel=+k-1;if(k=='5'&&G.phase==1)G.sel=4;if(k=='q')magia();if(k=='e')pocao();if(k=='f')bomba();if(k=='r')reset();
+ if(k>='1'&&k<='4')G.sel=+k-1;if(k=='5'&&G.phase==1)G.sel=4;if(k=='e')pocao();if(k=='f')bomba();if(k=='r')reset();
   if(k=='Enter'||k=='b'){if(G.chest&&dist(G.chest.x,G.chest.y-8,P.x,P.y)<18&&openChest())return;const i=spotAt(P.x,P.y,16);if(i>=0)build(i);}
  if(k==' '||k.startsWith('Arrow'))ev.preventDefault();});
 addEventListener('keyup',ev=>{K[ev.key.length==1?ev.key.toLowerCase():ev.key]=0;});
